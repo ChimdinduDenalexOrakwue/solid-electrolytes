@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { GLOSSARY_ITEMS } from '../data/types.ts';
 import { BookIcon, DocIcon, GitHubIcon, GridIcon, XLogoIcon } from './Icons.tsx';
 
-export const PAPER_URL =
-  'https://zenodo.org/search?q=metadata.creators.person_or_org.identifiers.identifier%3A0009-0003-9851-042X';
+export const PAPER_URL = 'https://doi.org/10.5281/zenodo.24733472';
 export const GITHUB_URL = 'https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes';
 export const RESEARCH_INDEX_URL = 'https://research-index-4t5.pages.dev';
 export const X_URL = 'https://x.com/denalexorakwue';

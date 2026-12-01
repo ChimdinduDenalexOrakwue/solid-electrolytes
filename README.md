@@ -1,7 +1,8 @@
 # Solid-State Li⁺ Battery Electrolytes: Rust 3D Periodic BVSE Engine & Physics–MLIP Fusion
 
-[![CI](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml)
 [![Live Atlas](https://img.shields.io/badge/Live_Atlas-solid--electrolytes.pages.dev-16735B.svg)](https://solid-electrolytes.pages.dev)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733472.svg)](https://doi.org/10.5281/zenodo.24733472)
+[![CI](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-2021-B7410E.svg)](rust_bvse/)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--9851--042X-A6CE39.svg)](https://orcid.org/0009-0003-9851-042X)
@@ -171,15 +172,24 @@ solid-electrolytes/
 
 ## Author, Citation & License
 
-**Author:** Chimdindu Denalex Orakwue — ORCID: [`0009-0003-9851-042X`](https://orcid.org/0009-0003-9851-042X)
+If you use the pure-Rust 3D periodic BVSE engine, strict unseen-prototype OOD benchmarks, or the 305-candidate non-sulfide electrolyte atlas, please cite the Zenodo preprint:
+
+> Chimdindu Denalex Orakwue (2026). *Disorder-Aware 3D Periodic Bond-Valence Percolation and Physics-MLIP Fusion for Unseen-Prototype Solid-State Battery Electrolytes*. Zenodo. https://doi.org/10.5281/zenodo.24733472
+
+- **Preprint (Zenodo):** [`https://doi.org/10.5281/zenodo.24733472`](https://doi.org/10.5281/zenodo.24733472) ([Zenodo Record 24733472](https://zenodo.org/records/24733472))
+- **Author:** Chimdindu Denalex Orakwue — ORCID: [`0009-0003-9851-042X`](https://orcid.org/0009-0003-9851-042X)
 
 ```bibtex
-@misc{Orakwue2026SolidElectrolytes,
+@misc{orakwue_2026_24733472,
   author       = {Orakwue, Chimdindu Denalex},
-  title        = {Disorder-Aware 3D Periodic Bond-Valence Percolation and Physics--MLIP Fusion for Unseen-Prototype Solid-State Li+ Electrolytes},
-  year         = {2026},
-  howpublished = {GitHub repository and Zenodo preprint},
-  url          = {https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes}
+  title        = {Disorder-Aware 3D Periodic Bond-Valence Percolation and
+                  Physics-MLIP Fusion for Unseen-Prototype Solid-State
+                  Battery Electrolytes},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24733472},
+  url          = {https://doi.org/10.5281/zenodo.24733472}
 }
 ```
 
