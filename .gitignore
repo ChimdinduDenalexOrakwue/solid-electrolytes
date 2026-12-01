@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Rust build artifacts
+rust_bvse/target/
+
+# Large cached binary graph dumps
+*.pt
+
+# OS
+.DS_Store

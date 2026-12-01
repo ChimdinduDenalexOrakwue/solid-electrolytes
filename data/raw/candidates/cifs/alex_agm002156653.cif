@@ -1,0 +1,35 @@
+# generated using pymatgen
+data_Li2NbOF5
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.87584647
+_cell_length_b   5.46782840
+_cell_length_c   5.72291702
+_cell_angle_alpha   105.52410352
+_cell_angle_beta   119.62054133
+_cell_angle_gamma   101.24866495
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2NbOF5
+_chemical_formula_sum   'Li2 Nb1 O1 F5'
+_cell_volume   141.75866265
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Nb  Nb0  1  0.99951868  0.00606032  0.00819957  1.0
+  Li  Li1  1  0.22464292  0.66144155  0.53200927  1.0
+  Li  Li2  1  0.77668760  0.32268657  0.44932967  1.0
+  O  O3  1  0.99240625  0.25672054  0.27565325  1.0
+  F  F4  1  0.84369464  0.14232255  0.69900031  1.0
+  F  F5  1  0.15494495  0.80634716  0.25080111  1.0
+  F  F6  1  0.61065913  0.72858666  0.79903928  1.0
+  F  F7  1  0.39005814  0.21295163  0.14280279  1.0
+  F  F8  1  0.00738770  0.70301203  0.68329375  1.0

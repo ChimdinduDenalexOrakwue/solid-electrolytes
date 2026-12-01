@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_Li2CaHfF8
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.17412896
+_cell_length_b   5.17247297
+_cell_length_c   6.43909305
+_cell_angle_alpha   113.70368456
+_cell_angle_beta   113.71018673
+_cell_angle_gamma   89.96166083
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2CaHfF8
+_chemical_formula_sum   'Li2 Ca1 Hf1 F8'
+_cell_volume   141.78386388
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ca  Ca0  1  0.00002701  0.00012473  0.00010001  1.0
+  Li  Li1  1  0.25024033  0.75035916  0.50050221  1.0
+  Li  Li2  1  0.49980173  0.49988944  0.99964231  1.0
+  Hf  Hf3  1  0.74997387  0.24997563  0.49994226  1.0
+  F  F4  1  0.60668283  0.00910853  0.63962315  1.0
+  F  F5  1  0.12005492  0.26264536  0.82134700  1.0
+  F  F6  1  0.99107151  0.96695244  0.36029969  1.0
+  F  F7  1  0.36924838  0.39346907  0.36047731  1.0
+  F  F8  1  0.03300684  0.63051373  0.63964535  1.0
+  F  F9  1  0.73670461  0.29848367  0.17839088  1.0
+  F  F10  1  0.70164248  0.55871333  0.82163015  1.0
+  F  F11  1  0.44151149  0.87991591  0.17841367  1.0

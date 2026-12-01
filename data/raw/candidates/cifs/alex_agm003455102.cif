@@ -1,0 +1,33 @@
+# generated using pymatgen
+data_Li2CaBr4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.32968109
+_cell_length_b   7.14096692
+_cell_length_c   8.94265272
+_cell_angle_alpha   127.43373924
+_cell_angle_beta   104.00935715
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2CaBr4
+_chemical_formula_sum   'Li2 Ca1 Br4'
+_cell_volume   209.09719441
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.67584535  0.76388547  0.35169169  1.0
+  Li  Li1  1  0.32415465  0.23611453  0.64830831  1.0
+  Ca  Ca2  1  0.00000000  0.00000000  0.00000000  1.0
+  Br  Br3  1  0.86507819  0.12112284  0.73015737  1.0
+  Br  Br4  1  0.13492181  0.87887716  0.26984263  1.0
+  Br  Br5  1  0.61515981  0.33825041  0.23031962  1.0
+  Br  Br6  1  0.38484019  0.66174959  0.76968038  1.0

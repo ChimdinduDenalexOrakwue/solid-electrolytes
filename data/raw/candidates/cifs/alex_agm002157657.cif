@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_LiHoF4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.11624427
+_cell_length_b   5.31336957
+_cell_length_c   5.31311771
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.34478609
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiHoF4
+_chemical_formula_sum   'Li2 Ho2 F8'
+_cell_volume   144.43181531
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  -0.00000000  0.75000000  0.75256720  1.0
+  Li  Li1  1  -0.00000000  0.25000000  0.24743280  1.0
+  Ho  Ho2  1  0.50000000  0.25000000  0.74975225  1.0
+  Ho  Ho3  1  0.50000000  0.75000000  0.25024775  1.0
+  F  F4  1  0.73584671  0.06467179  0.43672381  1.0
+  F  F5  1  0.26415329  0.43532821  0.43672381  1.0
+  F  F6  1  0.73619308  0.93864468  0.93719877  1.0
+  F  F7  1  0.26380692  0.56135532  0.93719877  1.0
+  F  F8  1  0.26380692  0.06135532  0.06280123  1.0
+  F  F9  1  0.73619308  0.43864468  0.06280123  1.0
+  F  F10  1  0.73584671  0.56467179  0.56327619  1.0
+  F  F11  1  0.26415329  0.93532821  0.56327619  1.0

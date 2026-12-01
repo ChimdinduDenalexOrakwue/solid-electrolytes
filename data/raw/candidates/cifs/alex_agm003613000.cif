@@ -1,0 +1,30 @@
+# generated using pymatgen
+data_KLiCl2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.83821691
+_cell_length_b   3.83820944
+_cell_length_c   7.18697997
+_cell_angle_alpha   105.47794679
+_cell_angle_beta   105.50173085
+_cell_angle_gamma   90.00224113
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   KLiCl2
+_chemical_formula_sum   'K1 Li1 Cl2'
+_cell_volume   98.03524606
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  K  K0  1  0.22119015  0.88144619  0.22828701  1.0
+  Li  Li1  1  0.47174841  0.63118017  0.72809442  1.0
+  Cl  Cl2  1  0.86082897  0.52064990  0.50736184  1.0
+  Cl  Cl3  1  0.58146955  0.24136530  0.94898687  1.0

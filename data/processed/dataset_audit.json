@@ -1,0 +1,81 @@
+{
+  "n_total_obelix": 599,
+  "n_uncensored_total": 562,
+  "n_cif_total": 321,
+  "n_cif_uncensored": 285,
+  "n_cif_censored": 36,
+  "n_cif_non_sulfide": 227,
+  "n_cif_disordered": 249,
+  "n_cif_with_laskowski_ea": 236,
+  "n_cif_prototype_families": 18,
+  "n_cif_unique_chemsys": 161,
+  "chemsys_spanning_multiple_prototypes": {
+    "Al-Li-S": 2,
+    "Ge-Li-O": 2,
+    "Ge-Li-P-S": 2,
+    "I-Li-P-S": 2,
+    "La-Li-Nb-O": 2,
+    "Li-N-O-P": 2,
+    "Li-O-P": 2,
+    "Li-O-V": 2,
+    "Li-P-S": 2,
+    "Li-S-Sb": 2,
+    "Li-S-Sn": 2,
+    "Li-Se-Sn": 2
+  },
+  "n_strict_connected_groups": 9,
+  "prototype_family_counts_cif": {
+    "garnet": 55,
+    "argyrodite": 44,
+    "oxide_other": 43,
+    "nasicon": 35,
+    "perovskite": 27,
+    "thio_lisicon": 20,
+    "lgps": 16,
+    "phosphate_poly": 16,
+    "halide": 14,
+    "sulfide_other": 11,
+    "lisicon": 9,
+    "nitride_oxinitride": 8,
+    "molybdate": 6,
+    "pyrochlore": 6,
+    "thio_phosphate": 4,
+    "hydride": 3,
+    "antiperovskite": 3,
+    "molecular_or_other": 1
+  },
+  "anion_class_counts_cif": {
+    "oxide": 181,
+    "sulfide_chalcogenide": 94,
+    "oxyhalide": 18,
+    "halide": 16,
+    "nitride": 6,
+    "other_non_sulfide": 4,
+    "hydride": 2
+  },
+  "strict_ood_fold_sizes": {
+    "0": 171,
+    "1": 82,
+    "2": 35,
+    "3": 14,
+    "4": 10,
+    "5": 9
+  },
+  "prototype_8_fold_sizes": {
+    "0": 55,
+    "1": 44,
+    "2": 43,
+    "3": 36,
+    "4": 35,
+    "5": 35,
+    "6": 37,
+    "7": 36
+  },
+  "chemsys_5_fold_sizes": {
+    "0": 65,
+    "1": 64,
+    "2": 64,
+    "3": 64,
+    "4": 64
+  }
+}

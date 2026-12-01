@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solid-electrolytes"
+version = "0.1.0"
+description = "Pure-Rust 3D periodic BVSE percolation engine and physics-MLIP fusion for unseen-prototype solid-state Li+ battery electrolytes"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Chimdindu Denalex Orakwue" },
+]
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "scipy>=1.11",
+  "pyarrow>=14.0",
+  "pymatgen>=2024.5",
+  "ase>=3.22",
+  "bvlain>=0.24",
+  "scikit-learn>=1.4",
+  "catboost>=1.2",
+  "torch>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+mlip = ["chgnet>=0.3.0", "mace-torch>=0.3.6", "matminer>=0.9.0", "requests>=2.31"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

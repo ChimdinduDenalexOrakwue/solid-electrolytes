@@ -1,0 +1,37 @@
+# generated using pymatgen
+data_Cs2SrLi2Cl6
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   7.69624460
+_cell_length_b   7.60153153
+_cell_length_c   8.37494359
+_cell_angle_alpha   112.84376305
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   120.41302777
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Cs2SrLi2Cl6
+_chemical_formula_sum   'Cs2 Sr1 Li2 Cl6'
+_cell_volume   377.30744568
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Cs  Cs0  1  0.70836333  0.41672766  0.17374129  1.0
+  Cs  Cs1  1  0.29163667  0.58327234  0.82625871  1.0
+  Sr  Sr2  1  0.50000000  0.00000000  0.50000000  1.0
+  Li  Li3  1  0.93749234  0.87498568  0.73810871  1.0
+  Li  Li4  1  0.06250766  0.12501432  0.26189129  1.0
+  Cl  Cl5  1  0.74427951  0.48855802  0.61945807  1.0
+  Cl  Cl6  1  0.20813167  0.91771748  0.21658632  1.0
+  Cl  Cl7  1  0.29041518  0.08228252  0.78341368  1.0
+  Cl  Cl8  1  0.79186833  0.08228252  0.78341368  1.0
+  Cl  Cl9  1  0.70958482  0.91771748  0.21658632  1.0
+  Cl  Cl10  1  0.25572049  0.51144198  0.38054193  1.0

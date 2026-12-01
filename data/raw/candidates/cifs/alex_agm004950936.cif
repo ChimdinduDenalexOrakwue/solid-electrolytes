@@ -1,0 +1,36 @@
+# generated using pymatgen
+data_Li2TaSbO6
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.19962312
+_cell_length_b   5.19982950
+_cell_length_c   5.49840130
+_cell_angle_alpha   61.78013373
+_cell_angle_beta   61.78018008
+_cell_angle_gamma   59.99568188
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2TaSbO6
+_chemical_formula_sum   'Li2 Ta1 Sb1 O6'
+_cell_volume   107.85578559
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.53749485  0.53736385  0.38765998  1.0
+  Li  Li1  1  0.03199345  0.03213142  0.90383626  1.0
+  Ta  Ta2  1  0.81759938  0.81759942  0.54719878  1.0
+  Sb  Sb3  1  0.31841248  0.31842243  0.04473231  1.0
+  O  O4  1  0.58707021  0.19557944  0.27190183  1.0
+  O  O5  1  0.19561901  0.94540074  0.27199186  1.0
+  O  O6  1  0.94540627  0.58703659  0.27195504  1.0
+  O  O7  1  0.44764705  0.69472044  0.77201241  1.0
+  O  O8  1  0.69467286  0.08568651  0.77194104  1.0
+  O  O9  1  0.08568143  0.44766016  0.77197148  1.0

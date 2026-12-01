@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_LiTiOF3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.08184249
+_cell_length_b   6.08184249
+_cell_length_c   5.16254734
+_cell_angle_alpha   69.99135133
+_cell_angle_beta   110.00864866
+_cell_angle_gamma   124.11179154
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiTiOF3
+_chemical_formula_sum   'Li2 Ti2 O2 F6'
+_cell_volume   145.76077867
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.26853275  0.04935568  0.19005299  1.0
+  Li  Li1  1  0.95064432  0.73146725  0.69005299  1.0
+  Ti  Ti2  1  0.67624660  0.01985407  0.83306992  1.0
+  Ti  Ti3  1  0.98014593  0.32375340  0.33306992  1.0
+  O  O4  1  0.00603161  0.17595609  0.10154499  1.0
+  O  O5  1  0.82404391  0.99396839  0.60154499  1.0
+  F  F6  1  0.54092356  0.68681483  0.04413432  1.0
+  F  F7  1  0.31318517  0.45907644  0.54413432  1.0
+  F  F8  1  0.32236928  0.95304979  0.60017539  1.0
+  F  F9  1  0.04695021  0.67763072  0.10017539  1.0
+  F  F10  1  0.59329120  0.18627935  0.06480908  1.0
+  F  F11  1  0.81372065  0.40670880  0.56480908  1.0

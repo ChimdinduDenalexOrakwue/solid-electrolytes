@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_LiPrF4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.17167184
+_cell_length_b   5.60734228
+_cell_length_c   5.60750372
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.25886837
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiPrF4
+_chemical_formula_sum   'Li2 Pr2 F8'
+_cell_volume   162.61221453
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Pr  Pr0  1  0.50000000  0.25000000  0.74968721  1.0
+  Pr  Pr1  1  0.50000000  0.75000000  0.25031279  1.0
+  Li  Li2  1  -0.00000000  0.75000000  0.75247178  1.0
+  Li  Li3  1  -0.00000000  0.25000000  0.24752822  1.0
+  F  F4  1  0.74296550  0.07131896  0.42973241  1.0
+  F  F5  1  0.25703450  0.42868104  0.42973241  1.0
+  F  F6  1  0.74335654  0.93163488  0.93055165  1.0
+  F  F7  1  0.25664346  0.56836512  0.93055165  1.0
+  F  F8  1  0.25664346  0.06836512  0.06944835  1.0
+  F  F9  1  0.74335654  0.43163488  0.06944835  1.0
+  F  F10  1  0.74296550  0.57131896  0.57026759  1.0
+  F  F11  1  0.25703450  0.92868104  0.57026759  1.0
