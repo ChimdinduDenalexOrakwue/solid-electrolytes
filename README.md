@@ -5,34 +5,53 @@
 [![Rust](https://img.shields.io/badge/Rust-2021-B7410E.svg)](rust_bvse/)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--9851--042X-A6CE39.svg)](https://orcid.org/0009-0003-9851-042X)
 
-**Every mainstream machine-learning model for solid-state lithium electrolytes—tabular descriptors, 3D crystal graph neural networks, and universal machine-learning interatomic potentials—collapses to negative $R^2$ when asked to predict ionic conductivity in an unseen crystal structure family.** This repository releases a disorder-aware pure-Rust 3D periodic Bond-Valence Site Energy (BVSE) percolation engine, a strict zero-leakage out-of-distribution (OOD) benchmark on experimental OBELiX + Laskowski data, a Physics–MLIP invariant fusion framework, and a verified catalog of **305 novel DFT-stable, H₂S-free non-sulfide Li⁺ conductors**.
+## The Problem in Plain English
+
+Every electric vehicle and smartphone battery today shuttles lithium ions (`Li⁺`) through a flammable liquid organic solvent. Replacing that liquid with a **solid ceramic crystal** promises safer, denser, faster-charging batteries — if lithium ions can still zip through the solid lattice at room temperature.
+
+The catch is chemistry. The fastest solid lithium conductors discovered so far are mostly **sulfides**, which react with ordinary humid air to release **toxic hydrogen sulfide (`H₂S`) gas**, complicating manufacturing and crash safety. Finding *non-sulfide* crystals (halides, oxides, oxyhalides, borohydrides) that conduct lithium quickly, survive high-voltage cathodes, and never evolve `H₂S` means searching across genuinely unfamiliar crystal structures — the exact regime where modern materials AI silently breaks down.
+
+This repository releases a disorder-aware pure-Rust 3D periodic Bond-Valence Site Energy (**BVSE**) percolation engine, a strict zero-leakage out-of-distribution (**OOD**) benchmark on experimental OBELiX + Laskowski data, a Physics–MLIP invariant fusion framework, and a verified catalog of **305 novel DFT-stable, H₂S-free non-sulfide Li⁺ conductors**.
+
+---
+
+## Why Standard Approaches Fall Short
+
+Most solid-electrolyte machine-learning benchmarks split crystal datasets randomly or by element combination. That hides a massive form of structural leakage: **100% of crystal structural prototypes are shared between train and test** (confirmed directly in the official OBELiX split: `14/14` prototypes shared in the 599-entry set and `12/12` in the 321-CIF set). Under prototype memorization, composition fingerprints (`Magpie`), 3D graph networks (`CGCNN-3D`), and universal machine-learning interatomic potentials (`CHGNet`, `MACE-MP-0`) look impressively accurate simply by recognizing familiar crystal families.
+
+Once we enforce **8-fold Strict Prototype + Chemical-System OOD CV** — zero shared structural prototype *and* zero shared chemical system between train and test — **every mainstream ML, GNN, and MLIP baseline collapses to negative $R^2$**, performing worse than predicting a flat constant average: `Magpie CatBoost` ($R^2 = -0.618$), `Magpie RF` ($R^2 = -0.539$), `CGCNN-3D` ($R^2 = -0.415$, $\rho = +0.071$), `MACE-MP-0` ($R^2 = -0.150$), and `CHGNet` ($R^2 = -0.026$).
 
 <p align="center">
   <img src="docs/figures/ood_prototype_cliff.svg" alt="Strict unseen-prototype OOD cliff: pure ML/GNN/MLIP models collapse to negative R2 while 3D BVSE physics and Physics-MLIP fusion remain positive" width="100%" />
 </p>
 
-<p align="center">
-  <img src="docs/figures/candidate_atlas_space.svg" alt="Atlas of 305 novel DFT-verified air-stable non-sulfide Li+ conductors across halides, oxides, oxyhalides, and borohydrides" width="100%" />
-</p>
+---
+
+## How It Works (The Core Idea)
+
+### The Intuition: Mapping 3D Ion Tunnels Inside Disordered Crystals
+
+Shrink down to the size of a lithium ion trying to travel from one side of a repeating crystal cell to the opposite side. Whether you can cross rapidly depends on two physical realities that composition fingerprints miss:
+
+1. **Continuous 3D migration tunnels:** You need an unbroken periodic path across the unit cell with low electrostatic energy barriers ($E_{a,\text{3D}}$) and wide enough geometric bottlenecks ($r_{b,\text{3D}}$) to squeeze between framework anions.
+2. **Partial occupancy ("disorder") unlocks fast conduction:** In real ceramic electrolytes, lithium ions rarely sit in neatly filled rows; **`249 / 321` (`77.6%`)** of experimental OBELiX crystals have partially occupied sites whose vacancies flatten the energy landscape. Most crystal-graph and MLIP pipelines either discard fractional occupancies or expand expensive disordered supercells.
+
+### Technical Architecture
+
+1. **Pure-Rust Disorder-Aware 3D Periodic BVSE & $\mathbb{Z}^3$ Percolation Engine (`rust_bvse/`):**
+   - Computes Adams–Rao softBV Morse + screened-Coulomb energy grids weighted natively by exact crystallographic occupancies $w_j \in (0, 1]$ — handling all `249/321` disordered experimental CIFs directly without supercell splitting.
+   - Extracts exact 1D/2D/3D periodic percolation barriers via Kruskal Union-Find tracking a $\mathbb{Z}^3$ lattice winding-vector basis (ranks 1, 2, 3), exact 1D/2D/3D hard-sphere ionic bottleneck radii, and damped-Wolf Madelung potentials.
+   - Processes the entire `321`-CIF OBELiX dataset on a `0.22 Å` grid in **`19.2 s`** (`0` crashes, `0` NaNs), achieving **Pearson $r = 0.9942$, Spearman $\rho = 0.9894$**, median $|\Delta E_{a,\text{3D}}| = 0.0278\text{ eV}$ against `BVlain` on ordered crystals while strictly preserving $0 \le E_{a,\text{1D}} \le E_{a,\text{2D}} \le E_{a,\text{3D}}$ and $r_{b,\text{3D}} \le r_{b,\text{2D}} \le r_{b,\text{1D}} \le r_{\text{cav}}$ on `321/321` CIFs.
+
+2. **Zero-Parameter Transport Signal & Physics–MLIP Invariant Fusion (`src/`):**
+   - **Unseen structural families (Prototype-OOD):** Disorder-aware 3D transport physics holds positive generalization (`Ablation_Physics_Only`: **$R^2 = +0.243$, MAE = `1.979` decades, $\rho = +0.467$**; `PhysMLIP_Invariant_Fusion`: **$R^2 = +0.221$, MAE = `2.027` decades, $\rho = +0.459$**), outperforming every pure ML/GNN/MLIP baseline with paired 5,000-bootstrap **$p = 0.0002$**. Even a **zero-parameter** single physical composite combining Li-sublattice disorder with inverse 3D BVSE percolation barrier (`disorder_x_inv_ea3d`) reaches global $\rho = +0.538$ / AUROC = `0.755` (`Unc285`), $\rho = +0.562$ / AUROC = `0.775` (`Full321`), and $\rho = +0.579$ / AUROC = `0.809` on the official OBELiX test split.
+   - **Novel chemistries in known families (Chemsys-OOD):** Fusing compact, disorder-invariant `CHGNet` + `MACE-MP-0` site-energy statistics with 3D transport physics (`PhysMLIP_Invariant_Fusion`) significantly outperforms physics alone (**MAE `1.380` vs. `1.415`**, $R^2 = +0.557$, $\rho = +0.695$, paired bootstrap $p_{1\text{s}} = 0.0152$).
 
 ---
 
-## Why Existing Benchmarks Mislead—and What Changes Here
-
-Most solid-electrolyte ML benchmarks split crystals randomly or by chemical system, leaving **100% of structural prototypes shared between train and test** (confirmed directly in the official OBELiX split: 14/14 prototypes shared in the 599-entry set and 12/12 in the 321-CIF set). Under prototype memorization, composition fingerprints (`Magpie`) and pretrained potentials (`CHGNet`, `MACE-MP-0`) appear accurate. Once we enforce **8-fold Strict Prototype + Chemical-System OOD CV** (zero shared structural prototype *and* zero shared chemical system between train and test):
-
-- **Pure ML collapses completely:** `Magpie RF` ($R^2 = -0.539$), `Magpie CatBoost` ($R^2 = -0.618$), `CGCNN-3D` ($R^2 = -0.415$, $\rho = +0.071$), `MACE-MP-0` ($R^2 = -0.150$), and `CHGNet` ($R^2 = -0.026$) all perform worse than predicting a constant mean.
-- **Disorder-aware 3D transport physics holds positive generalization:** Our pure-Rust 3D periodic BVSE + $\mathbb{Z}^3$ winding-vector percolation engine (`rust_bvse`) handles all **249/321 (77.6%) partially occupied disordered experimental CIFs** natively—without splitting supercells or discarding fractional occupancies—achieving **$R^2 = +0.243$, MAE = 1.979 decades, $\rho = +0.467$** (`Ablation_Physics_Only`) and **$R^2 = +0.221$, MAE = 2.027 decades, $\rho = +0.459$** (`PhysMLIP_Invariant_Fusion`), beating every pure ML/GNN/MLIP baseline with paired 5,000-bootstrap **$p = 0.0002$**.
-- **Even a zero-parameter physical composite works out-of-the-box:** A single raw descriptor combining Li-sublattice disorder with inverse 3D BVSE percolation barrier (`disorder_x_inv_ea3d`) reaches global $\rho = +0.538$ / AUROC = 0.755 (`Unc285`), $\rho = +0.562$ / AUROC = 0.775 (`Full321`), and $\rho = +0.579$ / AUROC = 0.809 on the official OBELiX test split—with zero learned weights.
-- **On novel chemical systems within known structural families (Chemsys-OOD),** fusing compact, disorder-invariant CHGNet + MACE-MP-0 site-energy statistics with 3D transport physics (`PhysMLIP_Invariant_Fusion`) significantly outperforms physics alone (**MAE 1.380 vs. 1.415**, $R^2 = +0.557$, $\rho = +0.695$, paired bootstrap $p_{1\text{s}} = 0.0152$).
-
----
-
-## Core Verified Results
+## Real-World Impact & Key Verified Results
 
 ### 1. Rust 3D Periodic BVSE Engine Parity & Throughput (`rust_bvse`)
-
-`rust_bvse` computes Adams–Rao softBV Morse + screened-Coulomb energy grids weighted by exact crystallographic occupancies $w_j \in (0,1]$, exact 1D/2D/3D periodic percolation barriers via Kruskal Union-Find tracking a $\mathbb{Z}^3$ lattice winding-vector basis (ranks 1, 2, 3), exact 1D/2D/3D hard-sphere ionic bottleneck radii, and damped-Wolf Madelung potentials.
 
 | Benchmark Metric | Result | Reference / Verification |
 |---|---|---|
@@ -55,15 +74,19 @@ Most solid-electrolyte ML benchmarks split crystals randomly or by chemical syst
 | Baseline_Magpie_RF | 3.014 [2.815, 3.220] | −0.539 | +0.073 | 0.520 | 1.513 / +0.465 | 0.295 / −0.759 |
 | Baseline_Magpie_CatBoost | 3.001 [2.782, 3.230] | −0.618 | +0.074 | 0.529 | 1.535 / +0.466 | 0.288 / −0.754 |
 
-*On the official OBELiX test split (`n=67`), `PhysMLIP_Fusion_plus_Magpie` achieves RMSE = 2.835 ($R^2 = +0.493$) and `PhysMLIP_Invariant_Fusion` achieves RMSE = 2.882 ($R^2 = +0.476$). Full CSV tables with 5,000-bootstrap CIs and paired significance tests live in [`results/`](results/).*
+*On the official OBELiX test split (`n=67`), `PhysMLIP_Fusion_plus_Magpie` achieves RMSE = `2.835` ($R^2 = +0.493$) and `PhysMLIP_Invariant_Fusion` achieves RMSE = `2.882` ($R^2 = +0.476$). Full CSV tables with 5,000-bootstrap CIs and paired significance tests live in [`results/`](results/).*
 
-### 3. Verified Catalog of 305 Novel DFT-Stable Non-Sulfide Li⁺ Conductors
+### 3. Verified Atlas of 305 Novel DFT-Stable, H₂S-Free Non-Sulfide Li⁺ Conductors
 
-Screening **534** real DFT-relaxed non-sulfide crystals (`502` Alexandria PBE + `32` Materials Project) using a 58-feature disorder-invariant host PhysMLIP ensemble (independently validated under Prototype-OOD: $\log_{10}\sigma$ MAE = 2.133, $R^2 = +0.140$, $\rho = +0.391$; $E_a$ MAE = 0.191 eV, $R^2 = +0.155$, $\rho = +0.544$) identifies **305 unique novel, H₂S-free formulas** satisfying $E_{\text{hull}} \le 50\text{ meV/atom}$, $E_g \ge 2.0\text{ eV}$, and zero OBELiX overlap:
+Screening **534** real DFT-relaxed non-sulfide crystals (`502` Alexandria PBE + `32` Materials Project) with our 58-feature disorder-invariant host PhysMLIP ensemble (independently validated under Prototype-OOD: $\log_{10}\sigma$ MAE = `2.133`, $R^2 = +0.140$, $\rho = +0.391$; $E_a$ MAE = `0.191 eV`, $R^2 = +0.155$, $\rho = +0.544$) identifies **305 unique novel, H₂S-free formulas** satisfying $E_{\text{hull}} \le 50\text{ meV/atom}$, $E_g \ge 2.0\text{ eV}$, and zero OBELiX overlap:
+
+<p align="center">
+  <img src="docs/figures/candidate_atlas_space.svg" alt="Atlas of 305 novel DFT-verified air-stable non-sulfide Li+ conductors across halides, oxides, oxyhalides, and borohydrides" width="100%" />
+</p>
 
 - **Class breakdown:** `224` halides (`108` chlorides, `62` fluorides, `54` bromides/mixed), `50` oxides, `29` oxyhalides (`15` oxyfluorides, `14` oxychlorides), `2` borohydrides.
 - **Electrochemical & thermodynamic filters:** `177` cathode-compatible ($\ge 4.2\text{ V}$), `220` Li-metal-compatible ($\le 0.85\text{ V}$), `130` dual-compatible, `51` strictly on-hull ($E_{\text{hull}} = 0.000\text{ eV/atom}$), `137` 3D-percolating at $E_{a,\text{3D}} \le 0.5\text{ eV}$.
-- **Representative high-voltage & multi-class hits** (complete 305-formula catalog in [`results/novel_nonsulfide_candidates_305.csv`](results/novel_nonsulfide_candidates_305.csv)):
+- **Complete 305-formula catalog:** [`results/novel_nonsulfide_candidates_305.csv`](results/novel_nonsulfide_candidates_305.csv). Representative high-voltage and multi-class hits:
 
 | Formula | Class | Space Group | $E_{\text{hull}}$ (eV/at) | $E_g$ (eV) | $E_{a,\text{3D}}^{\text{BVSE}}$ (eV) | Est. ECW (V vs Li/Li⁺) | Pred. $\log_{10}\sigma_{\text{ordered}}$ | Pred. $E_a$ (eV) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -80,7 +103,18 @@ Screening **534** real DFT-relaxed non-sulfide crystals (`502` Alexandria PBE + 
 
 ---
 
-## Quick Start
+## Honest Limitations & Scope
+
+1. **Static single-ion BVSE vs. collective dynamics:** BVSE assumes a rigid host framework and independent Li⁺ hops; it does not directly simulate concerted multi-ion push-pull migration (e.g., cubic LLZO, LGPS) or polyanion paddle-wheel rotation (e.g., $\text{LiBH}_4$, $\text{Li}_3\text{PS}_4$). Top hits should be promoted through AIMD / MLIP-MD and NEB calculations prior to synthesis.
+2. **Ordered DFT structures understate disordered experimental conductivity:** Experimental OBELiX disordered ceramics conduct **3.65 orders of magnitude faster** in median than ordered entries (`-4.15` vs. `-7.80` $\log_{10}(\text{S cm}^{-1})$). Because Alexandria/MP structures are fully ordered 0 K ground states, our host-framework predictions conservatively report the *ordered-baseline* conductivity (often $10^{-6}$ to $10^{-4}\text{ S cm}^{-1}$ before aliovalent doping or mechanochemical disorder engineering, as observed in ball-milled $\text{Li}_3\text{YCl}_6$ and $\text{Li}_2\text{ZrCl}_6$).
+3. **Moisture sensitivity of halides:** Classifying halides as **H₂S-free** avoids toxic hydrogen sulfide evolution, but chlorides and bromides remain **hygroscopic** and still require dry-room processing rather than ambient humid-air handling.
+4. **Element-calibrated electrochemical windows:** The reported reduction/oxidation potentials (`v_red_vs_li`, `v_ox_vs_li`) are rapid element-calibrated screening bounds calibrated to grand-potential phase diagrams, not full convex-hull grand-potential decomposition calculations; top hits should undergo full DFT grand-potential and interfacial reactivity checks against Li metal and layered oxide cathodes.
+
+---
+
+## Verify & Run Locally
+
+Build and test the pure-Rust 3D periodic BVSE engine, install Python dependencies (CPU PyTorch is sufficient), and run the full scientific test suite plus standalone zero-trust verifier:
 
 ```bash
 # 1. Build and test the pure-Rust 3D periodic BVSE percolation engine
@@ -92,18 +126,15 @@ pip install --extra-index-url https://download.pytorch.org/whl/cpu torch
 pip install -r requirements.txt
 
 # 3. Run the scientific test suite and standalone zero-trust verifier
-pytest -v tests/test_solid_electrolytes.py
-python verify_electrolytes.py
+pytest -v tests/test_solid_electrolytes.py && python verify_electrolytes.py
 ```
 
-`verify_electrolytes.py` independently audits all 321 OBELiX CIFs, zero-leakage 8-fold Prototype+Chemsys OOD splits, live re-execution of `rust_bvse` on disordered/ordered reference crystals and top novel candidates, exact metric recomputation from saved OOF predictions, and the full 305-formula DFT-verified non-sulfide catalog.
+`verify_electrolytes.py` independently audits all `321` OBELiX CIFs, zero-leakage 8-fold Prototype+Chemsys OOD splits, live re-execution of `rust_bvse` on disordered/ordered reference crystals and top novel candidates, exact metric recomputation from saved OOF predictions, and the full 305-formula DFT-verified non-sulfide catalog.
 
----
-
-## Repository Layout
+### Repository Map
 
 ```text
-.
+solid-electrolytes/
 ├── rust_bvse/                  # Pure-Rust 3D periodic BVSE, Z^3 winding-vector percolation & Wolf Madelung crate
 │   ├── Cargo.toml
 │   └── src/main.rs             # Parallel Rayon engine + unit test suite
@@ -137,16 +168,7 @@ python verify_electrolytes.py
 
 ---
 
-## Honest Physical & Chemical Limitations
-
-1. **Static single-ion BVSE vs. collective dynamics:** BVSE assumes a rigid host framework and independent Li⁺ hops; it does not directly simulate concerted multi-ion push-pull migration (e.g., cubic LLZO, LGPS) or polyanion paddle-wheel rotation (e.g., $\text{LiBH}_4$, $\text{Li}_3\text{PS}_4$). Candidates should be promoted through AIMD / MLIP-MD and NEB calculations prior to synthesis.
-2. **Ordered DFT structures understate disordered experimental conductivity:** Experimental OBELiX disordered ceramics conduct **3.65 orders of magnitude faster** in median than ordered entries (`-4.15` vs. `-7.80` $\log_{10}(\text{S cm}^{-1})$). Because Alexandria/MP structures are fully ordered 0 K ground states, our host-framework predictions conservatively report the *ordered-baseline* conductivity (often $10^{-6}$ to $10^{-4}\text{ S cm}^{-1}$ before aliovalent doping or mechanochemical disorder engineering, as observed in ball-milled $\text{Li}_3\text{YCl}_6$ and $\text{Li}_2\text{ZrCl}_6$).
-3. **Moisture sensitivity of halides:** Classifying halides as **H₂S-free** avoids toxic hydrogen sulfide evolution, but chlorides and bromides remain **hygroscopic** and still require dry-room processing rather than ambient humid-air handling.
-4. **Element-calibrated electrochemical windows:** The reported reduction/oxidation potentials (`v_red_vs_li`, `v_ox_vs_li`) are rapid element-calibrated screening bounds calibrated to grand-potential phase diagrams, not full convex-hull grand-potential decomposition calculations; top hits should undergo full DFT grand-potential and interfacial reactivity checks against Li metal and layered oxide cathodes.
-
----
-
-## Author & Citation
+## Author, Citation & License
 
 **Author:** Chimdindu Denalex Orakwue — ORCID: [`0009-0003-9851-042X`](https://orcid.org/0009-0003-9851-042X)
 
@@ -159,3 +181,5 @@ python verify_electrolytes.py
   url          = {https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes}
 }
 ```
+
+Released under the [MIT License](LICENSE).
