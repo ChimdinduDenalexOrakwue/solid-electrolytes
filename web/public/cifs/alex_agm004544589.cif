@@ -1,0 +1,33 @@
+# generated using pymatgen
+data_Li2Mg(BrCl)2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.90241403
+_cell_length_b   8.06145473
+_cell_length_c   6.76734614
+_cell_angle_alpha   52.21784671
+_cell_angle_beta   73.24219164
+_cell_angle_gamma   75.99293417
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2Mg(BrCl)2
+_chemical_formula_sum   'Li2 Mg1 Br2 Cl2'
+_cell_volume   160.51223868
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.25989585  0.27901333  0.20119496  1.0
+  Li  Li1  1  0.74010415  0.72098667  0.79880504  1.0
+  Mg  Mg2  1  0.00000000  0.00000000  0.00000000  1.0
+  Br  Br3  1  0.61345707  0.12740122  0.64568463  1.0
+  Br  Br4  1  0.38654293  0.87259878  0.35431537  1.0
+  Cl  Cl5  1  0.14093367  0.65295269  0.06517896  1.0
+  Cl  Cl6  1  0.85906633  0.34704731  0.93482104  1.0

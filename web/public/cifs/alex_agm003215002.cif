@@ -1,0 +1,40 @@
+# generated using pymatgen
+data_Li7NbO6
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.89456758
+_cell_length_b   5.89456757
+_cell_length_c   5.89456796
+_cell_angle_alpha   56.83499801
+_cell_angle_beta   56.83499800
+_cell_angle_gamma   56.83500503
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li7NbO6
+_chemical_formula_sum   'Li7 Nb1 O6'
+_cell_volume   134.24662495
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.12152108  0.49533638  0.72631264  1.0
+  Li  Li1  1  0.49070364  0.23300866  0.93064853  1.0
+  Li  Li2  1  0.23300866  0.93064853  0.49070364  1.0
+  Li  Li3  1  0.65346211  0.65346211  0.65346211  1.0
+  Li  Li4  1  0.72631264  0.12152108  0.49533638  1.0
+  Li  Li5  1  0.49533638  0.72631264  0.12152108  1.0
+  Li  Li6  1  0.93064853  0.49070364  0.23300866  1.0
+  Nb  Nb7  1  0.00080689  0.00080689  0.00080689  1.0
+  O  O8  1  0.23226409  0.63938237  0.88384647  1.0
+  O  O9  1  0.37665142  0.07080712  0.79616659  1.0
+  O  O10  1  0.07080712  0.79616659  0.37665142  1.0
+  O  O11  1  0.88384647  0.23226409  0.63938237  1.0
+  O  O12  1  0.63938237  0.88384647  0.23226409  1.0
+  O  O13  1  0.79616659  0.37665142  0.07080712  1.0

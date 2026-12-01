@@ -1,0 +1,36 @@
+# generated using pymatgen
+data_LiGeBr3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   7.13687276
+_cell_length_b   7.13692975
+_cell_length_c   7.84107298
+_cell_angle_alpha   62.94432507
+_cell_angle_beta   62.94480557
+_cell_angle_gamma   59.99514610
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiGeBr3
+_chemical_formula_sum   'Li2 Ge2 Br6'
+_cell_volume   294.32103942
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Ge  Ge0  1  0.01557109  0.01573044  0.95316101  1.0
+  Ge  Ge1  1  0.51573576  0.51558835  0.45315981  1.0
+  Br  Br2  1  0.81274830  0.04891435  0.73157694  1.0
+  Br  Br3  1  0.04882998  0.40688217  0.73140054  1.0
+  Br  Br4  1  0.40682889  0.81275668  0.73148188  1.0
+  Br  Br5  1  0.90688527  0.54882979  0.23140788  1.0
+  Br  Br6  1  0.31275751  0.90682278  0.23148669  1.0
+  Br  Br7  1  0.54891182  0.31275681  0.23157385  1.0
+  Li  Li8  1  0.68733896  0.68737995  0.93787671  1.0
+  Li  Li9  1  0.18739442  0.18733867  0.43787469  1.0

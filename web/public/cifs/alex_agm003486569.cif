@@ -1,0 +1,44 @@
+# generated using pymatgen
+data_Li2ZrCl6
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.12829012
+_cell_length_b   6.12829012
+_cell_length_c   11.27000874
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2ZrCl6
+_chemical_formula_sum   'Li4 Zr2 Cl12'
+_cell_volume   423.25576973
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.00000000  0.00000000  0.33361573  1.0
+  Li  Li1  1  0.50000000  0.50000000  0.83361573  1.0
+  Li  Li2  1  0.50000000  0.50000000  0.16638427  1.0
+  Li  Li3  1  0.00000000  0.00000000  0.66638427  1.0
+  Zr  Zr4  1  0.00000000  0.00000000  0.00000000  1.0
+  Zr  Zr5  1  0.50000000  0.50000000  0.50000000  1.0
+  Cl  Cl6  1  0.30403701  0.30403701  0.33871937  1.0
+  Cl  Cl7  1  0.69596299  0.69596299  0.33871937  1.0
+  Cl  Cl8  1  0.19596299  0.80403701  0.83871937  1.0
+  Cl  Cl9  1  0.80403701  0.19596299  0.83871937  1.0
+  Cl  Cl10  1  0.19596299  0.80403701  0.16128063  1.0
+  Cl  Cl11  1  0.80403701  0.19596299  0.16128063  1.0
+  Cl  Cl12  1  0.30403701  0.30403701  0.66128063  1.0
+  Cl  Cl13  1  0.69596299  0.69596299  0.66128063  1.0
+  Cl  Cl14  1  0.28989173  0.28989173  0.00000000  1.0
+  Cl  Cl15  1  0.71010827  0.71010827  0.00000000  1.0
+  Cl  Cl16  1  0.21010827  0.78989173  0.50000000  1.0
+  Cl  Cl17  1  0.78989173  0.21010827  0.50000000  1.0

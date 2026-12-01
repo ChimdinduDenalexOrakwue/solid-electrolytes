@@ -15,3 +15,8 @@ rust_bvse/target/
 
 # OS
 .DS_Store
+
+# Web app build artifacts
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo

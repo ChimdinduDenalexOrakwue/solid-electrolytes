@@ -1,0 +1,132 @@
+{
+  "nEvalProtoUnc": 285,
+  "bootstrapP": 0.0002,
+  "oodCliffModels": [
+    {
+      "key": "Ablation_Physics_Only",
+      "label": "Rust 3D Transport Physics",
+      "tag": "BVSE + Z³ Union-Find",
+      "family": "physics",
+      "color": "#16735B",
+      "r2": 0.2432,
+      "mae": 1.9791,
+      "rmse": 2.4449,
+      "spearman": 0.4669,
+      "auroc": 0.7035
+    },
+    {
+      "key": "PhysMLIP_Invariant_Fusion",
+      "label": "PhysMLIP Fusion",
+      "tag": "Transport + Invariant MLIP",
+      "family": "physics",
+      "color": "#21856B",
+      "r2": 0.2207,
+      "mae": 2.0269,
+      "rmse": 2.481,
+      "spearman": 0.4595,
+      "auroc": 0.7028,
+      "pValue": 0.0002
+    },
+    {
+      "key": "ZeroShot_Physics_Formula",
+      "label": "Zero-shot 3D Formula",
+      "tag": "1D calibrated physics law",
+      "family": "physics",
+      "color": "#6DA896",
+      "r2": 0.1543,
+      "mae": 1.9201,
+      "rmse": 2.5844,
+      "spearman": 0.4264,
+      "auroc": 0.7104
+    },
+    {
+      "key": "Baseline_Pure_CHGNet",
+      "label": "CHGNet v0.3.0",
+      "tag": "Universal MLIP",
+      "family": "ml",
+      "color": "#DC7B65",
+      "r2": -0.0261,
+      "mae": 2.3525,
+      "rmse": 2.8468,
+      "spearman": 0.2926,
+      "auroc": 0.6233
+    },
+    {
+      "key": "Baseline_Pure_MACE_MP0",
+      "label": "MACE-MP-0",
+      "tag": "Universal MLIP",
+      "family": "ml",
+      "color": "#D26149",
+      "r2": -0.1504,
+      "mae": 2.5081,
+      "rmse": 3.0144,
+      "spearman": 0.155,
+      "auroc": 0.5738
+    },
+    {
+      "key": "Baseline_CGCNN_3D",
+      "label": "CGCNN-3D",
+      "tag": "Crystal GNN",
+      "family": "ml",
+      "color": "#C84B31",
+      "r2": -0.4155,
+      "mae": 2.6562,
+      "rmse": 3.3437,
+      "spearman": 0.071,
+      "auroc": 0.5291
+    },
+    {
+      "key": "Baseline_Magpie_RF",
+      "label": "Magpie RF",
+      "tag": "Composition RF",
+      "family": "ml",
+      "color": "#A63923",
+      "r2": -0.5389,
+      "mae": 3.0141,
+      "rmse": 3.4864,
+      "spearman": 0.0731,
+      "auroc": 0.5203
+    }
+  ],
+  "companionCards": [
+    {
+      "id": "proto-ood",
+      "title": "Unseen Crystal Prototypes",
+      "cohort": "n = 285",
+      "primaryStat": "MAE 1.979 · ρ = +0.467 · AUROC 0.710",
+      "comparison": "vs. CGCNN 2.656",
+      "tone": "pine"
+    },
+    {
+      "id": "chemsys-ood",
+      "title": "Unseen Chemistries · PhysMLIP",
+      "cohort": "n = 285",
+      "primaryStat": "R² = +0.557 · MAE 1.380 · ρ = +0.695",
+      "comparison": "p = 0.015 vs. physics alone",
+      "tone": "cobalt"
+    },
+    {
+      "id": "ea-ood",
+      "title": "Activation Barrier Eₐ OOD",
+      "cohort": "n = 236",
+      "primaryStat": "0.182 eV MAE · ρ = +0.565 · R² = +0.183",
+      "comparison": "vs. Magpie −0.754",
+      "tone": "pine"
+    },
+    {
+      "id": "nonsulfide-ood",
+      "title": "Non-Sulfide Prototype-OOD",
+      "cohort": "n = 191",
+      "primaryStat": "ρ = +0.418 · MAE 2.089 · H₂S-free",
+      "comparison": "vs. CHGNet +0.060",
+      "tone": "pine"
+    }
+  ],
+  "classCounts": {
+    "halide": 224,
+    "borohydride": 2,
+    "oxyhalide": 29,
+    "oxide": 50
+  },
+  "totalCandidates": 305
+}

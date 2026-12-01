@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_Li2GdHoF8
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.25730294
+_cell_length_b   5.25637420
+_cell_length_c   6.59613688
+_cell_angle_alpha   113.49216932
+_cell_angle_beta   113.49944665
+_cell_angle_gamma   89.97239951
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2GdHoF8
+_chemical_formula_sum   'Li2 Gd1 Ho1 F8'
+_cell_volume   150.56129499
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Gd  Gd0  1  0.74999942  0.24997766  0.49993863  1.0
+  Li  Li1  1  0.25012452  0.75012154  0.50021629  1.0
+  Li  Li2  1  0.49988197  0.49992575  0.99977054  1.0
+  Ho  Ho3  1  0.00001746  0.00004009  0.00002680  1.0
+  F  F4  1  0.61480396  0.99495823  0.66598940  1.0
+  F  F5  1  0.13915201  0.25027069  0.84102793  1.0
+  F  F6  1  0.00534841  0.94882940  0.33401357  1.0
+  F  F7  1  0.32871239  0.38523068  0.33410992  1.0
+  F  F8  1  0.05117550  0.67111334  0.66597834  1.0
+  F  F9  1  0.74950201  0.29804576  0.15888941  1.0
+  F  F10  1  0.70202908  0.59072823  0.84108342  1.0
+  F  F11  1  0.40940227  0.86088263  0.15886908  1.0

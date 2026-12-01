@@ -1,6 +1,7 @@
 # Solid-State Li⁺ Battery Electrolytes: Rust 3D Periodic BVSE Engine & Physics–MLIP Fusion
 
 [![CI](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml)
+[![Live Atlas](https://img.shields.io/badge/Live_Atlas-solid--electrolytes.pages.dev-16735B.svg)](https://solid-electrolytes.pages.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-2021-B7410E.svg)](rust_bvse/)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--9851--042X-A6CE39.svg)](https://orcid.org/0009-0003-9851-042X)

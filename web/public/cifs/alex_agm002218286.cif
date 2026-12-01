@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_SrLi2ZrF8
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.26659149
+_cell_length_b   5.26598102
+_cell_length_c   6.67038286
+_cell_angle_alpha   113.26344238
+_cell_angle_beta   113.26918722
+_cell_angle_gamma   89.98087087
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   SrLi2ZrF8
+_chemical_formula_sum   'Sr1 Li2 Zr1 F8'
+_cell_volume   153.45047738
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Sr  Sr0  1  0.99996548  0.00013581  0.00003026  1.0
+  Li  Li1  1  0.25005116  0.75012170  0.50014226  1.0
+  Li  Li2  1  0.49996036  0.50006501  0.99988875  1.0
+  Zr  Zr3  1  0.75002140  0.24998525  0.49999066  1.0
+  F  F4  1  0.60194416  0.00171614  0.62903450  1.0
+  F  F5  1  0.12218462  0.27489615  0.81705434  1.0
+  F  F6  1  0.99825708  0.97273444  0.37080550  1.0
+  F  F7  1  0.37253029  0.39808594  0.37104127  1.0
+  F  F8  1  0.02719722  0.62734727  0.62911770  1.0
+  F  F9  1  0.72468542  0.30492255  0.18283152  1.0
+  F  F10  1  0.69530611  0.54207286  0.81726903  1.0
+  F  F11  1  0.45793671  0.87791188  0.18278819  1.0

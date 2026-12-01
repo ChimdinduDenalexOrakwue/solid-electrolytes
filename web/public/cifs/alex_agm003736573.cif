@@ -1,0 +1,32 @@
+# generated using pymatgen
+data_LiBiCl4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.01681921
+_cell_length_b   6.50329577
+_cell_length_c   6.50325490
+_cell_angle_alpha   96.50394140
+_cell_angle_beta   89.99971458
+_cell_angle_gamma   89.99918486
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiBiCl4
+_chemical_formula_sum   'Li1 Bi1 Cl4'
+_cell_volume   168.78834100
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.50000000  -0.00000000  -0.00000000  1.0
+  Bi  Bi1  1  0.00000000  0.50000000  0.50000000  1.0
+  Cl  Cl2  1  0.50000258  0.30507280  0.69496627  1.0
+  Cl  Cl3  1  0.00001251  0.81317460  0.81313674  1.0
+  Cl  Cl4  1  0.99998749  0.18682540  0.18686326  1.0
+  Cl  Cl5  1  0.49999742  0.69492720  0.30503373  1.0

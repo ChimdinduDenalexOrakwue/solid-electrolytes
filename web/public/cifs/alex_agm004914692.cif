@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_Li2CaZrCl8
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.55434183
+_cell_length_b   6.82935191
+_cell_length_c   8.06096163
+_cell_angle_alpha   73.31557422
+_cell_angle_beta   91.27507712
+_cell_angle_gamma   102.05035561
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2CaZrCl8
+_chemical_formula_sum   'Li2 Ca1 Zr1 Cl8'
+_cell_volume   337.74369560
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.54118641  0.35801237  0.68306852  1.0
+  Li  Li1  1  0.45881359  0.64198763  0.31693148  1.0
+  Ca  Ca2  1  -0.00000000  -0.00000000  0.50000000  1.0
+  Zr  Zr3  1  0.00000000  0.00000000  0.00000000  1.0
+  Cl  Cl4  1  0.12946874  0.78377935  0.27941213  1.0
+  Cl  Cl5  1  0.66073253  0.75144694  0.05027713  1.0
+  Cl  Cl6  1  0.87507413  0.20268312  0.17379197  1.0
+  Cl  Cl7  1  0.87053126  0.21622065  0.72058787  1.0
+  Cl  Cl8  1  0.33926747  0.24855306  0.94972287  1.0
+  Cl  Cl9  1  0.12492587  0.79731688  0.82620803  1.0
+  Cl  Cl10  1  0.63125747  0.72552822  0.55475203  1.0
+  Cl  Cl11  1  0.36874253  0.27447178  0.44524797  1.0

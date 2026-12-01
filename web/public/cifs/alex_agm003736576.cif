@@ -1,0 +1,38 @@
+# generated using pymatgen
+data_LiSmCl4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.34344576
+_cell_length_b   7.63542698
+_cell_length_c   7.64067429
+_cell_angle_alpha   118.38751866
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiSmCl4
+_chemical_formula_sum   'Li2 Sm2 Cl8'
+_cell_volume   325.57465501
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.50000000  0.50000000  0.00000000  1.0
+  Li  Li1  1  0.00000000  0.00000000  0.00000000  1.0
+  Sm  Sm2  1  0.00000000  0.50000000  0.50000000  1.0
+  Sm  Sm3  1  0.50000000  0.00000000  0.50000000  1.0
+  Cl  Cl4  1  0.28231600  0.81825873  0.16202105  1.0
+  Cl  Cl5  1  0.21768400  0.31825873  0.16202105  1.0
+  Cl  Cl6  1  0.72979963  0.65515802  0.32664498  1.0
+  Cl  Cl7  1  0.22979963  0.84484198  0.67335502  1.0
+  Cl  Cl8  1  0.77020037  0.15515802  0.32664498  1.0
+  Cl  Cl9  1  0.27020037  0.34484198  0.67335502  1.0
+  Cl  Cl10  1  0.78231600  0.68174127  0.83797895  1.0
+  Cl  Cl11  1  0.71768400  0.18174127  0.83797895  1.0

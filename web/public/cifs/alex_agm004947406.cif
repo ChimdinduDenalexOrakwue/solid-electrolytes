@@ -1,0 +1,36 @@
+# generated using pymatgen
+data_Li2MgGeCl6
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.49024277
+_cell_length_b   6.49023650
+_cell_length_c   7.03288181
+_cell_angle_alpha   62.51660893
+_cell_angle_beta   62.51932329
+_cell_angle_gamma   60.00888021
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Li2MgGeCl6
+_chemical_formula_sum   'Li2 Mg1 Ge1 Cl6'
+_cell_volume   217.11572502
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Li  Li0  1  0.51617972  0.51617295  0.45132023  1.0
+  Li  Li1  1  0.01213498  0.01194152  0.96380067  1.0
+  Mg  Mg2  1  0.32155439  0.32183208  0.03482473  1.0
+  Ge  Ge3  1  0.81934750  0.81945787  0.54226910  1.0
+  Cl  Cl4  1  0.59224274  0.23684604  0.24699060  1.0
+  Cl  Cl5  1  0.23691158  0.92384786  0.24696644  1.0
+  Cl  Cl6  1  0.92386900  0.59220745  0.24701952  1.0
+  Cl  Cl7  1  0.40146516  0.72355252  0.76066547  1.0
+  Cl  Cl8  1  0.72353118  0.11431793  0.76070525  1.0
+  Cl  Cl9  1  0.11436075  0.40142478  0.76063900  1.0
