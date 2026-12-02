@@ -33,9 +33,15 @@ import pandas as pd
 from pymatgen.analysis.bond_valence import BVAnalyzer
 from pymatgen.core import Composition, Element, Structure
 
+try:
+    from .paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+except ImportError:
+    from paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+
 warnings.filterwarnings("ignore", category=UserWarning)
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = resolve_project_root(Path(__file__))
+DATA_DIR = resolve_data_dir(BASE_DIR)
 RUST_BIN = BASE_DIR / "rust_bvse" / "target" / "release" / "rust_bvse"
 
 
@@ -631,16 +637,18 @@ def extract_transport_physics_for_structures(
 
 def run_obelix_transport_physics() -> pd.DataFrame:
     """Compute and persist 3D transport physics features for all 321 OBELiX CIFs."""
-    df = pd.read_csv(BASE_DIR / "data" / "processed" / "obelix_cif_321.csv")
+    data_dir = resolve_data_dir(BASE_DIR)
+    proc_dir = data_dir / "processed"
+    df = pd.read_csv(proc_dir / "obelix_cif_321.csv")
     items = []
     for _, r in df.iterrows():
-        s = Structure.from_file(BASE_DIR / r["cif_rel_path"])
+        s = Structure.from_file(resolve_cif_path(r["cif_rel_path"], BASE_DIR, data_dir))
         items.append((str(r["id"]), s, str(r["reduced_composition"]), r["z_formula_units"]))
 
     feat_df = extract_transport_physics_for_structures(items, resolution=0.22, r_cut=8.0, max_threads=4)
-    out_path = BASE_DIR / "data" / "processed" / "obelix_physics_features.parquet"
+    out_path = proc_dir / "obelix_physics_features.parquet"
     feat_df.to_parquet(out_path, index=False)
-    feat_df.to_csv(BASE_DIR / "data" / "processed" / "obelix_physics_features.csv", index=False)
+    feat_df.to_csv(proc_dir / "obelix_physics_features.csv", index=False)
     print(f"Saved {len(feat_df)} x {feat_df.shape[1]} physics features to {out_path}")
     return feat_df
 

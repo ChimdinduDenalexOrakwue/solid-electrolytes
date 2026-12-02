@@ -9,7 +9,11 @@ fusion models across FOUR real experimental benchmarks:
   2. 5-Fold Chemical-System Grouped CV (Chemsys-OOD CV, 161 unique chemical systems).
   3. Official OBELiX Literature Split (train.csv -> test.csv, 254 train / 67 test CIFs).
   4. Experimental Activation Energy Ea (eV) OOD CV (strictly composition+provenance
-     verified OBELiX-Laskowski matched CIFs, n=202; zero ambiguous multi-Ea merges).
+     conflict-free OBELiX-Laskowski matched CIFs, n=167; zero SG/ICSD/sigma conflicts
+     and zero ambiguous multi-Ea merges).
+  5. StructureMatcher-Grouped Prototype+Chemsys OOD Sensitivity (pymatgen
+     StructureMatcher(ltol=0.15, stol=0.20, angle_tol=4).fit_anonymous over all 321 CIFs
+     and ordered realizations; zero heuristic prototype, chemsys, or structural-analogue overlap).
 
 Every imputer, scaler, embedding projection, and model parameter is fitted STRICTLY inside
 each outer training fold (zero transductive leakage). All metrics include exact 5,000-bootstrap
@@ -19,16 +23,15 @@ each outer training fold (zero transductive leakage). All metrics include exact 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import time
 import warnings
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
-import torch
-from catboost import CatBoostRegressor
 from pymatgen.core import Structure
 from scipy.stats import pearsonr, rankdata, spearmanr
 from sklearn.decomposition import PCA
@@ -45,18 +48,25 @@ from sklearn.metrics import (
 from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.svm import SVR
 
-from .cgcnn_baseline import CrystalGraph, fit_predict_cgcnn, structure_to_crystal_graph
-from .mlip_features import make_collision_free_ordered_structure
+try:
+    from .mlip_features import make_collision_free_ordered_structure
+    from .paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+except ImportError:
+    from mlip_features import make_collision_free_ordered_structure
+    from paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+
+if TYPE_CHECKING:
+    from .cgcnn_baseline import CrystalGraph
 
 warnings.filterwarnings("ignore")
 
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
-torch.set_num_threads(4)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-PROC_DIR = BASE_DIR / "data" / "processed"
+BASE_DIR = resolve_project_root(Path(__file__))
+DATA_DIR = resolve_data_dir(BASE_DIR)
+PROC_DIR = DATA_DIR / "processed"
 RESULTS_DIR = BASE_DIR / "results"
 
 # Composition-identity / extensive cell-size features excluded from prototype-invariant physics
@@ -322,6 +332,34 @@ def get_chemsys_ood_splits(df: pd.DataFrame) -> List[Tuple[str, np.ndarray, np.n
     return splits
 
 
+def get_structure_matcher_ood_splits(df: pd.DataFrame) -> List[Tuple[str, np.ndarray, np.ndarray]]:
+    """8-Fold StructureMatcher+Prototype+Chemsys OOD splits.
+
+    Excludes from every training fold any crystal sharing:
+      1. the held-out `sm_prototype_group` (union of heuristic prototype families and
+         pymatgen StructureMatcher(ltol=0.15, stol=0.20, angle_tol=4).fit_anonymous edges),
+      2. any held-out `prototype_family`, OR
+      3. any held-out `chemsys`.
+    """
+    splits = []
+    for f in sorted(df["fold_sm_prototype_8"].dropna().unique()):
+        te_mask = (df["fold_sm_prototype_8"] == f).values
+        te_sm = set(df.loc[te_mask, "sm_prototype_group"])
+        te_protos = set(df.loc[te_mask, "prototype_family"])
+        te_chems = set(df.loc[te_mask, "chemsys"])
+        tr_mask = (
+            (~te_mask)
+            & (~df["sm_prototype_group"].isin(te_sm))
+            & (~df["prototype_family"].isin(te_protos))
+            & (~df["chemsys"].isin(te_chems))
+        ).values
+        assert len(set(df.loc[tr_mask, "sm_prototype_group"]) & te_sm) == 0
+        assert len(set(df.loc[tr_mask, "prototype_family"]) & te_protos) == 0
+        assert len(set(df.loc[tr_mask, "chemsys"]) & te_chems) == 0
+        splits.append((f"sm_proto_fold_{int(f)}", np.where(tr_mask)[0], np.where(te_mask)[0]))
+    return splits
+
+
 def get_official_obelix_split(df: pd.DataFrame) -> List[Tuple[str, np.ndarray, np.ndarray]]:
     tr_idx = np.where((df["official_obelix_split"] == "train").values)[0]
     te_idx = np.where((df["official_obelix_split"] == "test").values)[0]
@@ -333,14 +371,15 @@ def get_official_obelix_split(df: pd.DataFrame) -> List[Tuple[str, np.ndarray, n
 # ---------------------------------------------------------------------------
 
 def load_all_features() -> Dict[str, object]:
-    meta = pd.read_csv(PROC_DIR / "obelix_cif_321.csv")
-    phys = pd.read_parquet(PROC_DIR / "obelix_physics_features.parquet")
-    mag = pd.read_parquet(PROC_DIR / "obelix_magpie_features.parquet")
-    chg_s = pd.read_parquet(PROC_DIR / "obelix_chgnet_scalars.parquet")
-    mace_s = pd.read_parquet(PROC_DIR / "obelix_mace_scalars.parquet")
+    proc_dir = resolve_data_dir(BASE_DIR) / "processed"
+    meta = pd.read_csv(proc_dir / "obelix_cif_321.csv")
+    phys = pd.read_parquet(proc_dir / "obelix_physics_features.parquet")
+    mag = pd.read_parquet(proc_dir / "obelix_magpie_features.parquet")
+    chg_s = pd.read_parquet(proc_dir / "obelix_chgnet_scalars.parquet")
+    mace_s = pd.read_parquet(proc_dir / "obelix_mace_scalars.parquet")
 
-    chg_e = np.load(PROC_DIR / "obelix_chgnet_embeddings.npz", allow_pickle=True)
-    mace_e = np.load(PROC_DIR / "obelix_mace_embeddings.npz", allow_pickle=True)
+    chg_e = np.load(proc_dir / "obelix_chgnet_embeddings.npz", allow_pickle=True)
+    mace_e = np.load(proc_dir / "obelix_mace_embeddings.npz", allow_pickle=True)
 
     ids = meta["id"].astype(str).tolist()
     phys = phys.set_index("id").loc[ids].reset_index()
@@ -415,6 +454,8 @@ def _fit_regularized_physics_head(
     seed: int = 42,
 ) -> np.ndarray:
     """Prototype-invariant strongly regularized ensemble: RBF-SVR + shallow depth-3 CatBoost + Huber/ET."""
+    from catboost import CatBoostRegressor
+
     imp = SimpleImputer(strategy="median")
     Xtr_i = imp.fit_transform(X_tr)
     Xte_i = imp.transform(X_te)
@@ -493,6 +534,8 @@ def fit_predict_model(
         ).fit(Xtr, y_tr).predict(Xte)
 
     if model_name == "Baseline_Magpie_CatBoost":
+        from catboost import CatBoostRegressor
+
         imp = SimpleImputer(strategy="median")
         Xtr = imp.fit_transform(X_mag[tr_idx])
         Xte = imp.transform(X_mag[te_idx])
@@ -502,6 +545,11 @@ def fit_predict_model(
         ).fit(Xtr, y_tr).predict(Xte)
 
     if model_name == "Baseline_CGCNN_3D":
+        try:
+            from .cgcnn_baseline import fit_predict_cgcnn
+        except ImportError:
+            from cgcnn_baseline import fit_predict_cgcnn
+
         assert graphs is not None
         return fit_predict_cgcnn(
             [graphs[i] for i in tr_idx], y_tr, [graphs[i] for i in te_idx], seed=seed
@@ -613,12 +661,25 @@ def evaluate_suite_on_splits(
     return res_df, oof_preds
 
 
-def run_all_benchmarks(ea_and_bootstrap_only: bool = False) -> None:
+def run_all_benchmarks(
+    ea_and_bootstrap_only: bool = False,
+    structure_matcher_sensitivity: bool = False,
+) -> None:
+    import torch
+
+    try:
+        from .cgcnn_baseline import structure_to_crystal_graph
+    except ImportError:
+        from cgcnn_baseline import structure_to_crystal_graph
+
+    torch.set_num_threads(4)
+    data_dir = resolve_data_dir(BASE_DIR)
+    proc_dir = data_dir / "processed"
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     data = load_all_features()
     meta: pd.DataFrame = data["meta"]
 
-    graph_cache = PROC_DIR / "obelix_cgcnn_graphs.pt"
+    graph_cache = proc_dir / "obelix_cgcnn_graphs.pt"
     if graph_cache.exists():
         graphs = torch.load(graph_cache, weights_only=False)
         print(f"Loaded {len(graphs)} cached 3D crystal graphs for CGCNN baseline.", flush=True)
@@ -626,7 +687,9 @@ def run_all_benchmarks(ea_and_bootstrap_only: bool = False) -> None:
         print("Building periodic 3D crystal graphs for CGCNN baseline (321 CIFs)...", flush=True)
         graphs = [
             structure_to_crystal_graph(
-                make_collision_free_ordered_structure(Structure.from_file(BASE_DIR / rel))
+                make_collision_free_ordered_structure(
+                    Structure.from_file(resolve_cif_path(rel, BASE_DIR, data_dir))
+                )
             )
             for rel in meta["cif_rel_path"]
         ]
@@ -827,6 +890,151 @@ def run_all_benchmarks(ea_and_bootstrap_only: bool = False) -> None:
     print(f"\n=== PAIRED 5,000-BOOTSTRAP TESTS: PhysMLIP_Invariant_Fusion vs Baselines (Ea_Prototype_OOD_{n_ea}) ===")
     print(paired_df[paired_df["regime"] == f"Ea_Prototype_OOD_{n_ea}"][show_cols].to_string(index=False))
 
+    if structure_matcher_sensitivity:
+        run_structure_matcher_sensitivity(data=data, graphs=graphs, model_ladder=model_ladder)
+
+
+def run_structure_matcher_sensitivity(
+    data: Optional[Dict[str, object]] = None,
+    graphs: Optional[List[CrystalGraph]] = None,
+    model_ladder: Optional[List[str]] = None,
+) -> Dict[str, object]:
+    """Run 8-fold StructureMatcher-grouped + prototype + chemsys OOD sensitivity across sigma_RT & Ea."""
+    import torch
+
+    try:
+        from .cgcnn_baseline import structure_to_crystal_graph
+    except ImportError:
+        from cgcnn_baseline import structure_to_crystal_graph
+
+    torch.set_num_threads(4)
+    data_dir = resolve_data_dir(BASE_DIR)
+    proc_dir = data_dir / "processed"
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    if data is None:
+        data = load_all_features()
+    meta: pd.DataFrame = data["meta"]
+    if graphs is None:
+        graph_cache = proc_dir / "obelix_cgcnn_graphs.pt"
+        if graph_cache.exists():
+            graphs = torch.load(graph_cache, weights_only=False)
+        else:
+            graphs = [
+                structure_to_crystal_graph(
+                    make_collision_free_ordered_structure(
+                        Structure.from_file(resolve_cif_path(rel, BASE_DIR, data_dir))
+                    )
+                )
+                for rel in meta["cif_rel_path"]
+            ]
+            torch.save(graphs, graph_cache)
+    if model_ladder is None:
+        model_ladder = [
+            "ZeroShot_Physics_Formula",
+            "Baseline_Magpie_RF",
+            "Baseline_Magpie_CatBoost",
+            "Baseline_CGCNN_3D",
+            "Baseline_Pure_CHGNet",
+            "Baseline_Pure_MACE_MP0",
+            "Baseline_Dual_MLIP",
+            "Ablation_Naive_HighDim_Fusion",
+            "Ablation_Physics_Only",
+            "PhysMLIP_Invariant_Fusion",
+            "PhysMLIP_Fusion_plus_Magpie",
+        ]
+
+    sm_splits = get_structure_matcher_ood_splits(meta)
+    y_exact = meta["log10_sigma_exact"].values.astype(np.float64)
+    y_std = meta["log10_sigma_std"].values.astype(np.float64)
+    y_ea = meta["ea_exp_ev"].values.astype(np.float64)
+    sup4 = meta["is_superionic_1e4"].values.astype(int)
+    sup3 = meta["is_superionic_1e3"].values.astype(int)
+    mask_unc = (meta["is_censored"] == 0).values
+    mask_all = np.ones(len(meta), dtype=bool)
+    mask_ea = np.isfinite(y_ea)
+    n_ea = int(mask_ea.sum())
+
+    print("\n=== [SM-1A] 8-Fold StructureMatcher-Grouped OOD Sensitivity (Uncensored sigma_RT, n=285) ===", flush=True)
+    res_sm_unc, oof_sm_unc = evaluate_suite_on_splits(
+        model_ladder, data, sm_splits, y_exact, mask_unc, graphs, sup4, sup3
+    )
+    res_sm_unc.to_csv(RESULTS_DIR / "benchmark_structure_matcher_ood_uncensored.csv", index=False)
+
+    print("\n=== [SM-1B] 8-Fold StructureMatcher-Grouped OOD Sensitivity (Full OBELiX n=321) ===", flush=True)
+    res_sm_all, oof_sm_all = evaluate_suite_on_splits(
+        model_ladder, data, sm_splits, y_std, mask_all, graphs, sup4, sup3
+    )
+    res_sm_all.to_csv(RESULTS_DIR / "benchmark_structure_matcher_ood_full321.csv", index=False)
+
+    print(f"\n=== [SM-2] 8-Fold StructureMatcher-Grouped OOD Sensitivity (Conflict-Free Ea, n={n_ea}) ===", flush=True)
+    res_sm_ea, oof_sm_ea = evaluate_suite_on_splits(
+        model_ladder, data, sm_splits, y_ea, mask_ea, graphs
+    )
+    res_sm_ea.to_csv(RESULTS_DIR / "benchmark_structure_matcher_ood_ea.csv", index=False)
+
+    # Paired & grouped bootstrap tests on StructureMatcher-grouped folds
+    flagship = "PhysMLIP_Invariant_Fusion"
+    chemsys_arr = meta["chemsys"].astype(str).values
+    sm_paired_rows = []
+    for reg, y_vec, mask_vec, oof_dict in [
+        ("SM_Prototype_OOD_Unc285", y_exact, mask_unc, oof_sm_unc),
+        (f"SM_Ea_OOD_{n_ea}", y_ea, mask_ea, oof_sm_ea),
+    ]:
+        for comp_model in [
+            "Baseline_Magpie_RF",
+            "Baseline_Magpie_CatBoost",
+            "Baseline_CGCNN_3D",
+            "Baseline_Pure_CHGNet",
+            "Baseline_Pure_MACE_MP0",
+            "Baseline_Dual_MLIP",
+            "Ablation_Naive_HighDim_Fusion",
+            "Ablation_Physics_Only",
+        ]:
+            m_ok = mask_vec & np.isfinite(oof_dict[flagship]) & np.isfinite(oof_dict[comp_model])
+            pt = paired_bootstrap_test(
+                y_vec[m_ok], oof_dict[flagship][m_ok], oof_dict[comp_model][m_ok], n_boot=5000, seed=2026
+            )
+            gt = paired_grouped_bootstrap_test(
+                y_vec[m_ok], oof_dict[flagship][m_ok], oof_dict[comp_model][m_ok], chemsys_arr[m_ok], n_boot=5000, seed=2026
+            )
+            sm_paired_rows.append({"regime": reg, "model": flagship, "vs_baseline": comp_model, "n_eval": int(m_ok.sum()), **pt, **gt})
+    pd.DataFrame(sm_paired_rows).to_csv(RESULTS_DIR / "paired_bootstrap_structure_matcher.csv", index=False)
+
+    # Save StructureMatcher OOF predictions for independent verification
+    sm_oof_df = meta[
+        [
+            "id", "reduced_composition", "chemsys", "prototype_family", "sm_prototype_group",
+            "fold_sm_prototype_8", "is_censored", "log10_sigma_exact", "log10_sigma_std",
+            "is_superionic_1e4", "ea_exp_ev",
+        ]
+    ].copy()
+    for m in model_ladder:
+        sm_oof_df[f"pred_sm_unc_{m}"] = oof_sm_unc[m]
+        sm_oof_df[f"pred_sm_full_{m}"] = oof_sm_all[m]
+        sm_oof_df[f"pred_sm_ea_{m}"] = oof_sm_ea[m]
+    sm_oof_df.to_csv(RESULTS_DIR / "oof_predictions_structure_matcher.csv", index=False)
+
+    # Compute fold-training-mean pooled R2 on SM splits
+    y_fold_mean = np.full(len(meta), np.nan)
+    for _, tr_all, te_all in sm_splits:
+        tr_u = np.array([i for i in tr_all if mask_unc[i]], dtype=int)
+        te_u = np.array([i for i in te_all if mask_unc[i]], dtype=int)
+        y_fold_mean[te_u] = float(np.mean(y_exact[tr_u]))
+    sm_fold_mean_r2 = float(r2_score(y_exact[mask_unc], y_fold_mean[mask_unc]))
+
+    summary = {
+        "n_sm_groups": int(meta["sm_prototype_group"].nunique()),
+        "n_folds": len(sm_splits),
+        "n_eval_unc": int(mask_unc.sum()),
+        "n_eval_ea": n_ea,
+        "sm_fold_train_mean_r2_unc285": sm_fold_mean_r2,
+        "sigma_unc285": res_sm_unc.set_index("model")[["mae", "rmse", "spearman", "r2", "auroc_1e4"]].to_dict(orient="index"),
+        "ea_clean": res_sm_ea.set_index("model")[["mae", "rmse", "spearman", "r2"]].to_dict(orient="index"),
+    }
+    with open(RESULTS_DIR / "structure_matcher_sensitivity_summary.json", "w") as f:
+        json.dump(summary, f, indent=2)
+    return summary
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -835,5 +1043,21 @@ if __name__ == "__main__":
         action="store_true",
         help="Re-run activation-energy OOD benchmarks and paired/grouped bootstrap tests while preserving frozen conductivity OOF predictions.",
     )
+    parser.add_argument(
+        "--structure-matcher-sensitivity",
+        action="store_true",
+        help="Run 8-fold StructureMatcher-grouped + prototype + chemsys OOD sensitivity across sigma_RT and Ea.",
+    )
+    parser.add_argument(
+        "--structure-matcher-only",
+        action="store_true",
+        help="Run ONLY the 8-fold StructureMatcher-grouped OOD sensitivity analysis.",
+    )
     args = parser.parse_args()
-    run_all_benchmarks(ea_and_bootstrap_only=args.ea_and_bootstrap_only)
+    if args.structure_matcher_only:
+        run_structure_matcher_sensitivity()
+    else:
+        run_all_benchmarks(
+            ea_and_bootstrap_only=args.ea_and_bootstrap_only,
+            structure_matcher_sensitivity=args.structure_matcher_sensitivity,
+        )

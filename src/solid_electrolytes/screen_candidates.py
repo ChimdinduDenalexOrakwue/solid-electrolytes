@@ -30,17 +30,32 @@ from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 
-from .benchmark_ood import (
-    EXTENSIVE_OR_IDENTITY_COLS,
-    INVARIANT_CHGNET_SCALARS,
-    INVARIANT_MACE_SCALARS,
-    _fit_regularized_physics_head,
-    bootstrap_metrics_ci,
-    get_strict_prototype_ood_splits,
-    load_all_features,
-)
-from .mlip_features import extract_chgnet_features, extract_mace_features
-from .transport_physics import extract_transport_physics_for_structures
+try:
+    from .benchmark_ood import (
+        EXTENSIVE_OR_IDENTITY_COLS,
+        INVARIANT_CHGNET_SCALARS,
+        INVARIANT_MACE_SCALARS,
+        _fit_regularized_physics_head,
+        bootstrap_metrics_ci,
+        get_strict_prototype_ood_splits,
+        load_all_features,
+    )
+    from .mlip_features import extract_chgnet_features, extract_mace_features
+    from .paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+    from .transport_physics import extract_transport_physics_for_structures
+except ImportError:
+    from benchmark_ood import (
+        EXTENSIVE_OR_IDENTITY_COLS,
+        INVARIANT_CHGNET_SCALARS,
+        INVARIANT_MACE_SCALARS,
+        _fit_regularized_physics_head,
+        bootstrap_metrics_ci,
+        get_strict_prototype_ood_splits,
+        load_all_features,
+    )
+    from mlip_features import extract_chgnet_features, extract_mace_features
+    from paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+    from transport_physics import extract_transport_physics_for_structures
 
 warnings.filterwarnings("ignore")
 
@@ -48,8 +63,9 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-PROC_DIR = BASE_DIR / "data" / "processed"
+BASE_DIR = resolve_project_root(Path(__file__))
+DATA_DIR = resolve_data_dir(BASE_DIR)
+PROC_DIR = DATA_DIR / "processed"
 RESULTS_DIR = BASE_DIR / "results"
 
 # Occupancy-only columns present in disordered experimental CIFs but identically 0/1 in ordered DFT cells
@@ -69,17 +85,19 @@ DISORDER_ONLY_COLS = {
 
 def extract_candidate_features() -> Dict[str, object]:
     """Run Rust 3D BVSE + CHGNet + MACE-MP-0 on all public non-sulfide candidate CIFs."""
-    cat = pd.read_csv(PROC_DIR / "public_candidates_catalog.csv")
-    phys_path = PROC_DIR / "candidates_physics_features.parquet"
-    chg_s_path = PROC_DIR / "candidates_chgnet_scalars.parquet"
-    chg_e_path = PROC_DIR / "candidates_chgnet_embeddings.npz"
-    mace_s_path = PROC_DIR / "candidates_mace_scalars.parquet"
-    mace_e_path = PROC_DIR / "candidates_mace_embeddings.npz"
+    data_dir = resolve_data_dir(BASE_DIR)
+    proc_dir = data_dir / "processed"
+    cat = pd.read_csv(proc_dir / "public_candidates_catalog.csv")
+    phys_path = proc_dir / "candidates_physics_features.parquet"
+    chg_s_path = proc_dir / "candidates_chgnet_scalars.parquet"
+    chg_e_path = proc_dir / "candidates_chgnet_embeddings.npz"
+    mace_s_path = proc_dir / "candidates_mace_scalars.parquet"
+    mace_e_path = proc_dir / "candidates_mace_embeddings.npz"
 
     items_phys = []
     items_mlip = []
     for _, r in cat.iterrows():
-        s = Structure.from_file(BASE_DIR / r["cif_rel_path"])
+        s = Structure.from_file(resolve_cif_path(r["cif_rel_path"], BASE_DIR, data_dir))
         cid = str(r["id"])
         items_phys.append((cid, s, str(r["reduced_composition"]), None))
         items_mlip.append((cid, s))
@@ -316,6 +334,7 @@ def screen_public_candidates() -> pd.DataFrame:
         & (out["bottleneck_r_1d_a"] >= 0.22)
     ].copy()
     verified_unique = verified_pool.drop_duplicates(subset=["reduced_composition"]).reset_index(drop=True)
+    verified_unique.to_csv(RESULTS_DIR / "novel_nonsulfide_candidates_305.csv", index=False)
 
     top_25 = verified_unique.head(25).copy()
     top_25.to_csv(RESULTS_DIR / "top_novel_nonsulfide_candidates.csv", index=False)

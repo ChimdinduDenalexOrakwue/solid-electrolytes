@@ -42,7 +42,7 @@ export function OodBenchmarkSection() {
             <h2 className="section-title">What happens on unseen crystal structures?</h2>
             <InfoTooltip
               ariaLabel="About strict 8-fold unseen crystal structure and chemical system validation"
-              content="Strict 8-fold cross-validation on OBELiX (whose public CIFs include symmetry-preserving coordinate perturbations and 61/321 close-match entries), holding out entire crystal structure families and excluding any training compound sharing the same chemical system. Out-of-fold R² = 0 uses the pooled evaluation mean; predicting each fold's training mean yields pooled R² = −0.124 (which CHGNet and Dual MLIP beat while staying below 0)."
+              content="Primary 8-fold OOD splits on OBELiX (public CIFs with symmetry-preserving coordinate perturbations and 61/321 close-match entries) group structures by 18 heuristic crystal-family labels while excluding any shared chemical system (out-of-fold R² = 0 uses the pooled evaluation mean; fold training mean yields −0.124). A stricter 8-fold pymatgen StructureMatcher anonymous structural-analogue sensitivity (14 merged groups, zero cross-fold analogues incl. Li₃N ↔ Li₃P) confirms positive physics generalization (R² = +0.203 / +0.195 vs. CHGNet −0.084, CGCNN −0.289, Magpie −0.536 to −0.643)."
             />
           </div>
           <span className="plate-meta mono">
@@ -276,7 +276,7 @@ export function OodBenchmarkSection() {
                 <InfoTooltip
                   align="right"
                   ariaLabel="About PhysMLIP, two-sided bootstrap tests, and activation energy benchmarks"
-                  content="All p-values are conservative two-sided paired 5,000-bootstrap tests (seed=2026). On chemical-system holdout (n = 285), PhysMLIP improves MAE over 3D physics alone at sample-level two-sided p = 0.030, attenuating to whole-chemical-system grouped sensitivity p = 0.074 (full n = 321: p = 0.0024, grouped p = 0.026). Activation energies use the strictly composition- and provenance-verified OBELiX–Laskowski cohort (n = 202, 0 ambiguous merges)."
+                  content="All p-values are conservative two-sided paired 5,000-bootstrap tests (seed=2026) across 135 unique chemical-system groups in uncensored n = 285 (161 in full n = 321). On chemical-system holdout (n = 285), PhysMLIP improves MAE over 3D physics alone at sample-level two-sided p = 0.030, attenuating to grouped sensitivity p = 0.074 (full n = 321: p = 0.0024, grouped p = 0.026). Activation energies use the strictly provenance-conflict-free OBELiX–Laskowski cohort (n = 167, zero space-group/ICSD/conductivity conflicts; StructureMatcher OOD sensitivity: 0.179 eV MAE, ρ = +0.711, R² = +0.318)."
                 />
               </div>
               <span className="plate-meta mono">5,000-bootstrap</span>

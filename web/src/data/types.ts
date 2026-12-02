@@ -84,12 +84,28 @@ export interface CompanionOodCard {
   tone: 'pine' | 'cobalt';
 }
 
+export interface StructureMatcherSensitivity {
+  nGroups: number;
+  physicsR2: number;
+  physicsMae: number;
+  fusionR2: number;
+  fusionMae: number;
+  chgnetR2: number;
+  cgcnnR2: number;
+  eaFusionMae: number;
+  eaFusionR2: number;
+  eaFusionSpearman: number;
+}
+
 export interface BenchmarkData {
   nEvalProtoUnc: number;
+  nChemsysUnc: number;
+  nEvalEaClean: number;
   bootstrapP: number;
   chemsysTwoSidedP: number;
   chemsysGroupedP: number;
   foldTrainMeanR2: number;
+  structureMatcherSensitivity: StructureMatcherSensitivity;
   oodCliffModels: OodModelMetric[];
   companionCards: CompanionOodCard[];
   classCounts: Record<string, number>;
@@ -140,7 +156,7 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
     term: 'Unseen Crystal & Chemical System Splits',
     definition:
-      'Strict 8-fold cross-validation on the OBELiX experimental solid-electrolyte benchmark (whose public CIFs include symmetry-preserving coordinate perturbations and 61/321 close-match entries) holding out entire crystal structure families while excluding any training crystal sharing the same element combination.',
+      'Primary 8-fold cross-validation on OBELiX (whose public CIFs include symmetry-preserving coordinate perturbations and 61/321 close-match entries) groups structures using 18 heuristic canonical crystal-family labels while excluding any shared chemical system. An additional 8-fold pymatgen StructureMatcher anonymous structural-analogue holdout sensitivity (14 merged groups; catching Li₃N ↔ Li₃P at RMS 0.0100) confirms the same positive physics generalization (R² = +0.203 / +0.195 vs. all pure ML baselines −0.084 to −0.643).',
   },
   {
     term: 'Estimated Electrochemical Window (ECW)',

@@ -7,41 +7,82 @@
   "n_cif_non_sulfide": 227,
   "n_cif_disordered": 249,
   "n_cif_close_match": 61,
-  "n_cif_with_laskowski_ea": 202,
+  "n_cif_with_laskowski_ea": 167,
   "n_laskowski_parsed_valid_comp_records": 611,
   "ea_join_audit_cif321": {
-    "matched_total": 202,
-    "matched_unique_lid_comp": 195,
-    "matched_resolved_by_icsd": 5,
-    "matched_resolved_by_sg_sigma": 2,
-    "excluded_ambiguous_multi_ea": 1,
-    "ambiguous_cif_ids": [
-      "5bz"
+    "matched_total": 167,
+    "matched_unique_lid_comp": 163,
+    "matched_resolved_by_icsd": 3,
+    "matched_resolved_by_sg_sigma": 1,
+    "excluded_provenance_conflict": 36,
+    "provenance_conflict_cif_ids": [
+      "jqc",
+      "5bz",
+      "9wf",
+      "mq1",
+      "1e9",
+      "5z0",
+      "nhq",
+      "qa9",
+      "s3h",
+      "ui6",
+      "um1",
+      "019",
+      "usu",
+      "0o6",
+      "ldx",
+      "lap",
+      "z9y",
+      "lpx",
+      "u8r",
+      "gvd",
+      "fft",
+      "68u",
+      "br1",
+      "jy6",
+      "w87",
+      "97p",
+      "240",
+      "kkn",
+      "uaz",
+      "ka6",
+      "e6a",
+      "kbq",
+      "uw9",
+      "lpt",
+      "ner",
+      "72f"
     ],
+    "excluded_ambiguous_multi_ea": 0,
+    "ambiguous_cif_ids": [],
     "unmatched_no_verified_comp_for_lid": 87,
     "unmatched_no_laskowski_id": 31,
-    "ambiguous_multi_energy_merges": 0
+    "ambiguous_multi_energy_merges": 0,
+    "sg_conflicts_in_matched": 0,
+    "icsd_conflicts_in_matched": 0,
+    "sigma_conflicts_in_matched": 0
   },
   "ea_join_audit_all599": {
-    "laskowski_lid_comp_unique": 279,
+    "laskowski_lid_comp_unique": 236,
     "unmatched_no_verified_comp_for_lid": 173,
     "unmatched_no_laskowski_id": 131,
-    "laskowski_lid_comp_sg_sigma_resolved": 10,
-    "laskowski_lid_comp_icsd_resolved": 5,
-    "excluded_ambiguous_multi_ea": 1
+    "excluded_provenance_conflict": 47,
+    "laskowski_lid_comp_sg_sigma_resolved": 9,
+    "laskowski_lid_comp_icsd_resolved": 3
   },
   "ea_prototype_8_fold_counts": {
-    "0": 30,
-    "1": 36,
-    "2": 35,
-    "3": 20,
-    "4": 13,
-    "5": 17,
-    "6": 21,
-    "7": 30
+    "0": 21,
+    "1": 33,
+    "2": 31,
+    "3": 14,
+    "4": 8,
+    "5": 15,
+    "6": 18,
+    "7": 27
   },
   "n_cif_prototype_families": 18,
   "n_cif_unique_chemsys": 161,
+  "n_cif_uncensored_unique_chemsys": 135,
   "chemsys_spanning_multiple_prototypes": {
     "Al-Li-S": 2,
     "Ge-Li-O": 2,
@@ -57,6 +98,67 @@
     "Li-Se-Sn": 2
   },
   "n_strict_connected_groups": 9,
+  "structure_matcher_audit": {
+    "params": {
+      "ltol": 0.15,
+      "stol": 0.2,
+      "angle_tol": 4.0,
+      "mode": "fit_anonymous"
+    },
+    "raw_cif_matched_pairs": 25,
+    "raw_cif_cross_prototype_pairs": [
+      {
+        "id_1": "mq1",
+        "comp_1": "Li3SbS4",
+        "proto_1": "thio_lisicon",
+        "fold_proto_1": 5,
+        "id_2": "h6c",
+        "comp_2": "Li3VO4",
+        "proto_2": "lisicon",
+        "fold_proto_2": 5,
+        "rms_anonymous": 0.122084
+      },
+      {
+        "id_1": "11b",
+        "comp_1": "Li3P",
+        "proto_1": "phosphate_poly",
+        "fold_proto_1": 7,
+        "id_2": "fft",
+        "comp_2": "Li3N",
+        "proto_2": "nitride_oxinitride",
+        "fold_proto_2": 4,
+        "rms_anonymous": 0.010035
+      }
+    ],
+    "raw_cif_cross_fold_prototype_8_pairs": [
+      {
+        "id_1": "11b",
+        "comp_1": "Li3P",
+        "proto_1": "phosphate_poly",
+        "fold_proto_1": 7,
+        "id_2": "fft",
+        "comp_2": "Li3N",
+        "proto_2": "nitride_oxinitride",
+        "fold_proto_2": 4,
+        "rms_anonymous": 0.010035
+      }
+    ],
+    "ordered_cif_matched_pairs": 384,
+    "ordered_cif_cross_fold_prototype_8_pairs": 21,
+    "n_sm_prototype_groups": 14,
+    "sm_prototype_8_fold_sizes": {
+      "0": 55,
+      "1": 44,
+      "2": 43,
+      "3": 40,
+      "4": 35,
+      "5": 36,
+      "6": 34,
+      "7": 34
+    },
+    "sm_prototype_8_raw_cross_fold_pairs": 0,
+    "sm_prototype_8_ordered_cross_fold_pairs": 0
+  },
   "prototype_family_counts_cif": {
     "garnet": 55,
     "argyrodite": 44,

@@ -25,13 +25,19 @@ import numpy as np
 import pandas as pd
 from pymatgen.core import Composition, Element, Structure
 
+try:
+    from .paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+except ImportError:
+    from paths import resolve_cif_path, resolve_data_dir, resolve_project_root
+
 warnings.filterwarnings("ignore")
 
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = resolve_project_root(Path(__file__))
+DATA_DIR = resolve_data_dir(BASE_DIR)
 ANION_SYMS = {"O", "S", "Se", "Te", "F", "Cl", "Br", "I", "N"}
 
 
@@ -370,10 +376,11 @@ def extract_mace_features(
 
 def run_obelix_mlip_and_magpie() -> None:
     """Extract and save Magpie, CHGNet, and MACE-MP-0 features for all 321 OBELiX CIFs."""
-    proc_dir = BASE_DIR / "data" / "processed"
+    data_dir = resolve_data_dir(BASE_DIR)
+    proc_dir = data_dir / "processed"
     df = pd.read_csv(proc_dir / "obelix_cif_321.csv")
     items = [
-        (str(r["id"]), Structure.from_file(BASE_DIR / r["cif_rel_path"]))
+        (str(r["id"]), Structure.from_file(resolve_cif_path(r["cif_rel_path"], BASE_DIR, data_dir)))
         for _, r in df.iterrows()
     ]
 

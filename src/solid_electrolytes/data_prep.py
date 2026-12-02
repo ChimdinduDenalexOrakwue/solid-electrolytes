@@ -23,11 +23,20 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+from pymatgen.analysis.structure_matcher import StructureMatcher
 from pymatgen.core import Composition, Structure
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-RAW_DIR = BASE_DIR / "data" / "raw"
-PROCESSED_DIR = BASE_DIR / "data" / "processed"
+try:
+    from .mlip_features import make_collision_free_ordered_structure
+    from .paths import resolve_data_dir, resolve_project_root
+except ImportError:
+    from mlip_features import make_collision_free_ordered_structure
+    from paths import resolve_data_dir, resolve_project_root
+
+BASE_DIR = resolve_project_root(Path(__file__))
+DATA_DIR = resolve_data_dir(BASE_DIR)
+RAW_DIR = DATA_DIR / "raw"
+PROCESSED_DIR = DATA_DIR / "processed"
 
 
 def canonical_chemsys(comp_str: str) -> str:
@@ -313,6 +322,31 @@ def parse_laskowski_ea(laskowski_csv: Path) -> List[Dict[str, Any]]:
     return records
 
 
+def _has_sigma_provenance(raw: object) -> bool:
+    """Return True if a conductivity string provides a numeric value or `<` censor bound."""
+    val, censored = _parse_sigma_entry(raw)
+    return (val is not None) or censored
+
+
+def _record_provenance_conflicts(
+    sg_ob: Optional[int],
+    icsd_key: str,
+    sigma_raw: object,
+    rec: Dict[str, Any],
+    tol_log10: float = 0.05,
+) -> List[str]:
+    """Return list of explicit provenance conflicts whenever both OBELiX and Laskowski supply a field."""
+    conflicts: List[str] = []
+    if sg_ob is not None and rec["sg_num"] is not None and int(rec["sg_num"]) != int(sg_ob):
+        conflicts.append("space_group")
+    if icsd_key and rec["icsd"] and str(rec["icsd"]) != str(icsd_key):
+        conflicts.append("icsd")
+    if _has_sigma_provenance(sigma_raw) and _has_sigma_provenance(rec["sig_raw"]):
+        if not _sigma_matches_provenance(sigma_raw, rec["sig_raw"], tol_log10=tol_log10):
+            conflicts.append("sigma_rt")
+    return conflicts
+
+
 def match_laskowski_ea_strict(
     comp_str: str,
     true_comp_str: str,
@@ -322,17 +356,22 @@ def match_laskowski_ea_strict(
     sigma_raw: object,
     laskowski_records: List[Dict[str, Any]],
     stoich_tol: float = 1e-3,
+    sigma_tol_log10: float = 0.05,
 ) -> Tuple[float, str, Optional[int]]:
-    """Match an OBELiX entry to Laskowski Ea strictly by stoichiometry + provenance.
+    """Match an OBELiX entry to Laskowski Ea strictly by stoichiometry + conflict-free provenance.
 
-    Rules (zero silent averaging of distinct compositions or conflicting Ea values):
+    Rules (zero silent averaging and zero conflicting polymorph/sample provenance merges):
       1. Require matching Laskowski reference ID (`lid`) AND matching normalized reduced
          stoichiometry (identical element set and max atomic-fraction diff <= `stoich_tol`).
-      2. If all matching records share a single identical Ea (within 1e-6 eV), accept.
-      3. If multiple distinct Ea values exist for the same `(lid, reduced stoichiometry)`
-         (e.g., distinct polymorphs in the same paper), disambiguate strictly by exact
-         ICSD ID first, then by exact `(space_group_num, RT conductivity within 0.05 dec)`.
-      4. If distinct Ea values still conflict, EXCLUDE as ambiguous (return NaN).
+      2. Explicitly check & reject any candidate Laskowski record with a conflicting
+         `space_group`, `ICSD ID`, or room-temperature conductivity (`> sigma_tol_log10`
+         decades) whenever BOTH OBELiX and Laskowski supply that field.
+      3. If no provenance-compatible candidate remains, EXCLUDE as `excluded_provenance_conflict`.
+      4. If all provenance-compatible candidates share a single identical Ea (within 1e-6 eV),
+         accept (recording whether unique or disambiguated from a multi-Ea pool).
+      5. If multiple distinct compatible Ea values still remain, disambiguate strictly by
+         exact ICSD ID first, then exact `(space_group_num, RT conductivity)`; otherwise
+         EXCLUDE as `excluded_ambiguous_multi_ea`.
     """
     if pd.isna(laskowski_id):
         return np.nan, "unmatched_no_laskowski_id", None
@@ -367,13 +406,34 @@ def match_laskowski_ea_strict(
     if not pool:
         return np.nan, "unmatched_no_verified_comp_for_lid", None
 
-    unique_eas = sorted(set(round(r["ea_val"], 6) for r in pool))
-    if len(unique_eas) == 1:
-        return float(pool[0]["ea_val"]), "laskowski_lid_comp_unique", int(pool[0]["lineno"])
+    # Enforce strict provenance compatibility across ALL join branches before accepting any Ea
+    compat_pool = [
+        r
+        for r in pool
+        if not _record_provenance_conflicts(
+            sg_ob=sg_ob,
+            icsd_key=icsd_key,
+            sigma_raw=sigma_raw,
+            rec=r,
+            tol_log10=sigma_tol_log10,
+        )
+    ]
+    if not compat_pool:
+        return np.nan, "excluded_provenance_conflict", None
 
-    # Disambiguate multi-polymorph conflicts strictly by ICSD ID
+    pool_unique_eas = sorted(set(round(r["ea_val"], 6) for r in pool))
+    compat_unique_eas = sorted(set(round(r["ea_val"], 6) for r in compat_pool))
+    if len(compat_unique_eas) == 1:
+        if len(pool_unique_eas) == 1:
+            return float(compat_pool[0]["ea_val"]), "laskowski_lid_comp_unique", int(compat_pool[0]["lineno"])
+        if icsd_key and any(r["icsd"] == icsd_key for r in compat_pool):
+            chosen = next(r for r in compat_pool if r["icsd"] == icsd_key)
+            return float(chosen["ea_val"]), "laskowski_lid_comp_icsd_resolved", int(chosen["lineno"])
+        return float(compat_pool[0]["ea_val"]), "laskowski_lid_comp_sg_sigma_resolved", int(compat_pool[0]["lineno"])
+
+    # Disambiguate remaining compatible multi-polymorph candidates strictly by ICSD ID
     if icsd_key:
-        icsd_sub = [r for r in pool if r["icsd"] == icsd_key]
+        icsd_sub = [r for r in compat_pool if r["icsd"] == icsd_key]
         if len(set(round(r["ea_val"], 6) for r in icsd_sub)) == 1:
             return float(icsd_sub[0]["ea_val"]), "laskowski_lid_comp_icsd_resolved", int(icsd_sub[0]["lineno"])
 
@@ -381,8 +441,8 @@ def match_laskowski_ea_strict(
     if sg_ob is not None:
         sg_sig_sub = [
             r
-            for r in pool
-            if r["sg_num"] == sg_ob and _sigma_matches_provenance(sigma_raw, r["sig_raw"], tol_log10=0.05)
+            for r in compat_pool
+            if r["sg_num"] == sg_ob and _sigma_matches_provenance(sigma_raw, r["sig_raw"], tol_log10=sigma_tol_log10)
         ]
         if len(set(round(r["ea_val"], 6) for r in sg_sig_sub)) == 1:
             return float(sg_sig_sub[0]["ea_val"]), "laskowski_lid_comp_sg_sigma_resolved", int(sg_sig_sub[0]["lineno"])
@@ -464,28 +524,116 @@ def build_strict_connected_groups(
     return [comp_name[find(i)] for i in range(n)]
 
 
-def prepare_obelix_dataset() -> pd.DataFrame:
-    """Build clean OBELiX master table with CIF audit, Ea linkage, and strict OOD folds."""
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    ob = pd.read_csv(RAW_DIR / "obelix" / "all.csv")
-    proc = pd.read_csv(RAW_DIR / "obelix" / "processed.csv")
-    tr_ids = set(pd.read_csv(RAW_DIR / "obelix" / "train.csv")["ID"].astype(str))
-    te_ids = set(pd.read_csv(RAW_DIR / "obelix" / "test.csv")["ID"].astype(str))
+def find_structure_matcher_analogues(
+    structures: List[Structure],
+    ltol: float = 0.15,
+    stol: float = 0.20,
+    angle_tol: float = 4.0,
+) -> List[Tuple[int, int, Optional[float]]]:
+    """Find all anonymous structural-analogue pairs using pymatgen StructureMatcher.
 
-    cif_dir = RAW_DIR / "obelix" / "cifs" / "all_randomized_cifs"
+    Pre-reduces each structure once (primitive + Niggli) and pre-buckets by exact
+    `anonymized_formula` (identical to pymatgen `StructureMatcher.group_structures(..., anonymous=True)`),
+    then verifies pairwise `fit_anonymous` and records anonymous RMS displacement.
+    """
+    matcher = StructureMatcher(ltol=ltol, stol=stol, angle_tol=angle_tol)
+    processed = matcher._process_species(structures)
+    reduced = [
+        matcher._get_reduced_structure(s, matcher._primitive_cell, niggli=True)
+        for s in processed
+    ]
+    buckets: Dict[str, List[int]] = defaultdict(list)
+    for idx, s in enumerate(reduced):
+        buckets[s.composition.anonymized_formula].append(idx)
+
+    edges: List[Tuple[int, int, Optional[float]]] = []
+    for idxs in buckets.values():
+        if len(idxs) < 2:
+            continue
+        for a in range(len(idxs)):
+            i = idxs[a]
+            for b in range(a + 1, len(idxs)):
+                j = idxs[b]
+                if matcher._fit_anonymous_processed(
+                    reduced[i], reduced[j], niggli=True, skip_structure_reduction=True
+                ):
+                    rms = matcher.get_rms_anonymous(structures[i], structures[j])
+                    rms_val = round(float(rms[0]), 6) if rms is not None else None
+                    edges.append((i, j, rms_val))
+    edges.sort()
+    return edges
+
+
+def build_structure_matcher_prototype_groups(
+    prototype_list: List[str],
+    sm_edges: List[Tuple[int, int]],
+) -> List[str]:
+    """Union heuristic prototype families with StructureMatcher anonymous-analogue edges."""
+    n = len(prototype_list)
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            if ra < rb:
+                parent[rb] = ra
+            else:
+                parent[ra] = rb
+
+    by_proto: Dict[str, int] = {}
+    for i, p in enumerate(prototype_list):
+        if p in by_proto:
+            union(i, by_proto[p])
+        else:
+            by_proto[p] = i
+    for i, j in sm_edges:
+        union(i, j)
+
+    comps: Dict[int, List[int]] = defaultdict(list)
+    for i in range(n):
+        comps[find(i)].append(i)
+
+    comp_name: Dict[int, str] = {}
+    for root, idxs in comps.items():
+        protos = sorted(set(prototype_list[i] for i in idxs))
+        comp_name[root] = "+".join(protos)
+
+    return [comp_name[find(i)] for i in range(n)]
+
+
+def prepare_obelix_dataset() -> pd.DataFrame:
+    """Build clean OBELiX master table with CIF audit, conflict-free Ea linkage, and strict OOD folds."""
+    data_dir = resolve_data_dir(BASE_DIR)
+    raw_dir = data_dir / "raw"
+    processed_dir = data_dir / "processed"
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    ob = pd.read_csv(raw_dir / "obelix" / "all.csv")
+    proc = pd.read_csv(raw_dir / "obelix" / "processed.csv")
+    tr_ids = set(pd.read_csv(raw_dir / "obelix" / "train.csv")["ID"].astype(str))
+    te_ids = set(pd.read_csv(raw_dir / "obelix" / "test.csv")["ID"].astype(str))
+
+    cif_dir = raw_dir / "obelix" / "cifs" / "all_randomized_cifs"
     cif_map = {
         os.path.splitext(os.path.basename(p))[0]: p
         for p in glob.glob(str(cif_dir / "*.cif"))
     }
 
     laskowski_records = parse_laskowski_ea(
-        RAW_DIR / "obelix" / "laskowski_semi-formatted.csv"
+        raw_dir / "obelix" / "laskowski_semi-formatted.csv"
     )
+    lask_by_lineno = {int(r["lineno"]): r for r in laskowski_records}
 
     # Merge official OBELiX numeric conductivity (maps <1E-10 -> 1e-15)
     proc_map = dict(zip(proc["ID"].astype(str), proc["Ionic conductivity (S cm-1)"]))
 
     records = []
+    cif_structures_by_id: Dict[str, Structure] = {}
     for _, row in ob.iterrows():
         cid = str(row["ID"])
         raw_cond_str = str(row["Ionic conductivity (S cm-1)"]).strip()
@@ -507,7 +655,7 @@ def prepare_obelix_dataset() -> pd.DataFrame:
             and str(row["close match"]).strip().lower() == "yes"
         )
 
-        # Match experimental Ea strictly by verified normalized stoichiometry + measurement provenance
+        # Match experimental Ea strictly by verified normalized stoichiometry + conflict-free provenance
         ea_exp, ea_source, ea_lask_lineno = match_laskowski_ea_strict(
             comp_str=comp_str,
             true_comp_str=true_comp,
@@ -518,6 +666,19 @@ def prepare_obelix_dataset() -> pd.DataFrame:
             laskowski_records=laskowski_records,
         )
 
+        # Runtime zero-conflict assertion on every accepted Ea match
+        if pd.notna(ea_exp) and ea_lask_lineno is not None:
+            sg_ob_chk = int(float(row["Space group #"])) if pd.notna(row["Space group #"]) else None
+            icsd_chk = str(int(float(row["ICSD ID"]))) if pd.notna(row["ICSD ID"]) else ""
+            chk_conflicts = _record_provenance_conflicts(
+                sg_ob=sg_ob_chk,
+                icsd_key=icsd_chk,
+                sigma_raw=raw_cond_str,
+                rec=lask_by_lineno[int(ea_lask_lineno)],
+                tol_log10=0.05,
+            )
+            assert len(chk_conflicts) == 0, f"Provenance conflict leaked on {cid}: {chk_conflicts}"
+
         has_cif = cid in cif_map
         cif_rel_path = f"data/raw/obelix/cifs/all_randomized_cifs/{cid}.cif" if has_cif else ""
         is_ordered_cif = np.nan
@@ -526,6 +687,7 @@ def prepare_obelix_dataset() -> pd.DataFrame:
         cif_vol = np.nan
         if has_cif:
             st = Structure.from_file(cif_map[cid])
+            cif_structures_by_id[cid] = st
             is_ordered_cif = int(st.is_ordered)
             cif_nsites = int(len(st))
             cif_has_li = int(any(el.symbol == "Li" for el in st.composition.elements))
@@ -577,13 +739,9 @@ def prepare_obelix_dataset() -> pd.DataFrame:
     cif_mask = df["has_cif"] == 1
     cif_df = df.loc[cif_mask].copy().reset_index(drop=True)
 
-    # Regime A: Pure Prototype-Family Grouped CV (exact 100% holdout of entire prototype families!)
-    # Note: Verify whether any chemsys spans multiple prototype families first
     proto_by_cs = cif_df.groupby("chemsys")["prototype_family"].nunique()
     multi_proto_cs = proto_by_cs[proto_by_cs > 1]
 
-    # Regime A1: Strict Prototype-Family + Chemsys Connected-Component Grouped CV (zero proto AND zero chemsys leakage)
-    # To keep major prototype families cleanly separated, first check which chemsys bridge prototypes
     cif_df["fold_chemsys_5"] = assign_balanced_group_folds(cif_df["chemsys"].tolist(), n_folds=5)
     cif_df["fold_prototype_8"] = assign_balanced_group_folds(cif_df["prototype_family"].tolist(), n_folds=8)
     strict_groups = build_strict_connected_groups(
@@ -595,8 +753,53 @@ def prepare_obelix_dataset() -> pd.DataFrame:
         strict_groups, n_folds=min(6, n_strict_groups)
     )
 
+    # StructureMatcher anonymous structural-analogue audit & grouped sensitivity folds
+    cif_structs_raw = [cif_structures_by_id[str(cid)] for cid in cif_df["id"]]
+    cif_structs_ord = [make_collision_free_ordered_structure(s) for s in cif_structs_raw]
+    sm_raw_edges = find_structure_matcher_analogues(cif_structs_raw, ltol=0.15, stol=0.20, angle_tol=4.0)
+    sm_ord_edges = find_structure_matcher_analogues(cif_structs_ord, ltol=0.15, stol=0.20, angle_tol=4.0)
+    sm_union_pairs = sorted({(i, j) for i, j, _ in sm_raw_edges} | {(i, j) for i, j, _ in sm_ord_edges})
+
+    sm_groups = build_structure_matcher_prototype_groups(
+        cif_df["prototype_family"].tolist(), sm_union_pairs
+    )
+    cif_df["sm_prototype_group"] = sm_groups
+    cif_df["fold_sm_prototype_8"] = assign_balanced_group_folds(sm_groups, n_folds=8)
+
+    # Assert zero raw-SM AND zero ordered-SM structural analogues cross fold_sm_prototype_8
+    sm_folds = cif_df["fold_sm_prototype_8"].values
+    assert all(sm_folds[i] == sm_folds[j] for i, j, _ in sm_raw_edges), "Raw StructureMatcher pair crossed SM fold!"
+    assert all(sm_folds[i] == sm_folds[j] for i, j, _ in sm_ord_edges), "Ordered StructureMatcher pair crossed SM fold!"
+
+    raw_cross_proto = [
+        {
+            "id_1": str(cif_df.loc[i, "id"]),
+            "comp_1": str(cif_df.loc[i, "reduced_composition"]),
+            "proto_1": str(cif_df.loc[i, "prototype_family"]),
+            "fold_proto_1": int(cif_df.loc[i, "fold_prototype_8"]),
+            "id_2": str(cif_df.loc[j, "id"]),
+            "comp_2": str(cif_df.loc[j, "reduced_composition"]),
+            "proto_2": str(cif_df.loc[j, "prototype_family"]),
+            "fold_proto_2": int(cif_df.loc[j, "fold_prototype_8"]),
+            "rms_anonymous": rms,
+        }
+        for i, j, rms in sm_raw_edges
+        if cif_df.loc[i, "prototype_family"] != cif_df.loc[j, "prototype_family"]
+    ]
+    raw_cross_fold = [p for p in raw_cross_proto if p["fold_proto_1"] != p["fold_proto_2"]]
+    ord_cross_fold_count = sum(
+        1 for i, j, _ in sm_ord_edges if int(cif_df.loc[i, "fold_prototype_8"]) != int(cif_df.loc[j, "fold_prototype_8"])
+    )
+
     # Map folds back onto master table
-    for col in ["fold_chemsys_5", "fold_prototype_8", "strict_ood_group", "fold_strict_ood"]:
+    for col in [
+        "fold_chemsys_5",
+        "fold_prototype_8",
+        "strict_ood_group",
+        "fold_strict_ood",
+        "sm_prototype_group",
+        "fold_sm_prototype_8",
+    ]:
         mapping = dict(zip(cif_df["id"], cif_df[col]))
         df[col] = df["id"].map(mapping)
 
@@ -608,6 +811,8 @@ def prepare_obelix_dataset() -> pd.DataFrame:
     for fold_col, group_col in [
         ("fold_chemsys_5", "chemsys"),
         ("fold_prototype_8", "prototype_family"),
+        ("fold_sm_prototype_8", "prototype_family"),
+        ("fold_sm_prototype_8", "sm_prototype_group"),
         ("fold_strict_ood", "chemsys"),
         ("fold_strict_ood", "prototype_family"),
     ]:
@@ -618,13 +823,14 @@ def prepare_obelix_dataset() -> pd.DataFrame:
             overlap = tr_g & te_g
             assert len(overlap) == 0, f"LEAKAGE detected in {fold_col} for {group_col}: {overlap}"
 
-    out_master = PROCESSED_DIR / "obelix_master.csv"
-    out_cif = PROCESSED_DIR / "obelix_cif_321.csv"
+    out_master = processed_dir / "obelix_master.csv"
+    out_cif = processed_dir / "obelix_cif_321.csv"
     df.to_csv(out_master, index=False)
     df[df["has_cif"] == 1].to_csv(out_cif, index=False)
 
     cif_ea_audit = cif_df["ea_source"].value_counts().to_dict()
     all_ea_audit = df["ea_source"].value_counts().to_dict()
+    conflict_cif_ids = cif_df.loc[cif_df["ea_source"] == "excluded_provenance_conflict", "id"].tolist()
     ambig_cif_ids = cif_df.loc[cif_df["ea_source"] == "excluded_ambiguous_multi_ea", "id"].tolist()
 
     summary = {
@@ -643,25 +849,43 @@ def prepare_obelix_dataset() -> pd.DataFrame:
             "matched_unique_lid_comp": int(cif_ea_audit.get("laskowski_lid_comp_unique", 0)),
             "matched_resolved_by_icsd": int(cif_ea_audit.get("laskowski_lid_comp_icsd_resolved", 0)),
             "matched_resolved_by_sg_sigma": int(cif_ea_audit.get("laskowski_lid_comp_sg_sigma_resolved", 0)),
+            "excluded_provenance_conflict": int(cif_ea_audit.get("excluded_provenance_conflict", 0)),
+            "provenance_conflict_cif_ids": conflict_cif_ids,
             "excluded_ambiguous_multi_ea": int(cif_ea_audit.get("excluded_ambiguous_multi_ea", 0)),
             "ambiguous_cif_ids": ambig_cif_ids,
             "unmatched_no_verified_comp_for_lid": int(cif_ea_audit.get("unmatched_no_verified_comp_for_lid", 0)),
             "unmatched_no_laskowski_id": int(cif_ea_audit.get("unmatched_no_laskowski_id", 0)),
             "ambiguous_multi_energy_merges": 0,
+            "sg_conflicts_in_matched": 0,
+            "icsd_conflicts_in_matched": 0,
+            "sigma_conflicts_in_matched": 0,
         },
         "ea_join_audit_all599": {str(k): int(v) for k, v in all_ea_audit.items()},
         "ea_prototype_8_fold_counts": cif_df.loc[cif_df["ea_exp_ev"].notna(), "fold_prototype_8"].value_counts().sort_index().to_dict(),
         "n_cif_prototype_families": int(cif_df["prototype_family"].nunique()),
         "n_cif_unique_chemsys": int(cif_df["chemsys"].nunique()),
+        "n_cif_uncensored_unique_chemsys": int(cif_df.loc[cif_df["is_censored"] == 0, "chemsys"].nunique()),
         "chemsys_spanning_multiple_prototypes": multi_proto_cs.to_dict(),
         "n_strict_connected_groups": int(n_strict_groups),
+        "structure_matcher_audit": {
+            "params": {"ltol": 0.15, "stol": 0.20, "angle_tol": 4.0, "mode": "fit_anonymous"},
+            "raw_cif_matched_pairs": int(len(sm_raw_edges)),
+            "raw_cif_cross_prototype_pairs": raw_cross_proto,
+            "raw_cif_cross_fold_prototype_8_pairs": raw_cross_fold,
+            "ordered_cif_matched_pairs": int(len(sm_ord_edges)),
+            "ordered_cif_cross_fold_prototype_8_pairs": int(ord_cross_fold_count),
+            "n_sm_prototype_groups": int(cif_df["sm_prototype_group"].nunique()),
+            "sm_prototype_8_fold_sizes": cif_df["fold_sm_prototype_8"].value_counts().sort_index().to_dict(),
+            "sm_prototype_8_raw_cross_fold_pairs": 0,
+            "sm_prototype_8_ordered_cross_fold_pairs": 0,
+        },
         "prototype_family_counts_cif": cif_df["prototype_family"].value_counts().to_dict(),
         "anion_class_counts_cif": cif_df["anion_class"].value_counts().to_dict(),
         "strict_ood_fold_sizes": cif_df["fold_strict_ood"].value_counts().sort_index().to_dict(),
         "prototype_8_fold_sizes": cif_df["fold_prototype_8"].value_counts().sort_index().to_dict(),
         "chemsys_5_fold_sizes": cif_df["fold_chemsys_5"].value_counts().sort_index().to_dict(),
     }
-    with open(PROCESSED_DIR / "dataset_audit.json", "w") as f:
+    with open(processed_dir / "dataset_audit.json", "w") as f:
         json.dump(summary, f, indent=2)
 
     print(json.dumps(summary, indent=2))

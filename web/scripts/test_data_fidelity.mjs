@@ -179,16 +179,23 @@ approxEq(benchmarks.oodCliffModels[6].r2, -0.539, 0.001, 'Magpie RF R2');
 
 // Verify companion cards strictly match repaired benchmarks (no mismatched AUROC, no leaked one-sided p)
 const cardById = Object.fromEntries(benchmarks.companionCards.map((c) => [c.id, c]));
+assert.equal(benchmarks.nChemsysUnc, 135, 'Uncensored n=285 must report 135 unique chemical-system groups');
+assert.equal(benchmarks.nEvalEaClean, 167, 'Conflict-free Ea cohort must report n = 167');
 assert.ok(cardById['proto-ood'].primaryStat.includes('AUROC 0.7035'), 'proto-ood card must report Physics-Only AUROC 0.7035');
+assert.ok(cardById['proto-ood'].comparison.includes('StructureMatcher'), 'proto-ood card must cite StructureMatcher sensitivity');
 assert.ok(!cardById['proto-ood'].primaryStat.includes('0.710'), 'proto-ood card must NOT leak ZeroShot AUROC 0.710');
+assert.ok(cardById['chemsys-ood'].cohort.includes('135 groups'), 'chemsys-ood card must report 135 chemical-system groups');
 assert.ok(cardById['chemsys-ood'].comparison.includes('two-sided p = 0.030'), 'chemsys-ood card must report two-sided p = 0.030');
 assert.ok(cardById['chemsys-ood'].comparison.includes('grouped p = 0.074'), 'chemsys-ood card must report grouped p = 0.074');
 assert.ok(!cardById['chemsys-ood'].comparison.includes('0.015'), 'chemsys-ood card must NOT leak one-sided p = 0.015');
-assert.equal(cardById['ea-ood'].cohort, 'n = 202', 'ea-ood card must report repaired n = 202 cohort');
-assert.ok(cardById['ea-ood'].primaryStat.includes('0.183 eV MAE'), 'ea-ood card must report repaired PhysMLIP 0.183 eV MAE');
-assert.ok(cardById['ea-ood'].primaryStat.includes('+0.647'), 'ea-ood card must report repaired PhysMLIP rho = +0.647');
-assert.ok(cardById['ea-ood'].primaryStat.includes('+0.265'), 'ea-ood card must report repaired PhysMLIP R2 = +0.265');
-console.log('✓ Verified all 7 OOD Cliff models & companion OOD test cards verbatim against results/*.csv');
+assert.equal(cardById['ea-ood'].cohort, 'n = 167 conflict-free', 'ea-ood card must report conflict-free n = 167 cohort');
+assert.ok(cardById['ea-ood'].primaryStat.includes('0.179 eV MAE'), 'ea-ood card must report conflict-free PhysMLIP 0.179 eV MAE');
+assert.ok(cardById['ea-ood'].primaryStat.includes('+0.728'), 'ea-ood card must report conflict-free PhysMLIP rho = +0.728');
+assert.ok(cardById['ea-ood'].primaryStat.includes('+0.328'), 'ea-ood card must report conflict-free PhysMLIP R2 = +0.328');
+assert.equal(benchmarks.structureMatcherSensitivity.nGroups, 14, 'StructureMatcher sensitivity must report 14 merged groups');
+approxEq(benchmarks.structureMatcherSensitivity.physicsR2, 0.2027, 1e-3, 'StructureMatcher Physics-Only R2');
+approxEq(benchmarks.structureMatcherSensitivity.fusionR2, 0.1950, 1e-3, 'StructureMatcher PhysMLIP Fusion R2');
+console.log('✓ Verified all 7 OOD Cliff models, StructureMatcher sensitivity & companion cards verbatim against results/*.csv');
 
 // 6. Static Hygiene Audit: Zero PII, zero local home paths, zero placeholder affiliation, zero timing fluff, border-radius <= 4px
 const srcFiles = [];

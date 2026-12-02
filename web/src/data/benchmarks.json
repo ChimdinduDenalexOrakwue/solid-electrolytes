@@ -1,9 +1,23 @@
 {
   "nEvalProtoUnc": 285,
+  "nChemsysUnc": 135,
+  "nEvalEaClean": 167,
   "bootstrapP": 0.0002,
   "chemsysTwoSidedP": 0.0304,
   "chemsysGroupedP": 0.0744,
   "foldTrainMeanR2": -0.1239,
+  "structureMatcherSensitivity": {
+    "nGroups": 14,
+    "physicsR2": 0.2027,
+    "physicsMae": 2.0485,
+    "fusionR2": 0.195,
+    "fusionMae": 2.0645,
+    "chgnetR2": -0.0835,
+    "cgcnnR2": -0.2885,
+    "eaFusionMae": 0.1789,
+    "eaFusionR2": 0.3179,
+    "eaFusionSpearman": 0.7114
+  },
   "oodCliffModels": [
     {
       "key": "Ablation_Physics_Only",
@@ -97,13 +111,13 @@
       "title": "Unseen Crystal Structures · 3D Physics",
       "cohort": "n = 285",
       "primaryStat": "MAE 1.979 · ρ = +0.467 · AUROC 0.7035",
-      "comparison": "vs. CGCNN MAE 2.656 · PhysMLIP R² = +0.221",
+      "comparison": "StructureMatcher sensitivity: R² = +0.203 / +0.195 vs. CHGNet −0.084",
       "tone": "pine"
     },
     {
       "id": "chemsys-ood",
       "title": "Unseen Chemical Systems · PhysMLIP",
-      "cohort": "n = 285",
+      "cohort": "n = 285 (135 groups)",
       "primaryStat": "R² = +0.557 · MAE 1.380 · ρ = +0.695",
       "comparison": "two-sided p = 0.030 (grouped p = 0.074) vs. physics",
       "tone": "cobalt"
@@ -111,9 +125,9 @@
     {
       "id": "ea-ood",
       "title": "Activation Barrier Eₐ · PhysMLIP",
-      "cohort": "n = 202",
-      "primaryStat": "0.183 eV MAE · ρ = +0.647 · R² = +0.265",
-      "comparison": "vs. CHGNet R² = +0.096 · Magpie −0.590",
+      "cohort": "n = 167 conflict-free",
+      "primaryStat": "0.179 eV MAE · ρ = +0.728 · R² = +0.328",
+      "comparison": "vs. CHGNet R² = +0.272 · Magpie −0.468",
       "tone": "pine"
     },
     {

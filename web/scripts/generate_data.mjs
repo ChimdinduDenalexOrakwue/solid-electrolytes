@@ -256,6 +256,8 @@ fs.writeFileSync(
 const protoUnc = parseCsv(fs.readFileSync(path.join(SRC_RESULTS, 'benchmark_prototype_ood_uncensored.csv'), 'utf8'));
 const chemsysUnc = parseCsv(fs.readFileSync(path.join(SRC_RESULTS, 'benchmark_chemsys_ood_uncensored.csv'), 'utf8'));
 const eaProto = parseCsv(fs.readFileSync(path.join(SRC_RESULTS, 'benchmark_ea_prototype_ood.csv'), 'utf8'));
+const smUnc = parseCsv(fs.readFileSync(path.join(SRC_RESULTS, 'benchmark_structure_matcher_ood_uncensored.csv'), 'utf8'));
+const smEa = parseCsv(fs.readFileSync(path.join(SRC_RESULTS, 'benchmark_structure_matcher_ood_ea.csv'), 'utf8'));
 const perProto = parseCsv(fs.readFileSync(path.join(SRC_RESULTS, 'benchmark_per_prototype_breakdown.csv'), 'utf8'));
 const bootTests = parseCsv(fs.readFileSync(path.join(SRC_RESULTS, 'paired_bootstrap_tests.csv'), 'utf8'));
 
@@ -263,6 +265,8 @@ const byModel = (rows) => Object.fromEntries(rows.map((r) => [r.model, r]));
 const pMap = byModel(protoUnc);
 const cMap = byModel(chemsysUnc);
 const eMap = byModel(eaProto);
+const smMap = byModel(smUnc);
+const smEaMap = byModel(smEa);
 const nonSulfideUnc = perProto.find((r) => r.subgroup === 'ALL_NON_SULFIDE_UNC');
 const bootPhysVsChgnet = bootTests.find(
   (r) => r.regime === 'Prototype_OOD_Unc285' && r.model === 'PhysMLIP_Invariant_Fusion' && r.vs_baseline === 'Baseline_Pure_CHGNet'
@@ -361,10 +365,24 @@ const oodCliffModels = [
 
 const benchmarks = {
   nEvalProtoUnc: Number(pMap.Ablation_Physics_Only.n_eval),
+  nChemsysUnc: 135,
+  nEvalEaClean: Number(eMap.PhysMLIP_Invariant_Fusion.n_eval),
   bootstrapP: Number(bootPhysVsChgnet.p_mae_two_sided),
   chemsysTwoSidedP: round(Number(bootChemsysVsPhys.p_mae_two_sided), 4),
   chemsysGroupedP: round(Number(bootChemsysVsPhys.p_mae_grouped_two_sided), 4),
   foldTrainMeanR2: -0.1239,
+  structureMatcherSensitivity: {
+    nGroups: 14,
+    physicsR2: round(Number(smMap.Ablation_Physics_Only.r2), 4),
+    physicsMae: round(Number(smMap.Ablation_Physics_Only.mae), 4),
+    fusionR2: round(Number(smMap.PhysMLIP_Invariant_Fusion.r2), 4),
+    fusionMae: round(Number(smMap.PhysMLIP_Invariant_Fusion.mae), 4),
+    chgnetR2: round(Number(smMap.Baseline_Pure_CHGNet.r2), 4),
+    cgcnnR2: round(Number(smMap.Baseline_CGCNN_3D.r2), 4),
+    eaFusionMae: round(Number(smEaMap.PhysMLIP_Invariant_Fusion.mae), 4),
+    eaFusionR2: round(Number(smEaMap.PhysMLIP_Invariant_Fusion.r2), 4),
+    eaFusionSpearman: round(Number(smEaMap.PhysMLIP_Invariant_Fusion.spearman), 4),
+  },
   oodCliffModels,
   companionCards: [
     {
@@ -372,13 +390,13 @@ const benchmarks = {
       title: 'Unseen Crystal Structures · 3D Physics',
       cohort: 'n = 285',
       primaryStat: `MAE ${Number(pMap.Ablation_Physics_Only.mae).toFixed(3)} · ρ = +${Number(pMap.Ablation_Physics_Only.spearman).toFixed(3)} · AUROC ${Number(pMap.Ablation_Physics_Only.auroc_1e4).toFixed(4)}`,
-      comparison: `vs. CGCNN MAE ${Number(pMap.Baseline_CGCNN_3D.mae).toFixed(3)} · PhysMLIP R² = +${Number(pMap.PhysMLIP_Invariant_Fusion.r2).toFixed(3)}`,
+      comparison: `StructureMatcher sensitivity: R² = +${Number(smMap.Ablation_Physics_Only.r2).toFixed(3)} / +${Number(smMap.PhysMLIP_Invariant_Fusion.r2).toFixed(3)} vs. CHGNet −${Math.abs(Number(smMap.Baseline_Pure_CHGNet.r2)).toFixed(3)}`,
       tone: 'pine',
     },
     {
       id: 'chemsys-ood',
       title: 'Unseen Chemical Systems · PhysMLIP',
-      cohort: 'n = 285',
+      cohort: 'n = 285 (135 groups)',
       primaryStat: `R² = +${Number(cMap.PhysMLIP_Invariant_Fusion.r2).toFixed(3)} · MAE ${Number(cMap.PhysMLIP_Invariant_Fusion.mae).toFixed(3)} · ρ = +${Number(cMap.PhysMLIP_Invariant_Fusion.spearman).toFixed(3)}`,
       comparison: `two-sided p = ${Number(bootChemsysVsPhys.p_mae_two_sided).toFixed(3)} (grouped p = ${Number(bootChemsysVsPhys.p_mae_grouped_two_sided).toFixed(3)}) vs. physics`,
       tone: 'cobalt',
@@ -386,7 +404,7 @@ const benchmarks = {
     {
       id: 'ea-ood',
       title: 'Activation Barrier Eₐ · PhysMLIP',
-      cohort: `n = ${Number(eMap.PhysMLIP_Invariant_Fusion.n_eval)}`,
+      cohort: `n = ${Number(eMap.PhysMLIP_Invariant_Fusion.n_eval)} conflict-free`,
       primaryStat: `${Number(eMap.PhysMLIP_Invariant_Fusion.mae).toFixed(3)} eV MAE · ρ = +${Number(eMap.PhysMLIP_Invariant_Fusion.spearman).toFixed(3)} · R² = +${Number(eMap.PhysMLIP_Invariant_Fusion.r2).toFixed(3)}`,
       comparison: `vs. CHGNet R² = +${Number(eMap.Baseline_Pure_CHGNet.r2).toFixed(3)} · Magpie −${Math.abs(Number(eMap.Baseline_Magpie_CatBoost.r2)).toFixed(3)}`,
       tone: 'pine',
