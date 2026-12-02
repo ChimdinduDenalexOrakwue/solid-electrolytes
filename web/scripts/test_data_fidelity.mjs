@@ -219,6 +219,7 @@ const forbidden = [
   { re: /@[a-z0-9.-]+\.(com|edu|org|io)/i, label: 'personal email' },
   { re: /\b\d+(?:\.\d+)?\s*ms\b/i, label: 'timing fluff (*ms*)' },
   { re: /\bair[- ]stable\b/i, label: 'blanket air-stable claim' },
+  { re: new RegExp(['24733', '472'].join('')), label: 'pinned v1 Zenodo DOI (must use Concept DOI 24733471)' },
 ];
 for (const file of srcFiles) {
   const content = fs.readFileSync(file, 'utf8');
@@ -226,6 +227,11 @@ for (const file of srcFiles) {
     assert.ok(!re.test(content), `Forbidden ${label} found in ${path.relative(WEB_DIR, file)}`);
   }
 }
+const footerSrc = fs.readFileSync(path.join(WEB_DIR, 'src/components/ReferenceDrawersAndFooter.tsx'), 'utf8');
+assert.ok(
+  footerSrc.includes('https://doi.org/10.5281/zenodo.24733471'),
+  'ReferenceDrawersAndFooter.tsx must point PAPER_URL to Concept DOI https://doi.org/10.5281/zenodo.24733471'
+);
 
 const css = fs.readFileSync(path.join(WEB_DIR, 'src/styles.css'), 'utf8');
 const radii = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim());

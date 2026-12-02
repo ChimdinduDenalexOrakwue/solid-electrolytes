@@ -67,7 +67,7 @@ mlip = [
 Homepage = "https://solid-electrolytes.pages.dev"
 Repository = "https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes"
 Issues = "https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/issues"
-Preprint = "https://doi.org/10.5281/zenodo.24733472"
+Preprint = "https://doi.org/10.5281/zenodo.24733471"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/solid_electrolytes"]

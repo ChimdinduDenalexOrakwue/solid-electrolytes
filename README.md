@@ -1,7 +1,7 @@
 # Solid-State Li⁺ Battery Electrolytes: Rust 3D Bond-Valence (BVSE) Engine & Physics–ML Interatomic Potential Fusion
 
 [![Live Atlas](https://img.shields.io/badge/Live_Atlas-solid--electrolytes.pages.dev-16735B.svg)](https://solid-electrolytes.pages.dev)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733472.svg)](https://doi.org/10.5281/zenodo.24733472)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733471.svg)](https://doi.org/10.5281/zenodo.24733471)
 [![CI](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-2021-B7410E.svg)](rust_bvse/)
@@ -189,13 +189,13 @@ solid-electrolytes/
 
 If you use the pure-Rust 3D periodic BVSE engine, strict unseen-prototype OOD benchmarks, or the 305-candidate non-sulfide electrolyte atlas, please cite the Zenodo preprint:
 
-> Chimdindu Denalex Orakwue (2026). *Disorder-Aware 3D Bond-Valence Percolation and Interatomic-Potential Fusion for Solid-State Electrolyte Discovery Across Unseen Crystal Prototypes*. Zenodo. https://doi.org/10.5281/zenodo.24733472
+> Chimdindu Denalex Orakwue (2026). *Disorder-Aware 3D Bond-Valence Percolation and Interatomic-Potential Fusion for Solid-State Electrolyte Discovery Across Unseen Crystal Prototypes*. Zenodo. https://doi.org/10.5281/zenodo.24733471
 
-- **Preprint (Zenodo):** [`https://doi.org/10.5281/zenodo.24733472`](https://doi.org/10.5281/zenodo.24733472) ([Zenodo Record 24733472](https://zenodo.org/records/24733472))
+- **Preprint (Zenodo Concept DOI — always resolves to latest version):** [`https://doi.org/10.5281/zenodo.24733471`](https://doi.org/10.5281/zenodo.24733471)
 - **Author:** Chimdindu Denalex Orakwue — ORCID: [`0009-0003-9851-042X`](https://orcid.org/0009-0003-9851-042X)
 
 ```bibtex
-@misc{orakwue_2026_24733472,
+@misc{orakwue_2026_24733471,
   author       = {Orakwue, Chimdindu Denalex},
   title        = {Disorder-Aware 3D Bond-Valence Percolation and
                   Interatomic-Potential Fusion for Solid-State
@@ -203,8 +203,8 @@ If you use the pure-Rust 3D periodic BVSE engine, strict unseen-prototype OOD be
   month        = dec,
   year         = 2026,
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.24733472},
-  url          = {https://doi.org/10.5281/zenodo.24733472}
+  doi          = {10.5281/zenodo.24733471},
+  url          = {https://doi.org/10.5281/zenodo.24733471}
 }
 ```
 
