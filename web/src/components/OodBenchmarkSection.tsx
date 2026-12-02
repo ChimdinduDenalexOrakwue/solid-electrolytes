@@ -41,12 +41,12 @@ export function OodBenchmarkSection() {
           <div className="heading-with-tip">
             <h2 className="section-title">What happens on unseen crystal structures?</h2>
             <InfoTooltip
-              ariaLabel="About strict 8-fold Prototype and Chemsys OOD validation"
-              content="Strict 8-fold cross-validation where every test fold holds out entire crystal prototype families and excludes any training compound sharing a chemical system (zero prototype & zero chemsys overlap)."
+              ariaLabel="About strict 8-fold unseen crystal structure and chemical system validation"
+              content="Strict 8-fold cross-validation on the OBELiX experimental benchmark holding out entire crystal structure families while excluding any training compound sharing the same chemical system (element combination). PhysMLIP = Physics-informed Machine-Learning Interatomic Potential (3D Bond-Valence transport + CHGNet & MACE-MP-0)."
             />
           </div>
           <span className="plate-meta mono">
-            8-fold Prototype + Chemsys OOD · n = {BENCHMARKS.nEvalProtoUnc} · p = {BENCHMARKS.bootstrapP.toFixed(4)}
+            8-fold Unseen Structures &amp; Chemical Systems · n = {BENCHMARKS.nEvalProtoUnc} · p = {BENCHMARKS.bootstrapP.toFixed(4)}
           </span>
         </div>
 
@@ -55,9 +55,9 @@ export function OodBenchmarkSection() {
           <div className="plate ood-chart-card">
             <div className="bench-card-header">
               <h3 className="bench-card-title">
-                The OOD Cliff · Out-of-Distribution R²
+                The Structural Generalization Cliff · Unseen-Structure R²
               </h3>
-              <span className="plate-meta mono">log₁₀σ_RT · centered at R² = 0.0</span>
+              <span className="plate-meta mono">log₁₀(σ, S/cm) · centered at R² = 0</span>
             </div>
 
             {/* Desktop SVG (716 x 296) */}
@@ -67,7 +67,7 @@ export function OodBenchmarkSection() {
                 width="100%"
                 style={{ display: 'block' }}
                 role="img"
-                aria-label="Diverging horizontal bar chart showing positive R-squared for Rust 3D Transport Physics (+0.243), PhysMLIP Fusion (+0.221), and Zero-shot 3D Formula (+0.154) versus negative R-squared collapse for CHGNet (-0.026), MACE-MP-0 (-0.150), CGCNN-3D (-0.415), and Magpie RF (-0.539)"
+                aria-label="Diverging horizontal bar chart showing positive R-squared for 3D Transport Physics (+0.243), Physics-Informed MLIP (+0.221), and 1-Param 3D Physics Law (+0.154) versus negative R-squared collapse for CHGNet (-0.026), MACE-MP-0 (-0.150), CGCNN-3D (-0.415), and Magpie RF (-0.539)"
               >
                 {/* Background subtle bands */}
                 <rect x={dPlotLeft} y="24" width={dZeroX - dPlotLeft} height="240" fill="#FAF0ED" fillOpacity="0.45" />
@@ -211,8 +211,9 @@ export function OodBenchmarkSection() {
                   const xStart = isPos ? mZeroX : mX(m.r2);
                   const barW = Math.max(2, Math.abs(mX(m.r2) - mZeroX));
                   const shortName = m.label
-                    .replace('Rust 3D Transport Physics', 'Rust 3D Physics')
-                    .replace('Zero-shot 3D Formula', 'Zero-shot 3D')
+                    .replace('3D Transport Physics', '3D Physics')
+                    .replace('Physics-Informed MLIP', 'PhysMLIP')
+                    .replace('1-Param 3D Physics Law', '1-Param 3D')
                     .replace('CHGNet v0.3.0', 'CHGNet');
 
                   return (
@@ -247,10 +248,17 @@ export function OodBenchmarkSection() {
             </div>
           </div>
 
-          {/* Right Companion Card: Across All Verified OOD Tests */}
+          {/* Right Companion Card: Across All Generalization Tests */}
           <div className="plate ood-summary-card">
             <div className="bench-card-header">
-              <h3 className="bench-card-title">Across All Verified OOD Tests</h3>
+              <div className="plate-title-with-tip">
+                <h3 className="bench-card-title">All Generalization Tests</h3>
+                <InfoTooltip
+                  align="right"
+                  ariaLabel="About PhysMLIP and unseen-structure metrics"
+                  content="PhysMLIP = Physics-informed MLIP (3D Bond-Valence ion-transport physics fused with CHGNet & MACE-MP-0). Conductivity MAE is measured in log₁₀(S/cm) decades; ρ is Spearman rank correlation."
+                />
+              </div>
               <span className="plate-meta mono">5,000-bootstrap</span>
             </div>
 

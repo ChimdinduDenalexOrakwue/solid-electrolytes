@@ -4,8 +4,8 @@
   "oodCliffModels": [
     {
       "key": "Ablation_Physics_Only",
-      "label": "Rust 3D Transport Physics",
-      "tag": "BVSE + Z³ Union-Find",
+      "label": "3D Transport Physics",
+      "tag": "Bond-Valence 3D Percolation",
       "family": "physics",
       "color": "#16735B",
       "r2": 0.2432,
@@ -16,8 +16,8 @@
     },
     {
       "key": "PhysMLIP_Invariant_Fusion",
-      "label": "PhysMLIP Fusion",
-      "tag": "Transport + Invariant MLIP",
+      "label": "Physics-Informed MLIP",
+      "tag": "PhysMLIP (Transport + MLIP)",
       "family": "physics",
       "color": "#21856B",
       "r2": 0.2207,
@@ -29,8 +29,8 @@
     },
     {
       "key": "ZeroShot_Physics_Formula",
-      "label": "Zero-shot 3D Formula",
-      "tag": "1D calibrated physics law",
+      "label": "1-Param 3D Physics Law",
+      "tag": "1-parameter calibrated barrier law",
       "family": "physics",
       "color": "#6DA896",
       "r2": 0.1543,
@@ -91,34 +91,34 @@
   "companionCards": [
     {
       "id": "proto-ood",
-      "title": "Unseen Crystal Prototypes",
+      "title": "Unseen Crystal Structures",
       "cohort": "n = 285",
       "primaryStat": "MAE 1.979 · ρ = +0.467 · AUROC 0.710",
-      "comparison": "vs. CGCNN 2.656",
+      "comparison": "vs. CGCNN MAE 2.656",
       "tone": "pine"
     },
     {
       "id": "chemsys-ood",
-      "title": "Unseen Chemistries · PhysMLIP",
+      "title": "Unseen Chemical Systems · PhysMLIP",
       "cohort": "n = 285",
       "primaryStat": "R² = +0.557 · MAE 1.380 · ρ = +0.695",
-      "comparison": "p = 0.015 vs. physics alone",
+      "comparison": "p = 0.015 vs. 3D physics alone",
       "tone": "cobalt"
     },
     {
       "id": "ea-ood",
-      "title": "Activation Barrier Eₐ OOD",
+      "title": "Activation Barrier Eₐ (Unseen Structures)",
       "cohort": "n = 236",
       "primaryStat": "0.182 eV MAE · ρ = +0.565 · R² = +0.183",
-      "comparison": "vs. Magpie −0.754",
+      "comparison": "vs. Magpie R² = −0.754",
       "tone": "pine"
     },
     {
       "id": "nonsulfide-ood",
-      "title": "Non-Sulfide Prototype-OOD",
+      "title": "Non-Sulfide Unseen Structures",
       "cohort": "n = 191",
       "primaryStat": "ρ = +0.418 · MAE 2.089 · H₂S-free",
-      "comparison": "vs. CHGNet +0.060",
+      "comparison": "vs. CHGNet ρ = +0.060",
       "tone": "pine"
     }
   ],

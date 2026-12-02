@@ -100,44 +100,49 @@ export interface GlossaryItem {
 
 export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
-    term: 'BVSE (Bond-Valence Site Energy)',
+    term: 'BVSE (Bond-Valence Pathway / Site Energy)',
     definition:
-      'A first-principles 3D energy map showing how tightly a crystal lattice holds a lithium ion at every voxel. Low valleys are preferred Li⁺ sites; ridge heights between valleys set the migration barrier.',
+      'A first-principles 3D energy map showing how tightly a crystal lattice holds a lithium ion at every grid point. Low valleys are preferred Li⁺ sites; ridge heights between valleys set the migration barrier.',
   },
   {
-    term: '3D Percolation Barrier (Eₐ,3D)',
+    term: '3D Percolation Barrier (Eₐ)',
     definition:
-      'The lowest energy hill a Li⁺ ion must climb to travel continuously across all three periodic crystal axes, solved exactly using Z³ winding-vector Union-Find in Rust.',
+      'The lowest energy hill a Li⁺ ion must climb to travel continuously across all three periodic crystal lattice axes, solved exactly using our 3D periodic path-percolation solver.',
   },
   {
-    term: 'Bottleneck Radius (r_b,3D)',
+    term: 'Bottleneck Radius (3D Channel Width)',
     definition:
       'The narrowest open hard-sphere channel radius along the continuous 3D lithium path, measured in Ångströms. Wider bottlenecks reduce steric crowding for moving Li⁺ ions.',
   },
   {
-    term: 'Energy Above Hull (E_hull)',
+    term: 'Energy Above Hull (DFT Hull Energy)',
     definition:
-      'DFT thermodynamic decomposition energy in eV/atom (or meV/atom). Values of 0.000 eV/at mark exact ground-state crystals; ≤ 0.05 eV/at indicates realistic synthesizability.',
+      'Density Functional Theory (DFT, PBE functional) thermodynamic decomposition energy in eV/atom (or meV/atom). Values of 0.000 eV/atom mark ground-state crystals; ≤ 0.05 eV/atom indicates realistic synthesizability.',
   },
   {
-    term: 'Electronic Band Gap (E_g)',
+    term: 'Electronic Band Gap (DFT)',
     definition:
-      'DFT (PBE) electronic gap in eV. Solid electrolytes need E_g ≥ 2.0 eV so electrons are blocked and only Li⁺ ions cross between anode and cathode.',
+      'Density Functional Theory (DFT, PBE) electronic gap in eV. Solid electrolytes need a gap ≥ 2.0 eV so electrons are blocked and only Li⁺ ions cross between anode and cathode.',
   },
   {
-    term: 'Air Stability Tiers (Tier 1 / 2 / 3)',
+    term: 'Air Stability Classes',
     definition:
-      'H₂S-free moisture classification: Tier 3 covers ambient-air oxides, fluorides, and oxyfluorides; Tier 2 covers dry-room chlorides and oxychlorides; Tier 1 covers bromides, iodides, and borohydrides.',
+      'Moisture-handling ranking across H₂S-free chemistries (best to most sensitive): Ambient air (highest stability — oxides, fluorides, oxyfluorides), Dry-room (hygroscopic chlorides and oxychlorides), and Inert (H₂S-free bromides, iodides, and borohydrides).',
   },
   {
-    term: 'Prototype + Chemsys OOD Split',
+    term: 'PhysMLIP (Physics-Informed MLIP)',
     definition:
-      'Strict 8-fold OBELiX cross-validation holding out entire crystal structure prototype families while excluding any training crystal sharing a chemical system with the test fold.',
+      'Our fusion of 3D Bond-Valence ion-transport physics with disorder-invariant features from Machine-Learning Interatomic Potentials (CHGNet and MACE-MP-0).',
   },
   {
-    term: 'Electrochemical Window (V_red – V_ox)',
+    term: 'Unseen Crystal & Chemical System Splits',
     definition:
-      'Voltage range (vs. Li/Li⁺) over which the framework resists reduction at the anode (V_red) and oxidation against high-voltage cathodes (V_ox ≥ 4.2 V).',
+      'Strict 8-fold cross-validation on the OBELiX experimental solid-electrolyte benchmark holding out entire crystal structure families while excluding any training crystal sharing the same element combination.',
+  },
+  {
+    term: 'Electrochemical Window (ECW)',
+    definition:
+      'Voltage range (vs. Li/Li⁺) over which the framework resists reduction at the anode (low voltage) and oxidation against high-voltage cathodes (≥ 4.2 V).',
   },
 ];
 
@@ -164,15 +169,15 @@ export function formatClassLabel(chemClass: ChemClass): string {
 }
 
 export function formatAirTierLabel(tier: 1 | 2 | 3): string {
-  if (tier === 3) return 'Tier 3 · Ambient';
-  if (tier === 2) return 'Tier 2 · Dry-room';
-  return 'Tier 1 · Inert';
+  if (tier === 3) return 'Ambient air';
+  if (tier === 2) return 'Dry-room';
+  return 'Inert (H₂S-free)';
 }
 
 export function formatAirTierShort(tier: 1 | 2 | 3): string {
   if (tier === 3) return 'Ambient air';
   if (tier === 2) return 'Dry-room';
-  return 'Inert · H₂S-free';
+  return 'Inert (H₂S-free)';
 }
 
 export function formatBarrierVerdict(ea3d: number): { label: string; tone: 'pine' | 'cobalt' | 'terracotta' } {

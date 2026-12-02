@@ -44,7 +44,7 @@ export function App() {
                 className={`nav-link${activeNav === 'ood-benchmark' ? ' active' : ''}`}
                 onClick={() => setActiveNav('ood-benchmark')}
               >
-                OOD Benchmark
+                Unseen Structures
               </a>
               <a
                 href="#rust-python"
@@ -79,7 +79,7 @@ export function App() {
               className="mobile-nav-link"
               onClick={() => setActiveNav('ood-benchmark')}
             >
-              OOD
+              Generalization
             </a>
             <a
               href={GITHUB_URL}
@@ -141,7 +141,7 @@ export function App() {
                     align="right"
                     ariaLabel="Why do solid-state batteries need non-sulfide crystals?"
                     triggerText="Why do solid-state batteries need non-sulfide crystals?"
-                    content="Sulfides conduct lithium fast, but react with humid air to form toxic H₂S gas. Air-stable oxides, oxyfluorides, and chlorides avoid H₂S while keeping open 3D lithium channels."
+                    content="Sulfides conduct lithium fast, but react with humid air to form toxic H₂S gas. Air-stable oxides, oxyfluorides, and chlorides avoid H₂S while keeping open 3D Bond-Valence Pathway (BVSE) lithium channels across the 3D crystal lattice."
                   />
                 </div>
 

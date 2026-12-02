@@ -212,14 +212,14 @@ export function CrystalPercolationInspector({
 
         <div className="quick-strip-right">
           <span className="quick-id-meta mono">
-            {selected.id} · SG {selected.sgNum}
+            {selected.id} · Space group {selected.sgNum}
           </span>
           <button
             type="button"
             className="secondary-btn compact-btn"
             onClick={() => downloadCandidateCif(selected)}
           >
-            Download .cif ↓
+            Crystal (.cif) ↓
           </button>
           <button
             type="button"
@@ -233,16 +233,16 @@ export function CrystalPercolationInspector({
 
       {/* Main 2-Column Crystallographic & Audit Grid */}
       <div className="inspector-main-grid">
-        {/* Left Plate: 2-Layer Crystallographic 3D Winding-Vector Percolation Slice */}
+        {/* Left Plate: 2-Layer Crystallographic 3D Percolation Slice */}
         <div className="plate inspector-slice-plate">
           <div className="slice-plate-header">
             <div className="plate-title-with-tip">
               <h3 className="plate-title">
-                Periodic Z³ Percolation Slice · <ChemFormula ascii={selected.formulaAscii} />
+                Periodic 3D Percolation Slice · <ChemFormula ascii={selected.formulaAscii} />
               </h3>
               <InfoTooltip
-                ariaLabel="About periodic Z^3 winding-vector percolation"
-                content="Layer 1 renders the 2×1 periodic crystal framework; Layer 2 overlays the accessible pine BVSE ion volume (≤ 0.5 eV) and exact Z³ periodic winding paths passing through rate-limiting terracotta saddle bottlenecks."
+                ariaLabel="About periodic 3D crystal-lattice percolation"
+                content="Layer 1 renders the 2×1 periodic crystal framework; Layer 2 overlays the accessible Bond-Valence (BVSE) ion volume (≤ 0.5 eV) and continuous 3D crystal-lattice pathways passing through rate-limiting terracotta saddle bottlenecks."
               />
             </div>
 
@@ -251,7 +251,7 @@ export function CrystalPercolationInspector({
                 [
                   { id: 'ab', label: '(a, b)' },
                   { id: 'ac', label: '(a, c) slice' },
-                  { id: '3d', label: '3D Z³' },
+                  { id: '3d', label: '3D view' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -405,7 +405,7 @@ export function CrystalPercolationInspector({
                     strokeDasharray="4 3"
                   />
                   <text x="132" y="48" fill="#14181F" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                    3D Z³ PERIODIC SUPERCELL (2×1×1)
+                    3D PERIODIC CRYSTAL SUPERCELL (2×1×1)
                   </text>
                 </>
               )}
@@ -486,23 +486,23 @@ export function CrystalPercolationInspector({
                 />
               ))}
 
-              {/* Winding Vector Badges w = (1, 0, 0) & w = (0, 0, 1) */}
+              {/* Directional Periodic Path Badges */}
               <g>
-                <rect x="576" y="72" width="96" height="21" rx="2" fill="#EBF6F2" stroke="#16735B" strokeWidth="1" />
-                <text x="624" y="86" textAnchor="middle" fill="#16735B" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  w = (1, 0, 0)
+                <rect x="556" y="72" width="116" height="21" rx="2" fill="#EBF6F2" stroke="#16735B" strokeWidth="1" />
+                <text x="614" y="86" textAnchor="middle" fill="#16735B" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                  a-axis (1,0,0)
                 </text>
-                <rect x="64" y="72" width="96" height="21" rx="2" fill="#EBF6F2" stroke="#16735B" strokeWidth="1" />
-                <text x="112" y="86" textAnchor="middle" fill="#16735B" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  {plane === 'ab' ? 'w = (0, 1, 0)' : 'w = (0, 0, 1)'}
+                <rect x="64" y="72" width="116" height="21" rx="2" fill="#EBF6F2" stroke="#16735B" strokeWidth="1" />
+                <text x="122" y="86" textAnchor="middle" fill="#16735B" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                  {plane === 'ab' ? 'b-axis (0,1,0)' : 'c-axis (0,0,1)'}
                 </text>
               </g>
 
               {/* Accessible Volume Chip */}
               <g>
-                <rect x="466" y="346" width="254" height="24" rx="2" fill="#FFFFFF" stroke="#DFDDD5" strokeWidth="1" />
-                <text x="593" y="361.5" textAnchor="middle" fill="#47505E" fontSize="9.6" fontFamily="IBM Plex Mono, monospace">
-                  V_acc (≤0.5 eV): {(selected.vAcc05 * 100).toFixed(1)}% · {frameworkPolyLabel} host
+                <rect x="424" y="346" width="296" height="24" rx="2" fill="#FFFFFF" stroke="#DFDDD5" strokeWidth="1" />
+                <text x="572" y="361.5" textAnchor="middle" fill="#47505E" fontSize="9.4" fontFamily="IBM Plex Mono, monospace">
+                  Accessible vol. (≤0.5 eV): {(selected.vAcc05 * 100).toFixed(1)}% · {frameworkPolyLabel} host
                 </text>
               </g>
 
@@ -531,9 +531,9 @@ export function CrystalPercolationInspector({
                   strokeWidth="1"
                   strokeDasharray="2.5 2"
                 />
-                <rect x="374" y="262" width="298" height="22" rx="2" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.05" />
-                <text x="523" y="276.5" textAnchor="middle" fill="#A63923" fontSize="9.6" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  S1 · {selected.ea1d.toFixed(3)} eV (a-axis · r_b {selected.rb1d.toFixed(3)} Å)
+                <rect x="348" y="262" width="332" height="22" rx="2" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.05" />
+                <text x="514" y="276.5" textAnchor="middle" fill="#A63923" fontSize="9.3" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                  Saddle S1 · {selected.ea1d.toFixed(3)} eV (1D bottleneck {selected.rb1d.toFixed(3)} Å)
                 </text>
 
                 {/* S2 Callout Box */}
@@ -546,9 +546,9 @@ export function CrystalPercolationInspector({
                   strokeWidth="1"
                   strokeDasharray="2.5 2"
                 />
-                <rect x="190" y="92" width="298" height="22" rx="2" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.05" />
-                <text x="339" y="106.5" textAnchor="middle" fill="#A63923" fontSize="9.6" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  S2 · {selected.ea3d.toFixed(3)} eV (3D net · r_b {selected.rb3d.toFixed(3)} Å)
+                <rect x="186" y="92" width="332" height="22" rx="2" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.05" />
+                <text x="352" y="106.5" textAnchor="middle" fill="#A63923" fontSize="9.3" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                  Saddle S2 · {selected.ea3d.toFixed(3)} eV (3D bottleneck {selected.rb3d.toFixed(3)} Å)
                 </text>
               </g>
             </svg>
@@ -583,7 +583,7 @@ export function CrystalPercolationInspector({
           <div className="plate hop-landscape-card">
             <div className="slice-plate-header compact-header">
               <h3 className="plate-title">Li⁺ Hop Energy Landscape</h3>
-              <span className="plate-meta mono">BVSE (eV)</span>
+              <span className="plate-meta mono">Bond-Valence (eV)</span>
             </div>
 
             <svg
@@ -713,28 +713,24 @@ export function CrystalPercolationInspector({
           <div className="plate readiness-card">
             <div className="slice-plate-header compact-header">
               <h3 className="plate-title">Synthesis &amp; Stability Audit</h3>
-              <span className="dft-badge mono">DFT VERIFIED</span>
+              <span className="dft-badge mono">DFT-CALCULATED</span>
             </div>
 
             <div className="audit-rows">
               <div className="audit-row">
                 <span className="audit-key">Air handling</span>
                 <span className={`audit-val mono tier-${selected.airTier}`}>
-                  {selected.airTier === 3
-                    ? 'Tier 3 · Ambient air'
-                    : selected.airTier === 2
-                      ? 'Tier 2 · Dry-room'
-                      : formatAirTierLabel(selected.airTier)}
+                  {formatAirTierLabel(selected.airTier)}
                 </span>
               </div>
               <div className="audit-row">
-                <span className="audit-key">H₂S hydrolysis</span>
-                <span className="audit-val mono pine-val">None (S/Se-free)</span>
+                <span className="audit-key">Toxic H₂S gas risk</span>
+                <span className="audit-val mono pine-val">None (sulfur/selenium-free)</span>
               </div>
               <div className="audit-row">
-                <span className="audit-key">DFT hull</span>
+                <span className="audit-key">DFT hull energy</span>
                 <span className="audit-val mono">
-                  {selected.eHullEv.toFixed(3)} eV/at ({selected.eHullEv === 0 ? 'Ground' : 'Near-hull'})
+                  {selected.eHullEv.toFixed(3)} eV/atom ({selected.eHullEv === 0 ? 'Ground state' : 'Near-hull'})
                 </span>
               </div>
               <div className="audit-row">
@@ -782,7 +778,7 @@ export function CrystalPercolationInspector({
               <span className="terminal-dot" />
             </span>
             <span className="terminal-title mono">
-              {selected.id}.cif · SG {selected.sgNum} ({selected.sgSymbol}) · {selected.nsites} sites · {formatAirTierShort(selected.airTier)}
+              {selected.id}.cif · Space group {selected.sgNum} ({selected.sgSymbol}) · {selected.nsites} sites · {formatAirTierShort(selected.airTier)}
             </span>
           </div>
           <div className="cif-chrome-actions">

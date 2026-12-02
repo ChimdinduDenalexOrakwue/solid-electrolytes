@@ -93,19 +93,21 @@ export function AtlasScatterPlot({
         <div className="scatter-legend-group">
           <span className="scatter-legend-item">
             <span className="legend-sq pine" />
-            <span>Tier 3 · Ambient</span>
+            <span>Ambient air (best)</span>
           </span>
           <span className="scatter-legend-item">
             <span className="legend-sq cobalt" />
-            <span>Tier 2 · Dry-room</span>
+            <span>Dry-room</span>
           </span>
           <span className="scatter-legend-item">
             <span className="legend-sq slate" />
-            <span>Tier 1 · Inert</span>
+            <span>Inert (H₂S-free)</span>
           </span>
           <span className="scatter-legend-item desktop-only-inline-flex">
             <span className="legend-sq pareto" />
-            <span>Pareto target (Eₐ ≤ 0.45 eV, E_hull ≤ 20 meV/at)</span>
+            <span>
+              Target window (E<sub>a</sub> ≤ 0.45 eV, E<sub>hull</sub> ≤ 20 meV/atom)
+            </span>
           </span>
         </div>
         <span className="scatter-active-count mono">
@@ -154,7 +156,7 @@ export function AtlasScatterPlot({
             letterSpacing="0.06em"
             fontFamily="IBM Plex Mono, monospace"
           >
-            PARETO TARGET ZONE
+            TARGET ZONE
           </text>
 
           {/* Grid lines */}
@@ -249,7 +251,7 @@ export function AtlasScatterPlot({
             fontWeight="500"
             fontFamily="Instrument Sans, sans-serif"
           >
-            3D BVSE Percolation Barrier Eₐ,3D (eV) ← faster Li⁺ diffusion
+            3D Bond-Valence Barrier Eₐ (eV) ← faster Li⁺ diffusion
           </text>
           <text
             x={16}
@@ -261,7 +263,7 @@ export function AtlasScatterPlot({
             fontFamily="Instrument Sans, sans-serif"
             transform={`rotate(-90 16 ${dPad.top + dPlotH / 2})`}
           >
-            DFT E_hull (meV/at)
+            DFT Hull Energy (meV/atom)
           </text>
 
           {/* Non-matching points first (dimmed, still clickable) */}
@@ -455,7 +457,7 @@ export function AtlasScatterPlot({
             fontSize="8.5"
             fontFamily="Instrument Sans, sans-serif"
           >
-            3D Barrier Eₐ (eV) · E_hull (meV/at)
+            3D Barrier Eₐ (eV) · Hull Energy (meV/atom)
           </text>
           {visiblePoints
             .filter((c) => !filteredIds.has(c.id) && c.id !== selected.id)

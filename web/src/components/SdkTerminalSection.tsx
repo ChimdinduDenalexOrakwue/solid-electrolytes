@@ -51,16 +51,16 @@ const RAW_CODE: Record<ConsoleTab, string> = {
     '',
     'res = run_rust_bvse_batch([crystal_payload], max_threads=4)',
     'out = res["alex_agm003246039"]',
-    'print(out["bvse_ea_3d_ev"])       # 0.312 eV (Z^3 periodic)',
+    'print(out["bvse_ea_3d_ev"])       # 0.312 eV (3D periodic)',
     'print(out["bottleneck_r_3d_a"])   # 0.543 A bottleneck',
   ].join('\n'),
   rust: [
-    '# Build and execute the standalone Rust 3D BVSE binary',
+    '# Build and execute the standalone Rust 3D Bond-Valence binary',
     'cargo build --release --manifest-path rust_bvse/Cargo.toml',
     '',
     './rust_bvse/target/release/rust_bvse \\',
     '  bvse_in.json bvse_out.json 4',
-    '# Zero NaNs across 321 OBELiX + 534 DFT candidate CIFs',
+    '# Verified across 321 experimental (OBELiX) + 534 DFT crystals',
   ].join('\n'),
 };
 
@@ -84,8 +84,8 @@ export function SdkTerminalSection() {
           <div className="heading-with-tip">
             <h2 className="section-title">Use in Rust or Python</h2>
             <InfoTooltip
-              ariaLabel="About the Rust BVSE crate and Python API"
-              content="Standalone Rust 3D BVSE binary (rust_bvse, handles disordered partial occupancies with zero NaNs) wrapped by a clean Python API (solid_electrolytes)."
+              ariaLabel="About the Rust Bond-Valence crate and Python API"
+              content="Standalone Rust 3D Bond-Valence (BVSE) engine (rust_bvse, supporting disordered partial-occupancy crystal structures) wrapped by a clean Python API (solid_electrolytes)."
             />
           </div>
         </div>
@@ -104,7 +104,7 @@ export function SdkTerminalSection() {
                 <InfoTooltip
                   darkSurface
                   ariaLabel="About package manager installation options"
-                  content="Use uv or pip for the Python transport-physics wrapper, or cargo to build the standalone zero-dependency rust_bvse Z³ percolation engine."
+                  content="Use uv or pip for the Python transport-physics wrapper, or cargo to build the standalone zero-dependency rust_bvse 3D crystal-lattice percolation engine."
                 />
               </div>
 
@@ -189,14 +189,14 @@ export function SdkTerminalSection() {
                   out = res[<span className="tok-str">&quot;alex_agm003246039&quot;</span>]
                   {'\n'}
                   print(out[<span className="tok-str">&quot;bvse_ea_3d_ev&quot;</span>]){'       '}
-                  <span className="tok-com"># 0.312 eV (Z³ periodic)</span>
+                  <span className="tok-com"># 0.312 eV (3D periodic)</span>
                   {'\n'}
                   print(out[<span className="tok-str">&quot;bottleneck_r_3d_a&quot;</span>]){'   '}
                   <span className="tok-com"># 0.543 Å bottleneck</span>
                 </code>
               ) : (
                 <code>
-                  <span className="tok-com"># Build and execute the standalone Rust 3D BVSE binary</span>
+                  <span className="tok-com"># Build and execute the standalone Rust 3D Bond-Valence binary</span>
                   {'\n'}
                   cargo build <span className="tok-kw">--release</span> --manifest-path{' '}
                   <span className="tok-str">rust_bvse/Cargo.toml</span>
@@ -205,7 +205,7 @@ export function SdkTerminalSection() {
                   {'  '}
                   <span className="tok-str">bvse_in.json</span> <span className="tok-str">bvse_out.json</span> 4
                   {'\n'}
-                  <span className="tok-com"># Zero NaNs across 321 OBELiX + 534 DFT candidate CIFs</span>
+                  <span className="tok-com"># Verified across 321 experimental (OBELiX) + 534 DFT crystals</span>
                 </code>
               )}
             </pre>
@@ -230,7 +230,7 @@ export function SdkTerminalSection() {
                   {'\n'}
                   ./rust_bvse <span className="tok-str">in.json</span> <span className="tok-str">out.json</span> 4
                   {'\n'}
-                  <span className="tok-com"># Z³ periodic Union-Find · 0 NaNs</span>
+                  <span className="tok-com"># 3D crystal-lattice percolation solver</span>
                 </code>
               )}
             </pre>

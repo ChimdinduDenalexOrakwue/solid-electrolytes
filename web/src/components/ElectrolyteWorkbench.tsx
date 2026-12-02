@@ -129,7 +129,7 @@ export function ElectrolyteWorkbench() {
             <h2 className="section-title">Explore 305 air-stable candidates</h2>
             <InfoTooltip
               ariaLabel="About the 305 air-stable candidate dataset"
-              content="305 unique H₂S-free DFT crystals from Alexandria PBE & Materials Project (strictly absent from OBELiX) passing thermodynamic stability (E_hull ≤ 0.05 eV/at), insulation (E_g ≥ 2.0 eV), and 3D BVSE percolation."
+              content="305 unique H₂S-free Density Functional Theory (DFT) crystals from Alexandria PBE & Materials Project (excluding all crystals in the OBELiX experimental benchmark) passing thermodynamic stability (hull energy ≤ 0.05 eV/atom), insulation (band gap ≥ 2.0 eV), and 3D Bond-Valence (BVSE) percolation."
             />
           </div>
 
@@ -214,7 +214,7 @@ export function ElectrolyteWorkbench() {
               <div className="filter-group filter-slider-group">
                 <div className="slider-head">
                   <label htmlFor="slider-eg" className="filter-label-plain">
-                    Min Band Gap E_g
+                    Min Band Gap E<sub>g</sub>
                   </label>
                   <span className="slider-val mono cobalt-val">≥ {minBandGap.toFixed(1)} eV</span>
                 </div>
@@ -299,7 +299,7 @@ export function ElectrolyteWorkbench() {
                     </span>
                   </div>
                   <div className="scorecard-sub mono">
-                    SG {selected.sgNum} · {selected.sgSymbol}
+                    Space group {selected.sgNum} · {selected.sgSymbol}
                   </div>
                 </div>
 
@@ -309,7 +309,7 @@ export function ElectrolyteWorkbench() {
                     <span className="mono scorecard-kicker">3D BARRIER Eₐ</span>
                     <InfoTooltip
                       ariaLabel="About 3D Barrier Ea"
-                      content="Lowest energy hill a Li⁺ ion must climb to travel endlessly across the 3D crystal lattice, computed with exact Z³ periodic winding-vector Union-Find in Rust."
+                      content="Lowest energy hill a Li⁺ ion must climb to travel continuously across all three periodic crystal lattice axes, computed with our exact 3D periodic Bond-Valence (BVSE) percolation solver."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -326,10 +326,12 @@ export function ElectrolyteWorkbench() {
                 {/* Col 3: Band Gap Eg */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span className="mono scorecard-kicker">BAND GAP E_g</span>
+                    <span className="mono scorecard-kicker">
+                      BAND GAP E<sub>g</sub>
+                    </span>
                     <InfoTooltip
                       ariaLabel="About Band Gap Eg"
-                      content="Electronic energy gap from DFT (PBE). Values ≥ 2.0 eV block electrons so the solid electrolyte does not short-circuit the battery cell."
+                      content="Electronic energy gap from Density Functional Theory (DFT, PBE functional). Values ≥ 2.0 eV block electrons so the solid electrolyte does not short-circuit the battery cell."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -349,8 +351,8 @@ export function ElectrolyteWorkbench() {
                     <span className="mono scorecard-kicker">AIR STABILITY</span>
                     <InfoTooltip
                       align="right"
-                      ariaLabel="About Air Stability tiers"
-                      content="Chemical moisture-resilience tier: Tier 3 = oxides/fluorides/oxyfluorides (ambient air); Tier 2 = chlorides/oxychlorides (dry-room, H₂S-free); Tier 1 = bromides/iodides/borohydrides (H₂S-free)."
+                      ariaLabel="About Air Stability classes"
+                      content="Moisture-handling rank (all H₂S-free, highest to lowest air stability): Ambient air (oxides, fluorides, oxyfluorides) > Dry-room (hygroscopic chlorides & oxychlorides) > Inert (moisture-sensitive bromides, iodides & borohydrides)."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -359,14 +361,14 @@ export function ElectrolyteWorkbench() {
                     </span>
                   </div>
                   <div className="scorecard-sub mono">
-                    H₂S-free · E_hull {selected.eHullEv.toFixed(3)} eV/at
+                    H₂S-free · E<sub>hull</sub> {selected.eHullEv.toFixed(3)} eV/atom
                   </div>
                 </div>
               </div>
 
               <div className="scorecard-footer">
                 <span className="scorecard-footer-meta mono">
-                  Bottleneck r_b,3D: {selected.rb3d.toFixed(3)} Å · Window: {selected.vRed.toFixed(2)} – {selected.vOx.toFixed(2)} V · ID: {selected.id}
+                  Bottleneck r<sub>b,3D</sub>: {selected.rb3d.toFixed(3)} Å · Voltage window: {selected.vRed.toFixed(2)} – {selected.vOx.toFixed(2)} V · ID: {selected.id}
                 </span>
                 <div className="scorecard-footer-actions">
                   <button
@@ -381,7 +383,7 @@ export function ElectrolyteWorkbench() {
                     className="secondary-btn cif-inline-btn mono"
                     onClick={() => downloadCandidateCif(selected)}
                   >
-                    CIF ↓
+                    Crystal (.cif) ↓
                   </button>
                 </div>
               </div>
@@ -436,26 +438,34 @@ export function ElectrolyteWorkbench() {
                       <th className="num">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('ea3d')}>
                           <span className="desktop-only-inline">3D Barrier Eₐ</span>
-                          <span className="mobile-only-inline">Eₐ,3D</span>
+                          <span className="mobile-only-inline">Eₐ</span>
                           {sortIndicator('ea3d')}
                         </button>
                       </th>
                       <th className="num hide-mobile-col">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('rb3d')}>
-                          Bottleneck r_b,3D{sortIndicator('rb3d')}
+                          Bottleneck r<sub>b,3D</sub>{sortIndicator('rb3d')}
                         </button>
                       </th>
                       <th className="num">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('eHullEv')}>
-                          <span className="desktop-only-inline">Hull E_hull</span>
-                          <span className="mobile-only-inline">E_hull</span>
+                          <span className="desktop-only-inline">
+                            Hull E<sub>hull</sub>
+                          </span>
+                          <span className="mobile-only-inline">
+                            E<sub>hull</sub>
+                          </span>
                           {sortIndicator('eHullEv')}
                         </button>
                       </th>
                       <th className="num">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('bandGapEv')}>
-                          <span className="desktop-only-inline">Band Gap E_g</span>
-                          <span className="mobile-only-inline">E_g</span>
+                          <span className="desktop-only-inline">
+                            Band Gap E<sub>g</sub>
+                          </span>
+                          <span className="mobile-only-inline">
+                            E<sub>g</sub>
+                          </span>
                           {sortIndicator('bandGapEv')}
                         </button>
                       </th>

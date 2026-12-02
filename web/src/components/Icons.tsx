@@ -294,20 +294,20 @@ export function HeroCrystalSvgDesktop() {
       ))}
 
       {/* Crisp callout badge inside Panel 02 */}
-      <rect x="466" y="70" width="138" height="22" rx="2" fill="#FFFFFF" stroke="#16735B" strokeWidth="1.1" />
-      <text x="535" y="84.5" textAnchor="middle" fill="#16735B" fontSize="9.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        3D Z³ path · 0.31 eV
+      <rect x="438" y="70" width="174" height="22" rx="2" fill="#FFFFFF" stroke="#16735B" strokeWidth="1.1" />
+      <text x="525" y="84.5" textAnchor="middle" fill="#16735B" fontSize="9.1" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+        3D crystal lattice · 0.31 eV
       </text>
-      <line x1="532" y1="92" x2="524" y2="140" stroke="#16735B" strokeWidth="0.95" strokeDasharray="2 2" />
+      <line x1="525" y1="92" x2="524" y2="140" stroke="#16735B" strokeWidth="0.95" strokeDasharray="2 2" />
 
-      <text x="336" y="226" fill="#16735B" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-        H₂S-free · 3D Rust BVSE tunnel verified
+      <text x="334" y="226" fill="#16735B" fontSize="9.4" fontFamily="IBM Plex Mono, monospace">
+        H₂S-free · 3D BVSE percolation path verified
       </text>
 
-      {/* Center Squared BVSE -> Transition Badge */}
-      <rect x="285" y="109" width="58" height="24" rx="2" fill="#FFFFFF" stroke="#C7C4B8" strokeWidth="1.15" />
-      <text x="314" y="124.5" textAnchor="middle" fill="#14181F" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        BVSE →
+      {/* Center Squared Bond-Valence Pathway -> Transition Badge */}
+      <rect x="275" y="109" width="78" height="24" rx="2" fill="#FFFFFF" stroke="#C7C4B8" strokeWidth="1.15" />
+      <text x="314" y="124.5" textAnchor="middle" fill="#14181F" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+        3D Pathway →
       </text>
     </svg>
   );
@@ -372,18 +372,18 @@ export function HeroCrystalSvgMobile() {
       <polygon points="252,70 257,75 252,80 247,75" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.4" />
       <rect x="219" y="83" width="6" height="6" fill="#16735B" />
       <rect x="289" y="75" width="6" height="6" fill="#16735B" />
-      <rect x="234" y="29" width="104" height="17" rx="2" fill="#FFFFFF" stroke="#16735B" strokeWidth="0.95" />
-      <text x="286" y="40.5" textAnchor="middle" fill="#16735B" fontSize="7.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        3D Z³ · 0.31 eV
+      <rect x="230" y="29" width="110" height="17" rx="2" fill="#FFFFFF" stroke="#16735B" strokeWidth="0.95" />
+      <text x="285" y="40.5" textAnchor="middle" fill="#16735B" fontSize="7.6" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+        3D Li⁺ path · 0.31 eV
       </text>
-      <text x="188" y="128" fill="#16735B" fontSize="7.8" fontFamily="IBM Plex Mono, monospace">
-        H₂S-free · 3D BVSE verified
+      <text x="186" y="128" fill="#16735B" fontSize="7.2" fontFamily="IBM Plex Mono, monospace">
+        H₂S-free · 3D BVSE path verified
       </text>
 
-      {/* Center squared BVSE badge */}
-      <rect x="152" y="64" width="46" height="19" rx="2" fill="#FFFFFF" stroke="#C7C4B8" strokeWidth="1" />
-      <text x="175" y="76.5" textAnchor="middle" fill="#14181F" fontSize="8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        BVSE →
+      {/* Center squared pathway badge */}
+      <rect x="148" y="64" width="54" height="19" rx="2" fill="#FFFFFF" stroke="#C7C4B8" strokeWidth="1" />
+      <text x="175" y="76.5" textAnchor="middle" fill="#14181F" fontSize="7.6" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+        Pathway →
       </text>
     </svg>
   );
