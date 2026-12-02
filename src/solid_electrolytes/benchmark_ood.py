@@ -8,7 +8,8 @@ fusion models across FOUR real experimental benchmarks:
        n=321 (including threshold-free Superionic AUROC/AUPRC at >=1e-4 & >=1e-3 S/cm).
   2. 5-Fold Chemical-System Grouped CV (Chemsys-OOD CV, 161 unique chemical systems).
   3. Official OBELiX Literature Split (train.csv -> test.csv, 254 train / 67 test CIFs).
-  4. Experimental Activation Energy Ea (eV) OOD CV (n=236 OBELiX-Laskowski matched CIFs).
+  4. Experimental Activation Energy Ea (eV) OOD CV (strictly composition+provenance
+     verified OBELiX-Laskowski matched CIFs, n=202; zero ambiguous multi-Ea merges).
 
 Every imputer, scaler, embedding projection, and model parameter is fitted STRICTLY inside
 each outer training fold (zero transductive leakage). All metrics include exact 5,000-bootstrap
@@ -17,14 +18,17 @@ each outer training fold (zero transductive leakage). All metrics include exact 
 
 from __future__ import annotations
 
+import argparse
 import os
 import time
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+import torch
+from catboost import CatBoostRegressor
 from pymatgen.core import Structure
 from scipy.stats import pearsonr, rankdata, spearmanr
 from sklearn.decomposition import PCA
@@ -41,18 +45,17 @@ from sklearn.metrics import (
 from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.svm import SVR
 
+from .cgcnn_baseline import CrystalGraph, fit_predict_cgcnn, structure_to_crystal_graph
 from .mlip_features import make_collision_free_ordered_structure
-
-if TYPE_CHECKING:
-    from .cgcnn_baseline import CrystalGraph
 
 warnings.filterwarnings("ignore")
 
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
+torch.set_num_threads(4)
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parent.parent
 PROC_DIR = BASE_DIR / "data" / "processed"
 RESULTS_DIR = BASE_DIR / "results"
 
@@ -228,6 +231,7 @@ def paired_bootstrap_test(
     p_mae_better = float(np.mean(d_mae >= 0.0))
     p_mae_two_sided = float(2.0 * min(np.mean(d_mae >= 0.0), np.mean(d_mae <= 0.0)))
     p_sp_better = float(np.mean(d_sp <= 0.0))
+    p_sp_two_sided = float(2.0 * min(np.mean(d_sp <= 0.0), np.mean(d_sp >= 0.0)))
 
     return {
         "delta_mae": obs_d_mae,
@@ -242,6 +246,46 @@ def paired_bootstrap_test(
         "delta_spearman_ci_lo": float(np.percentile(d_sp, 2.5)),
         "delta_spearman_ci_hi": float(np.percentile(d_sp, 97.5)),
         "p_spearman_one_sided": max(p_sp_better, 1.0 / n_boot),
+        "p_spearman_two_sided": max(p_sp_two_sided, 1.0 / n_boot),
+    }
+
+
+def paired_grouped_bootstrap_test(
+    y_true: np.ndarray,
+    pred_model: np.ndarray,
+    pred_baseline: np.ndarray,
+    groups: np.ndarray,
+    n_boot: int = 5000,
+    seed: int = 2026,
+) -> Dict[str, float]:
+    """Whole-chemical-system cluster bootstrap sensitivity test: delta = model - baseline."""
+    uniq_groups = sorted(set(str(g) for g in groups))
+    n_g = len(uniq_groups)
+    grp_arr = np.asarray([str(g) for g in groups])
+    grp_to_idxs = [np.where(grp_arr == g)[0] for g in uniq_groups]
+
+    ae_m = np.abs(y_true - pred_model)
+    ae_b = np.abs(y_true - pred_baseline)
+    rng = np.random.default_rng(seed)
+
+    d_mae = np.empty(n_boot, dtype=np.float64)
+    d_sp = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
+        chosen = rng.integers(0, n_g, size=n_g)
+        b_idx = np.concatenate([grp_to_idxs[int(c)] for c in chosen])
+        d_mae[b] = float((ae_m[b_idx] - ae_b[b_idx]).mean())
+        sp_m = float(spearmanr(y_true[b_idx], pred_model[b_idx]).statistic) if np.std(pred_model[b_idx]) > 1e-12 else 0.0
+        sp_b = float(spearmanr(y_true[b_idx], pred_baseline[b_idx]).statistic) if np.std(pred_baseline[b_idx]) > 1e-12 else 0.0
+        d_sp[b] = sp_m - sp_b
+
+    p_mae_2s = float(2.0 * min(np.mean(d_mae >= 0.0), np.mean(d_mae <= 0.0)))
+    p_sp_2s = float(2.0 * min(np.mean(d_sp <= 0.0), np.mean(d_sp >= 0.0)))
+    return {
+        "n_chemsys_groups": int(n_g),
+        "delta_mae_grouped_ci_lo": float(np.percentile(d_mae, 2.5)),
+        "delta_mae_grouped_ci_hi": float(np.percentile(d_mae, 97.5)),
+        "p_mae_grouped_two_sided": max(p_mae_2s, 1.0 / n_boot),
+        "p_spearman_grouped_two_sided": max(p_sp_2s, 1.0 / n_boot),
     }
 
 
@@ -384,8 +428,6 @@ def _fit_regularized_physics_head(
     p_svr = svr.predict(Xte_s)
 
     # 2. Shallow heavily regularized CatBoost (depth=3, L2=15 captures nonlinear interactions without memorizing prototypes)
-    from catboost import CatBoostRegressor
-
     cb = CatBoostRegressor(
         iterations=320,
         learning_rate=0.03,
@@ -451,8 +493,6 @@ def fit_predict_model(
         ).fit(Xtr, y_tr).predict(Xte)
 
     if model_name == "Baseline_Magpie_CatBoost":
-        from catboost import CatBoostRegressor
-
         imp = SimpleImputer(strategy="median")
         Xtr = imp.fit_transform(X_mag[tr_idx])
         Xte = imp.transform(X_mag[te_idx])
@@ -462,8 +502,6 @@ def fit_predict_model(
         ).fit(Xtr, y_tr).predict(Xte)
 
     if model_name == "Baseline_CGCNN_3D":
-        from .cgcnn_baseline import fit_predict_cgcnn
-
         assert graphs is not None
         return fit_predict_cgcnn(
             [graphs[i] for i in tr_idx], y_tr, [graphs[i] for i in te_idx], seed=seed
@@ -575,11 +613,7 @@ def evaluate_suite_on_splits(
     return res_df, oof_preds
 
 
-def run_all_benchmarks() -> None:
-    import torch
-    from .cgcnn_baseline import structure_to_crystal_graph
-
-    torch.set_num_threads(4)
+def run_all_benchmarks(ea_and_bootstrap_only: bool = False) -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     data = load_all_features()
     meta: pd.DataFrame = data["meta"]
@@ -625,59 +659,76 @@ def run_all_benchmarks() -> None:
     mask_unc = (meta["is_censored"] == 0).values
     mask_all = np.ones(len(meta), dtype=bool)
     mask_ea = np.isfinite(y_ea)
+    n_ea = int(mask_ea.sum())
 
-    print("\n=== [1A] 8-Fold Strict Prototype+Chemsys OOD CV (Uncensored Exact sigma_RT, n=285) ===", flush=True)
-    res_p_unc, oof_p_unc = evaluate_suite_on_splits(
-        model_ladder, data, proto_splits, y_exact, mask_unc, graphs, sup4, sup3
-    )
-    res_p_unc.to_csv(RESULTS_DIR / "benchmark_prototype_ood_uncensored.csv", index=False)
+    if ea_and_bootstrap_only and (RESULTS_DIR / "oof_predictions_all_regimes.csv").exists():
+        print("\n=== Loading frozen conductivity OOF predictions (1A, 1B, 2A) ===", flush=True)
+        prev_oof = pd.read_csv(RESULTS_DIR / "oof_predictions_all_regimes.csv")
+        assert (prev_oof["id"].astype(str).values == meta["id"].astype(str).values).all()
+        oof_p_unc = {m: prev_oof[f"pred_proto_unc_{m}"].values.astype(np.float64) for m in model_ladder}
+        oof_p_all = {m: prev_oof[f"pred_proto_full_{m}"].values.astype(np.float64) for m in model_ladder}
+        oof_c_unc = {m: prev_oof[f"pred_chemsys_unc_{m}"].values.astype(np.float64) for m in model_ladder}
+        if f"pred_chemsys_full_{model_ladder[0]}" in prev_oof.columns:
+            oof_c_all = {m: prev_oof[f"pred_chemsys_full_{m}"].values.astype(np.float64) for m in model_ladder}
+        else:
+            print("\n=== [2B] Reconstructing 5-Fold Chemsys-OOD Full321 OOF for grouped bootstrap ===", flush=True)
+            _, oof_c_all = evaluate_suite_on_splits(
+                model_ladder, data, chem_splits, y_std, mask_all, graphs, sup4, sup3
+            )
+    else:
+        print("\n=== [1A] 8-Fold Strict Prototype+Chemsys OOD CV (Uncensored Exact sigma_RT, n=285) ===", flush=True)
+        res_p_unc, oof_p_unc = evaluate_suite_on_splits(
+            model_ladder, data, proto_splits, y_exact, mask_unc, graphs, sup4, sup3
+        )
+        res_p_unc.to_csv(RESULTS_DIR / "benchmark_prototype_ood_uncensored.csv", index=False)
 
-    print("\n=== [1B] 8-Fold Strict Prototype+Chemsys OOD CV (Full OBELiX n=321 + Superionic AUROC) ===", flush=True)
-    res_p_all, oof_p_all = evaluate_suite_on_splits(
-        model_ladder, data, proto_splits, y_std, mask_all, graphs, sup4, sup3
-    )
-    res_p_all.to_csv(RESULTS_DIR / "benchmark_prototype_ood_full321.csv", index=False)
+        print("\n=== [1B] 8-Fold Strict Prototype+Chemsys OOD CV (Full OBELiX n=321 + Superionic AUROC) ===", flush=True)
+        res_p_all, oof_p_all = evaluate_suite_on_splits(
+            model_ladder, data, proto_splits, y_std, mask_all, graphs, sup4, sup3
+        )
+        res_p_all.to_csv(RESULTS_DIR / "benchmark_prototype_ood_full321.csv", index=False)
 
-    print("\n=== [2A] 5-Fold Chemsys-OOD CV (Uncensored Exact sigma_RT, n=285) ===", flush=True)
-    res_c_unc, oof_c_unc = evaluate_suite_on_splits(
-        model_ladder, data, chem_splits, y_exact, mask_unc, graphs, sup4, sup3
-    )
-    res_c_unc.to_csv(RESULTS_DIR / "benchmark_chemsys_ood_uncensored.csv", index=False)
+        print("\n=== [2A] 5-Fold Chemsys-OOD CV (Uncensored Exact sigma_RT, n=285) ===", flush=True)
+        res_c_unc, oof_c_unc = evaluate_suite_on_splits(
+            model_ladder, data, chem_splits, y_exact, mask_unc, graphs, sup4, sup3
+        )
+        res_c_unc.to_csv(RESULTS_DIR / "benchmark_chemsys_ood_uncensored.csv", index=False)
 
-    print("\n=== [2B] 5-Fold Chemsys-OOD CV (Full OBELiX n=321 + Superionic AUROC) ===", flush=True)
-    res_c_all, oof_c_all = evaluate_suite_on_splits(
-        model_ladder, data, chem_splits, y_std, mask_all, graphs, sup4, sup3
-    )
-    res_c_all.to_csv(RESULTS_DIR / "benchmark_chemsys_ood_full321.csv", index=False)
+        print("\n=== [2B] 5-Fold Chemsys-OOD CV (Full OBELiX n=321 + Superionic AUROC) ===", flush=True)
+        res_c_all, oof_c_all = evaluate_suite_on_splits(
+            model_ladder, data, chem_splits, y_std, mask_all, graphs, sup4, sup3
+        )
+        res_c_all.to_csv(RESULTS_DIR / "benchmark_chemsys_ood_full321.csv", index=False)
 
-    print("\n=== [3] Official OBELiX Literature Split (254 train -> 67 test CIFs) ===", flush=True)
-    res_off, oof_off = evaluate_suite_on_splits(
-        model_ladder, data, official_splits, y_std, mask_all, graphs, sup4, sup3
-    )
-    res_off.to_csv(RESULTS_DIR / "benchmark_official_obelix_split.csv", index=False)
+        print("\n=== [3] Official OBELiX Literature Split (254 train -> 67 test CIFs) ===", flush=True)
+        res_off, oof_off = evaluate_suite_on_splits(
+            model_ladder, data, official_splits, y_std, mask_all, graphs, sup4, sup3
+        )
+        res_off.to_csv(RESULTS_DIR / "benchmark_official_obelix_split.csv", index=False)
 
-    print("\n=== [4A] Experimental Activation Energy Ea (eV) — Strict Prototype-OOD CV (n=236) ===", flush=True)
+    print(f"\n=== [4A] Experimental Activation Energy Ea (eV) — Strict Prototype-OOD CV (n={n_ea}) ===", flush=True)
     res_ea_p, oof_ea_p = evaluate_suite_on_splits(
         model_ladder, data, proto_splits, y_ea, mask_ea, graphs
     )
     res_ea_p.to_csv(RESULTS_DIR / "benchmark_ea_prototype_ood.csv", index=False)
 
-    print("\n=== [4B] Experimental Activation Energy Ea (eV) — Chemsys-OOD CV (n=236) ===", flush=True)
+    print(f"\n=== [4B] Experimental Activation Energy Ea (eV) — Chemsys-OOD CV (n={n_ea}) ===", flush=True)
     res_ea_c, oof_ea_c = evaluate_suite_on_splits(
         model_ladder, data, chem_splits, y_ea, mask_ea, graphs
     )
     res_ea_c.to_csv(RESULTS_DIR / "benchmark_ea_chemsys_ood.csv", index=False)
 
-    # 5. Paired 5,000-Bootstrap Significance Tests (Flagship PhysMLIP_Invariant_Fusion vs Every Baseline)
+    # 5. Paired 5,000-Bootstrap Significance Tests (+ Whole-Chemsys Grouped Sensitivity)
     flagship = "PhysMLIP_Invariant_Fusion"
+    chemsys_arr = meta["chemsys"].astype(str).values
     paired_rows = []
     for regime_label, y_vec, mask_vec, oof_dict in [
         ("Prototype_OOD_Unc285", y_exact, mask_unc, oof_p_unc),
         ("Prototype_OOD_Full321", y_std, mask_all, oof_p_all),
         ("Chemsys_OOD_Unc285", y_exact, mask_unc, oof_c_unc),
         ("Chemsys_OOD_Full321", y_std, mask_all, oof_c_all),
-        ("Ea_Prototype_OOD_236", y_ea, mask_ea, oof_ea_p),
-        ("Ea_Chemsys_OOD_236", y_ea, mask_ea, oof_ea_c),
+        (f"Ea_Prototype_OOD_{n_ea}", y_ea, mask_ea, oof_ea_p),
+        (f"Ea_Chemsys_OOD_{n_ea}", y_ea, mask_ea, oof_ea_c),
     ]:
         for comp_model in [
             "ZeroShot_Physics_Formula",
@@ -694,6 +745,14 @@ def run_all_benchmarks() -> None:
             pt = paired_bootstrap_test(
                 y_vec[m_ok], oof_dict[flagship][m_ok], oof_dict[comp_model][m_ok], n_boot=5000, seed=2026
             )
+            gt = paired_grouped_bootstrap_test(
+                y_vec[m_ok],
+                oof_dict[flagship][m_ok],
+                oof_dict[comp_model][m_ok],
+                chemsys_arr[m_ok],
+                n_boot=5000,
+                seed=2026,
+            )
             paired_rows.append(
                 {
                     "regime": regime_label,
@@ -701,40 +760,42 @@ def run_all_benchmarks() -> None:
                     "vs_baseline": comp_model,
                     "n_eval": int(m_ok.sum()),
                     **pt,
+                    **gt,
                 }
             )
     paired_df = pd.DataFrame(paired_rows)
     paired_df.to_csv(RESULTS_DIR / "paired_bootstrap_tests.csv", index=False)
 
     # 6. Per-Prototype & Non-Sulfide OOD Breakdown
-    per_proto_rows = []
-    key_models = [
-        "Baseline_Magpie_CatBoost",
-        "Baseline_CGCNN_3D",
-        "Baseline_Pure_CHGNet",
-        "Ablation_Physics_Only",
-        "PhysMLIP_Invariant_Fusion",
-    ]
-    subgroups = [
-        ("ALL_NON_SULFIDE_UNC", (meta["is_non_sulfide"] == 1).values & mask_unc, y_exact, oof_p_unc),
-        ("ALL_NON_SULFIDE_FULL", (meta["is_non_sulfide"] == 1).values, y_std, oof_p_all),
-        ("HALIDE_AND_OXYHALIDE", meta["anion_class"].isin(["halide", "oxyhalide"]).values & mask_unc, y_exact, oof_p_unc),
-        ("SULFIDE_CHALCOGENIDE", (meta["is_non_sulfide"] == 0).values & mask_unc, y_exact, oof_p_unc),
-    ]
-    for pf in ["garnet", "nasicon", "perovskite", "halide", "oxide_other", "phosphate_poly", "argyrodite", "lgps", "thio_lisicon", "lisicon"]:
-        subgroups.append((f"proto:{pf}", (meta["prototype_family"] == pf).values & mask_unc, y_exact, oof_p_unc))
+    if not ea_and_bootstrap_only:
+        per_proto_rows = []
+        key_models = [
+            "Baseline_Magpie_CatBoost",
+            "Baseline_CGCNN_3D",
+            "Baseline_Pure_CHGNet",
+            "Ablation_Physics_Only",
+            "PhysMLIP_Invariant_Fusion",
+        ]
+        subgroups = [
+            ("ALL_NON_SULFIDE_UNC", (meta["is_non_sulfide"] == 1).values & mask_unc, y_exact, oof_p_unc),
+            ("ALL_NON_SULFIDE_FULL", (meta["is_non_sulfide"] == 1).values, y_std, oof_p_all),
+            ("HALIDE_AND_OXYHALIDE", meta["anion_class"].isin(["halide", "oxyhalide"]).values & mask_unc, y_exact, oof_p_unc),
+            ("SULFIDE_CHALCOGENIDE", (meta["is_non_sulfide"] == 0).values & mask_unc, y_exact, oof_p_unc),
+        ]
+        for pf in ["garnet", "nasicon", "perovskite", "halide", "oxide_other", "phosphate_poly", "argyrodite", "lgps", "thio_lisicon", "lisicon"]:
+            subgroups.append((f"proto:{pf}", (meta["prototype_family"] == pf).values & mask_unc, y_exact, oof_p_unc))
 
-    for sg_name, sg_mask, y_vec, oof_dict in subgroups:
-        if sg_mask.sum() < 5:
-            continue
-        row = {"subgroup": sg_name, "n": int(sg_mask.sum())}
-        for km in key_models:
-            yt = y_vec[sg_mask]
-            yp = oof_dict[km][sg_mask]
-            row[f"{km}_mae"] = float(mean_absolute_error(yt, yp))
-            row[f"{km}_spearman"] = float(spearmanr(yt, yp).statistic) if np.std(yt) > 1e-8 else np.nan
-        per_proto_rows.append(row)
-    pd.DataFrame(per_proto_rows).to_csv(RESULTS_DIR / "benchmark_per_prototype_breakdown.csv", index=False)
+        for sg_name, sg_mask, y_vec, oof_dict in subgroups:
+            if sg_mask.sum() < 5:
+                continue
+            row = {"subgroup": sg_name, "n": int(sg_mask.sum())}
+            for km in key_models:
+                yt = y_vec[sg_mask]
+                yp = oof_dict[km][sg_mask]
+                row[f"{km}_mae"] = float(mean_absolute_error(yt, yp))
+                row[f"{km}_spearman"] = float(spearmanr(yt, yp).statistic) if np.std(yt) > 1e-8 else np.nan
+            per_proto_rows.append(row)
+        pd.DataFrame(per_proto_rows).to_csv(RESULTS_DIR / "benchmark_per_prototype_breakdown.csv", index=False)
 
     # 7. Save full OOF predictions
     oof_out = meta[
@@ -748,21 +809,31 @@ def run_all_benchmarks() -> None:
         oof_out[f"pred_proto_unc_{m}"] = oof_p_unc[m]
         oof_out[f"pred_proto_full_{m}"] = oof_p_all[m]
         oof_out[f"pred_chemsys_unc_{m}"] = oof_c_unc[m]
+        oof_out[f"pred_chemsys_full_{m}"] = oof_c_all[m]
         oof_out[f"pred_ea_proto_{m}"] = oof_ea_p[m]
+        oof_out[f"pred_ea_chemsys_{m}"] = oof_ea_c[m]
     oof_out.to_csv(RESULTS_DIR / "oof_predictions_all_regimes.csv", index=False)
 
-    print("\n=== PAIRED 5,000-BOOTSTRAP TESTS: PhysMLIP_Invariant_Fusion vs Baselines (Prototype-OOD Unc285) ===")
-    p_show = paired_df[paired_df["regime"] == "Prototype_OOD_Unc285"][
-        ["vs_baseline", "delta_mae", "delta_mae_ci_lo", "delta_mae_ci_hi", "p_mae_one_sided", "delta_spearman", "p_spearman_one_sided"]
+    show_cols = [
+        "vs_baseline", "delta_mae", "delta_mae_ci_lo", "delta_mae_ci_hi",
+        "p_mae_two_sided", "p_mae_grouped_two_sided", "delta_spearman", "p_spearman_two_sided",
     ]
-    print(p_show.to_string(index=False))
+    print("\n=== PAIRED 5,000-BOOTSTRAP TESTS: PhysMLIP_Invariant_Fusion vs Baselines (Prototype-OOD Unc285) ===")
+    print(paired_df[paired_df["regime"] == "Prototype_OOD_Unc285"][show_cols].to_string(index=False))
 
     print("\n=== PAIRED 5,000-BOOTSTRAP TESTS: PhysMLIP_Invariant_Fusion vs Baselines (Chemsys-OOD Unc285) ===")
-    p_show2 = paired_df[paired_df["regime"] == "Chemsys_OOD_Unc285"][
-        ["vs_baseline", "delta_mae", "delta_mae_ci_lo", "delta_mae_ci_hi", "p_mae_one_sided", "delta_spearman", "p_spearman_one_sided"]
-    ]
-    print(p_show2.to_string(index=False))
+    print(paired_df[paired_df["regime"] == "Chemsys_OOD_Unc285"][show_cols].to_string(index=False))
+
+    print(f"\n=== PAIRED 5,000-BOOTSTRAP TESTS: PhysMLIP_Invariant_Fusion vs Baselines (Ea_Prototype_OOD_{n_ea}) ===")
+    print(paired_df[paired_df["regime"] == f"Ea_Prototype_OOD_{n_ea}"][show_cols].to_string(index=False))
 
 
 if __name__ == "__main__":
-    run_all_benchmarks()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--ea-and-bootstrap-only",
+        action="store_true",
+        help="Re-run activation-energy OOD benchmarks and paired/grouped bootstrap tests while preserving frozen conductivity OOF predictions.",
+    )
+    args = parser.parse_args()
+    run_all_benchmarks(ea_and_bootstrap_only=args.ea_and_bootstrap_only)

@@ -1,6 +1,9 @@
 {
   "nEvalProtoUnc": 285,
   "bootstrapP": 0.0002,
+  "chemsysTwoSidedP": 0.0304,
+  "chemsysGroupedP": 0.0744,
+  "foldTrainMeanR2": -0.1239,
   "oodCliffModels": [
     {
       "key": "Ablation_Physics_Only",
@@ -29,8 +32,8 @@
     },
     {
       "key": "ZeroShot_Physics_Formula",
-      "label": "1-Param 3D Physics Law",
-      "tag": "1-parameter calibrated barrier law",
+      "label": "Unfitted Physics Φ₀ (1D)",
+      "tag": "1D linear scale of unfitted Φ₀",
       "family": "physics",
       "color": "#6DA896",
       "r2": 0.1543,
@@ -91,10 +94,10 @@
   "companionCards": [
     {
       "id": "proto-ood",
-      "title": "Unseen Crystal Structures",
+      "title": "Unseen Crystal Structures · 3D Physics",
       "cohort": "n = 285",
-      "primaryStat": "MAE 1.979 · ρ = +0.467 · AUROC 0.710",
-      "comparison": "vs. CGCNN MAE 2.656",
+      "primaryStat": "MAE 1.979 · ρ = +0.467 · AUROC 0.7035",
+      "comparison": "vs. CGCNN MAE 2.656 · PhysMLIP R² = +0.221",
       "tone": "pine"
     },
     {
@@ -102,15 +105,15 @@
       "title": "Unseen Chemical Systems · PhysMLIP",
       "cohort": "n = 285",
       "primaryStat": "R² = +0.557 · MAE 1.380 · ρ = +0.695",
-      "comparison": "p = 0.015 vs. 3D physics alone",
+      "comparison": "two-sided p = 0.030 (grouped p = 0.074) vs. physics",
       "tone": "cobalt"
     },
     {
       "id": "ea-ood",
-      "title": "Activation Barrier Eₐ (Unseen Structures)",
-      "cohort": "n = 236",
-      "primaryStat": "0.182 eV MAE · ρ = +0.565 · R² = +0.183",
-      "comparison": "vs. Magpie R² = −0.754",
+      "title": "Activation Barrier Eₐ · PhysMLIP",
+      "cohort": "n = 202",
+      "primaryStat": "0.183 eV MAE · ρ = +0.647 · R² = +0.265",
+      "comparison": "vs. CHGNet R² = +0.096 · Magpie −0.590",
       "tone": "pine"
     },
     {

@@ -1,16 +1,17 @@
 """Screen 534 real public DFT non-sulfide crystals (Alexandria PBE + Materials Project).
 
 Uses our flagship prototype-invariant PhysMLIP_Invariant_Fusion architecture restricted
-to disorder-invariant host-framework descriptors (so there is ZERO domain shift between
-77.6%-disordered experimental OBELiX CIFs and ordered DFT-relaxed Alexandria/MP CIFs).
+to disorder-invariant host-framework descriptors to mitigate experimental-disordered vs.
+ordered-DFT occupancy shift between 77.6%-disordered OBELiX CIFs and ordered DFT cells.
 
 Every candidate is audited with:
   1. Rust 3D softBV / BVSE 1D/2D/3D percolation barriers & bottleneck sphere radii
   2. CHGNet v0.3.0 + MACE-MP-0 universal MLIP energies, Li site energies & heterogeneity
-  3. 8-fold Prototype-OOD bagged ensemble log10(sigma_RT) +/- epistemic uncertainty
-  4. 8-fold Prototype-OOD bagged ensemble activation energy Ea (eV) +/- uncertainty
+  3. 8-fold Prototype-OOD bagged ensemble log10(sigma_RT) +/- fold-ensemble spread
+  4. 8-fold Prototype-OOD bagged ensemble activation energy Ea (eV) +/- fold-ensemble spread
   5. Thermodynamic (DFT E_hull <= 0.05 eV/atom), electronic (DFT E_g >= 2.0 eV),
-     electrochemical window (V_red, V_ox vs Li/Li+), and H2S-free air-stability audits.
+     element-calibrated electrochemical window (V_red, V_ox vs Li/Li+), and H2S-free
+     moisture-handling tier screening.
 """
 
 from __future__ import annotations
@@ -47,7 +48,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parent.parent
 PROC_DIR = BASE_DIR / "data" / "processed"
 RESULTS_DIR = BASE_DIR / "results"
 
@@ -195,11 +196,12 @@ def screen_public_candidates() -> pd.DataFrame:
 
     val_sigma = bootstrap_metrics_ci(y_exact[mask_unc], oof_host_sigma[mask_unc], sup4[mask_unc], n_boot=5000, seed=2026)
     val_ea = bootstrap_metrics_ci(y_ea[mask_ea], oof_host_ea[mask_ea], n_boot=5000, seed=2026)
+    n_ea = int(mask_ea.sum())
     print(
         f"\nDisorder-Invariant Host-Framework OOD Validation (for ordered DFT screening):\n"
         f"  log10(sigma_RT) (n=285): MAE={val_sigma['mae']:.3f} [{val_sigma['mae_ci_lo']:.3f}, {val_sigma['mae_ci_hi']:.3f}], "
         f"rho={val_sigma['spearman']:+.3f}, R2={val_sigma['r2']:+.3f}, AUROC={val_sigma['auroc_1e4']:.3f}\n"
-        f"  Ea (eV)         (n=236): MAE={val_ea['mae']:.3f} [{val_ea['mae_ci_lo']:.3f}, {val_ea['mae_ci_hi']:.3f}], "
+        f"  Ea (eV)         (n={n_ea}): MAE={val_ea['mae']:.3f} [{val_ea['mae_ci_lo']:.3f}, {val_ea['mae_ci_hi']:.3f}], "
         f"rho={val_ea['spearman']:+.3f}, R2={val_ea['r2']:+.3f}",
         flush=True,
     )
@@ -208,8 +210,10 @@ def screen_public_candidates() -> pd.DataFrame:
         json.dump(
             {
                 "n_host_physics_features": len(host_cols),
+                "n_sigma_eval": int(mask_unc.sum()),
+                "n_ea_eval": n_ea,
                 "sigma_ood_285": val_sigma,
-                "ea_ood_236": val_ea,
+                f"ea_ood_{n_ea}": val_ea,
             },
             f,
             indent=2,
@@ -295,7 +299,7 @@ def screen_public_candidates() -> pd.DataFrame:
     ).astype(int)
     out["passes_high_voltage_cathode"] = (out["v_ox_vs_li"] >= 4.20).astype(int)
 
-    # Risk-aware Lower Confidence Bound (mean - 1.0 * epistemic_std)
+    # Ensemble-spread-penalized ranking score (mean - 1.0 * fold_ensemble_std)
     out["pred_log10_sigma_lcb"] = out["pred_log10_sigma_rt"] - 1.0 * out["pred_log10_sigma_std"]
 
     out = out.sort_values("pred_log10_sigma_lcb", ascending=False).reset_index(drop=True)

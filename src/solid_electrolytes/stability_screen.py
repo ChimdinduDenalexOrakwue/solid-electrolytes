@@ -53,7 +53,7 @@ CATION_REDUCTION_LIMIT_V: Dict[str, float] = {
 # Polyanion network-formers that stabilize O2- against oxidation
 POLYANION_FORMERS: Set[str] = {"P", "B", "Si", "S", "Ge", "As"}
 
-# Elements excluded for practical EV/grid air-stable non-sulfide deployment
+# Elements excluded for practical EV/grid H2S-free non-sulfide deployment
 CHALCOGENS_H2S_HAZARD: Set[str] = {"S", "Se", "Te"}
 RADIOACTIVE_OR_TOXIC: Set[str] = {
     "Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu",
@@ -143,8 +143,9 @@ def audit_electrochemical_and_air_stability(
     cathode_stable_4p2v = int(v_ox >= 4.20)
     li_metal_compatible = int(v_red <= 0.85)
 
-    # Moisture/air stability tier (0=H2S hazard, 1=hygroscopic iodide/bromide/hydride,
-    # 2=dry-room chloride/oxyhalide, 3=ambient-air stable oxide/fluoride/oxyfluoride)
+    # Elemental-rule moisture-handling tier estimate (NOT measured physical stability:
+    # 0=H2S hazard, 1=est. inert-handling iodide/bromide/hydride,
+    # 2=est. dry-room chloride/oxychloride, 3=est. ambient-air oxide/fluoride/oxyfluoride)
     if has_chalc or has_n:
         air_stability_tier = 0
     elif has_h and not has_o:

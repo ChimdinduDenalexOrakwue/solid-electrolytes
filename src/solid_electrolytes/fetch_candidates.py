@@ -1,4 +1,4 @@
-"""Fetch real public DFT-relaxed air-stable non-sulfide solid electrolyte candidates.
+"""Fetch real public DFT-relaxed H2S-free non-sulfide solid electrolyte candidates.
 
 Queries TWO open, zero-key OPTIMADE public crystal databases:
 1. Alexandria PBE OPTIMADE (https://alexandria.icams.rub.de/pbe/v1/structures):
@@ -8,7 +8,7 @@ Queries TWO open, zero-key OPTIMADE public crystal databases:
    Provides exact DFT-relaxed 3D crystal geometries and r2SCAN/GGA+U E_hull & formation energy.
 
 Filters strictly for:
-- Air-stable / H2S-free non-sulfide chemistries (NO S, Se, Te, N):
+- H2S-free non-sulfide chemistries (NO S, Se, Te, N):
   * Li-Halides (chlorides, bromides, fluorides, iodides)
   * Li-Oxyhalides (oxychlorides, oxyfluorides, oxybromides — frontier 2024-2026 SSE class!)
   * Li-Borohydrides (Li-B-H)
@@ -39,7 +39,7 @@ from .stability_screen import (
     audit_electrochemical_and_air_stability,
 )
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parent.parent
 CAND_DIR = BASE_DIR / "data" / "raw" / "candidates"
 CIF_OUT_DIR = CAND_DIR / "cifs"
 
@@ -289,7 +289,7 @@ def fetch_all_public_candidates() -> pd.DataFrame:
             'elements HAS ALL "Li","F" AND NOT elements HAS ANY "O","S","Se","Te","N","C" AND nelements >= 3 AND nelements <= 4 AND _alexandria_hull_distance <= 0.05 AND _alexandria_band_gap >= 3.0',
             90,
         ),
-        # 4. Li-Oxyhalides (Cl+O and F+O — frontier 2024-2026 air-stable high-voltage SSEs!)
+        # 4. Li-Oxyhalides (Cl+O and F+O — H2S-free high-voltage non-sulfide SSEs!)
         (
             "alex_li_oxychlorides",
             'elements HAS ALL "Li","O","Cl" AND NOT elements HAS ANY "S","Se","Te","N","C" AND nelements >= 3 AND nelements <= 5 AND _alexandria_hull_distance <= 0.05 AND _alexandria_band_gap >= 2.0',

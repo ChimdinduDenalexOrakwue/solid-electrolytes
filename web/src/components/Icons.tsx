@@ -1,6 +1,6 @@
 /**
  * Unboxed Option A · Periodic Li+ Channel brand mark (DESIGN_SPEC.md §2),
- * Sulfide H2S vs. Air-Stable 3D Periodic Channel Hero SVGs (Desktop + Mobile),
+ * Sulfide H2S vs. Non-Sulfide 3D Periodic Channel Hero SVGs (Desktop + Mobile),
  * and editorial UI icons.
  */
 
@@ -126,7 +126,7 @@ export function SearchIcon() {
  * Desktop Hero Crystal Diagram (628 x 244 viewBox inside 648 x 256 mat frame):
  * Panel 01: Sulfide Electrolytes reacting with H2O along grain crack -> H2S gas
  * Center: Squared BVSE -> badge
- * Panel 02: Air-Stable Oxides & Halides deflecting H2O with verified 3D Z^3 Li+ channel
+ * Panel 02: H2S-Free Non-Sulfide Frameworks with verified 3D Z^3 Li+ channel
  */
 export function HeroCrystalSvgDesktop() {
   return (
@@ -135,7 +135,7 @@ export function HeroCrystalSvgDesktop() {
       width="100%"
       style={{ display: 'block' }}
       role="img"
-      aria-label="Comparison between sulfide solid electrolytes reacting with humid air to release toxic H2S gas versus air-stable oxides and halides carrying an unbroken 3D periodic Li-ion percolation tunnel"
+      aria-label="Comparison between sulfide solid electrolytes reacting with humid air to release toxic H2S gas versus H2S-free non-sulfide oxides and halides carrying an unbroken 3D periodic Li-ion percolation tunnel"
     >
       {/* Panel 01: Sulfide Electrolytes */}
       <rect x="0.5" y="0.5" width="308" height="243" rx="3" fill="#FAF0ED" stroke="#E9CFC7" />
@@ -213,21 +213,20 @@ export function HeroCrystalSvgDesktop() {
         Fast Li⁺ flow · leaks toxic H₂S in air
       </text>
 
-      {/* Panel 02: Air-Stable Oxides & Halides */}
+      {/* Panel 02: H2S-Free Non-Sulfides */}
       <rect x="319.5" y="0.5" width="308" height="243" rx="3" fill="#EBF6F2" stroke="#C7E4D9" />
       <text x="336" y="23" fill="#16735B" fontSize="9.5" fontWeight="600" letterSpacing="0.06em" fontFamily="IBM Plex Mono, monospace">
-        02 · AIR-STABLE OXIDES &amp; HALIDES
+        02 · H₂S-FREE NON-SULFIDES
       </text>
       <text x="336" y="41" fill="#14181F" fontSize="13" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        Open 3D ion channel, H₂S-free
+        Open 3D ion channel, zero H₂S
       </text>
 
-      {/* Deflected H2O bounce */}
-      <text x="342" y="72" fill="#2457C5" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        H₂O deflected
+      {/* Zero H2S badge */}
+      <rect x="342" y="70" width="84" height="22" rx="2" fill="#FFFFFF" stroke="#2457C5" strokeWidth="1" />
+      <text x="384" y="84.5" textAnchor="middle" fill="#2457C5" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+        0% S · no H₂S
       </text>
-      <path d="M358 80 L382 103 L408 81" stroke="#2457C5" strokeWidth="1.25" strokeDasharray="2.5 2" fill="none" />
-      <polygon points="412,78 404.5,79.5 408.5,84.5" fill="#2457C5" />
 
       {/* Stable O/F/Cl Octahedral Crystal Plate */}
       <rect x="342" y="108" width="262" height="92" rx="2" fill="#FFFFFF" stroke="#B7DDD0" strokeWidth="1.2" />
@@ -323,7 +322,7 @@ export function HeroCrystalSvgMobile() {
       width="100%"
       style={{ display: 'block' }}
       role="img"
-      aria-label="Sulfide electrolytes evolving H2S gas in humid air compared to air-stable oxides and halides with verified 3D Li-ion channels"
+      aria-label="Sulfide electrolytes evolving H2S gas in humid air compared to H2S-free non-sulfide oxides and halides with verified 3D Li-ion channels"
     >
       {/* Panel 01: Sulfides */}
       <rect x="0.5" y="0.5" width="171" height="139" rx="3" fill="#FAF0ED" stroke="#E9CFC7" />

@@ -126,10 +126,10 @@ export function ElectrolyteWorkbench() {
       <div className="container">
         <div className="workbench-top-row">
           <div className="heading-with-tip">
-            <h2 className="section-title">Explore 305 air-stable candidates</h2>
+            <h2 className="section-title">Explore 305 computationally screened non-sulfide candidates</h2>
             <InfoTooltip
-              ariaLabel="About the 305 air-stable candidate dataset"
-              content="305 unique H₂S-free Density Functional Theory (DFT) crystals from Alexandria PBE & Materials Project (excluding all crystals in the OBELiX experimental benchmark) passing thermodynamic stability (hull energy ≤ 0.05 eV/atom), insulation (band gap ≥ 2.0 eV), and 3D Bond-Valence (BVSE) percolation."
+              ariaLabel="About the 305 computationally screened non-sulfide candidate dataset"
+              content="305 unique H₂S-free Density Functional Theory (DFT) crystals from Alexandria PBE & Materials Project (excluding all crystals in the OBELiX experimental benchmark) passing thermodynamic stability (hull energy ≤ 0.05 eV/atom), insulation (band gap ≥ 2.0 eV), and 3D Bond-Valence (BVSE) percolation. Partitioned by elemental-rule moisture-handling estimates (not measured physical stability): 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert-handling."
             />
           </div>
 
@@ -345,14 +345,14 @@ export function ElectrolyteWorkbench() {
                   </div>
                 </div>
 
-                {/* Col 4: Air Stability */}
+                {/* Col 4: Estimated Handling Tier */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span className="mono scorecard-kicker">AIR STABILITY</span>
+                    <span className="mono scorecard-kicker">EST. HANDLING TIER</span>
                     <InfoTooltip
                       align="right"
-                      ariaLabel="About Air Stability classes"
-                      content="Moisture-handling rank (all H₂S-free, highest to lowest air stability): Ambient air (oxides, fluorides, oxyfluorides) > Dry-room (hygroscopic chlorides & oxychlorides) > Inert (moisture-sensitive bromides, iodides & borohydrides)."
+                      ariaLabel="About estimated moisture-handling tiers"
+                      content="Elemental-rule moisture-handling estimates (not measured physical stability; all 305 are H₂S-free): Est. ambient air (124 oxides, fluorides, oxyfluorides), Est. dry-room (95 hygroscopic chlorides & oxychlorides), Est. inert (86 moisture-sensitive bromides, iodides & borohydrides)."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -368,7 +368,7 @@ export function ElectrolyteWorkbench() {
 
               <div className="scorecard-footer">
                 <span className="scorecard-footer-meta mono">
-                  Bottleneck r<sub>b,3D</sub>: {selected.rb3d.toFixed(3)} Å · Voltage window: {selected.vRed.toFixed(2)} – {selected.vOx.toFixed(2)} V · ID: {selected.id}
+                  Bottleneck r<sub>b,3D</sub>: {selected.rb3d.toFixed(3)} Å · Est. voltage window: {selected.vRed.toFixed(2)} – {selected.vOx.toFixed(2)} V · ID: {selected.id}
                 </span>
                 <div className="scorecard-footer-actions">
                   <button
@@ -471,7 +471,7 @@ export function ElectrolyteWorkbench() {
                       </th>
                       <th className="hide-mobile-col">
                         <button type="button" className="sort-th-btn" onClick={() => handleSort('airTier')}>
-                          Air Stability{sortIndicator('airTier')}
+                          Est. Handling{sortIndicator('airTier')}
                         </button>
                       </th>
                       <th className="hide-mobile-col">Source ID</th>

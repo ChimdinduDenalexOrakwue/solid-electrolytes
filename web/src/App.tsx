@@ -101,14 +101,14 @@ export function App() {
             <div className="hero-grid">
               <div className="hero-copy-col">
                 <p className="hero-eyebrow mono">OPEN-SOURCE SOLID ELECTROLYTE PHYSICS</p>
-                <h1 className="hero-title">Find air-stable solid battery crystals before synthesis</h1>
+                <h1 className="hero-title">Screen non-sulfide solid battery crystals before synthesis</h1>
                 <p className="hero-subtitle">
                   <span className="desktop-only-inline">
                     Sulfide electrolytes move lithium fast but release toxic H₂S gas in humid air. We trace
-                    3D ion tunnels from first principles to shortlist safe oxides and halides.
+                    3D ion tunnels from first principles to screen 305 H₂S-free non-sulfide candidates.
                   </span>
                   <span className="mobile-only-inline">
-                    Trace 3D lithium tunnels from first principles to shortlist H₂S-free oxides and halides.
+                    Trace 3D lithium tunnels from first principles to screen 305 H₂S-free non-sulfide crystals.
                   </span>
                 </p>
 
@@ -141,7 +141,7 @@ export function App() {
                     align="right"
                     ariaLabel="Why do solid-state batteries need non-sulfide crystals?"
                     triggerText="Why do solid-state batteries need non-sulfide crystals?"
-                    content="Sulfides conduct lithium fast, but react with humid air to form toxic H₂S gas. Air-stable oxides, oxyfluorides, and chlorides avoid H₂S while keeping open 3D Bond-Valence Pathway (BVSE) lithium channels across the 3D crystal lattice."
+                    content="Sulfides conduct lithium fast, but react with humid air to form toxic H₂S gas. These 305 computationally screened non-sulfide candidates eliminate H₂S evolution while maintaining 3D Bond-Valence (BVSE) channels; elemental-rule moisture-handling estimates (not measured physical stability) partition them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert-handling structures."
                   />
                 </div>
 

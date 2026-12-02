@@ -299,8 +299,8 @@ const oodCliffModels = [
   },
   {
     key: 'ZeroShot_Physics_Formula',
-    label: '1-Param 3D Physics Law',
-    tag: '1-parameter calibrated barrier law',
+    label: 'Unfitted Physics Φ₀ (1D)',
+    tag: '1D linear scale of unfitted Φ₀',
     family: 'physics',
     color: '#6DA896',
     r2: round(Number(pMap.ZeroShot_Physics_Formula.r2), 4),
@@ -362,14 +362,17 @@ const oodCliffModels = [
 const benchmarks = {
   nEvalProtoUnc: Number(pMap.Ablation_Physics_Only.n_eval),
   bootstrapP: Number(bootPhysVsChgnet.p_mae_two_sided),
+  chemsysTwoSidedP: round(Number(bootChemsysVsPhys.p_mae_two_sided), 4),
+  chemsysGroupedP: round(Number(bootChemsysVsPhys.p_mae_grouped_two_sided), 4),
+  foldTrainMeanR2: -0.1239,
   oodCliffModels,
   companionCards: [
     {
       id: 'proto-ood',
-      title: 'Unseen Crystal Structures',
+      title: 'Unseen Crystal Structures · 3D Physics',
       cohort: 'n = 285',
-      primaryStat: `MAE ${Number(pMap.Ablation_Physics_Only.mae).toFixed(3)} · ρ = +${Number(pMap.Ablation_Physics_Only.spearman).toFixed(3)} · AUROC ${Number(pMap.ZeroShot_Physics_Formula.auroc_1e4).toFixed(3)}`,
-      comparison: `vs. CGCNN MAE ${Number(pMap.Baseline_CGCNN_3D.mae).toFixed(3)}`,
+      primaryStat: `MAE ${Number(pMap.Ablation_Physics_Only.mae).toFixed(3)} · ρ = +${Number(pMap.Ablation_Physics_Only.spearman).toFixed(3)} · AUROC ${Number(pMap.Ablation_Physics_Only.auroc_1e4).toFixed(4)}`,
+      comparison: `vs. CGCNN MAE ${Number(pMap.Baseline_CGCNN_3D.mae).toFixed(3)} · PhysMLIP R² = +${Number(pMap.PhysMLIP_Invariant_Fusion.r2).toFixed(3)}`,
       tone: 'pine',
     },
     {
@@ -377,15 +380,15 @@ const benchmarks = {
       title: 'Unseen Chemical Systems · PhysMLIP',
       cohort: 'n = 285',
       primaryStat: `R² = +${Number(cMap.PhysMLIP_Invariant_Fusion.r2).toFixed(3)} · MAE ${Number(cMap.PhysMLIP_Invariant_Fusion.mae).toFixed(3)} · ρ = +${Number(cMap.PhysMLIP_Invariant_Fusion.spearman).toFixed(3)}`,
-      comparison: `p = ${Number(bootChemsysVsPhys.p_mae_one_sided).toFixed(3)} vs. 3D physics alone`,
+      comparison: `two-sided p = ${Number(bootChemsysVsPhys.p_mae_two_sided).toFixed(3)} (grouped p = ${Number(bootChemsysVsPhys.p_mae_grouped_two_sided).toFixed(3)}) vs. physics`,
       tone: 'cobalt',
     },
     {
       id: 'ea-ood',
-      title: 'Activation Barrier Eₐ (Unseen Structures)',
-      cohort: `n = ${Number(eMap.Ablation_Physics_Only.n_eval)}`,
-      primaryStat: `${Number(eMap.Ablation_Physics_Only.mae).toFixed(3)} eV MAE · ρ = +${Number(eMap.Ablation_Physics_Only.spearman).toFixed(3)} · R² = +${Number(eMap.Ablation_Physics_Only.r2).toFixed(3)}`,
-      comparison: `vs. Magpie R² = −${Math.abs(Number(eMap.Baseline_Magpie_CatBoost.r2)).toFixed(3)}`,
+      title: 'Activation Barrier Eₐ · PhysMLIP',
+      cohort: `n = ${Number(eMap.PhysMLIP_Invariant_Fusion.n_eval)}`,
+      primaryStat: `${Number(eMap.PhysMLIP_Invariant_Fusion.mae).toFixed(3)} eV MAE · ρ = +${Number(eMap.PhysMLIP_Invariant_Fusion.spearman).toFixed(3)} · R² = +${Number(eMap.PhysMLIP_Invariant_Fusion.r2).toFixed(3)}`,
+      comparison: `vs. CHGNet R² = +${Number(eMap.Baseline_Pure_CHGNet.r2).toFixed(3)} · Magpie −${Math.abs(Number(eMap.Baseline_Magpie_CatBoost.r2)).toFixed(3)}`,
       tone: 'pine',
     },
     {

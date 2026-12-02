@@ -718,7 +718,7 @@ export function CrystalPercolationInspector({
 
             <div className="audit-rows">
               <div className="audit-row">
-                <span className="audit-key">Air handling</span>
+                <span className="audit-key">Est. handling (rule)</span>
                 <span className={`audit-val mono tier-${selected.airTier}`}>
                   {formatAirTierLabel(selected.airTier)}
                 </span>
@@ -744,12 +744,12 @@ export function CrystalPercolationInspector({
             {/* 0 - 5 V Electrochemical Stability Bar */}
             <div className="ecw-block">
               <div className="ecw-head">
-                <span className="audit-key">Voltage window vs. Li/Li⁺</span>
+                <span className="audit-key">Est. voltage window vs. Li/Li⁺ (rule)</span>
                 <span className="ecw-range mono">
                   {selected.vRed.toFixed(2)} – {selected.vOx.toFixed(2)} V
                 </span>
               </div>
-              <div className="ecw-track" aria-label={`Electrochemical stability window ${selected.vRed.toFixed(2)} to ${selected.vOx.toFixed(2)} volts`}>
+              <div className="ecw-track" aria-label={`Element-calibrated estimated electrochemical stability window ${selected.vRed.toFixed(2)} to ${selected.vOx.toFixed(2)} volts`}>
                 <div
                   className="ecw-fill"
                   style={{ left: `${vLeftPct}%`, width: `${Math.max(4, vRightPct - vLeftPct)}%` }}

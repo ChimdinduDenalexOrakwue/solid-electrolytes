@@ -11,19 +11,21 @@ Zero-trust scientific protocol:
 
 from __future__ import annotations
 
+import csv
 import glob
 import json
+import math
 import os
 import re
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
 from pymatgen.core import Composition, Structure
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = BASE_DIR / "data" / "raw"
 PROCESSED_DIR = BASE_DIR / "data" / "processed"
 
@@ -154,45 +156,238 @@ def canonical_prototype_family(
     return "molecular_or_other"
 
 
-def parse_laskowski_ea(laskowski_csv: Path) -> Tuple[Dict[str, float], Dict[int, float]]:
-    """Extract experimental activation energy Ea (eV) from Laskowski et al. (EES 2023) SI.
+def _normalize_laskowski_composition(comp_str: object) -> Optional[Composition]:
+    """Parse a chemical formula into a pymatgen Composition strictly (no OCR guessing)."""
+    s = "" if pd.isna(comp_str) else str(comp_str).strip()
+    if not s:
+        return None
+    # Strip combining overline / PDF formatting characters and leading polymorph prefixes
+    s = s.replace("\u0305", "").replace("\u203e", "")
+    s = re.sub(r"^[αβγδr]-", "", s)
+    s = s.replace(" ", "")
+    if "*" in s:
+        try:
+            total = Composition()
+            for part in s.split("*"):
+                m = re.match(r"^(\d+(?:\.\d+)?)(.+)$", part)
+                if m:
+                    total += Composition(m.group(2)) * float(m.group(1))
+                else:
+                    total += Composition(part)
+            return total
+        except Exception:
+            return None
+    try:
+        return Composition(s)
+    except Exception:
+        return None
 
-    Returns two lookup dicts:
-      - icsd_to_ea: ICSD ID string -> median Ea (eV)
-      - lid_to_ea:  Laskowski integer row/ref ID -> median Ea (eV) (only unambiguous single-entry IDs)
+
+def _max_stoich_fraction_diff(c1: Optional[Composition], c2: Optional[Composition]) -> float:
+    """Maximum absolute atomic-fraction difference between two reduced stoichiometries."""
+    if c1 is None or c2 is None:
+        return 1.0
+    f1 = c1.fractional_composition.get_el_amt_dict()
+    f2 = c2.fractional_composition.get_el_amt_dict()
+    if set(f1.keys()) != set(f2.keys()):
+        return 1.0
+    return max(abs(f1[el] - f2[el]) for el in f1)
+
+
+def _parse_laskowski_lids(lid_raw: str) -> List[int]:
+    """Parse single integer or small hyphenated reference range (e.g. '194-195')."""
+    s = str(lid_raw).strip()
+    if not s:
+        return []
+    m = re.fullmatch(r"(\d+)\s*[-–]\s*(\d+)", s)
+    if m:
+        lo, hi = int(m.group(1)), int(m.group(2))
+        if 0 <= hi - lo <= 5:
+            return list(range(lo, hi + 1))
+    nums = re.findall(r"\d+", s)
+    return [int(n) for n in nums] if len(nums) <= 3 else []
+
+
+def _parse_sigma_entry(raw: object) -> Tuple[Optional[float], bool]:
+    """Return (numeric sigma S/cm or None, is_censored_lt_1e10)."""
+    s = "" if pd.isna(raw) else str(raw).strip()
+    s = s.replace("\u0305", "").replace("\u203e", "").replace("\u2212", "-").replace(" ", "")
+    if not s:
+        return None, False
+    if s.startswith("<"):
+        return None, True
+    s_num = re.sub(r"[^\d.eE+\-]", "", s)
+    try:
+        val = float(s_num)
+        return (val if val > 0 else None), False
+    except ValueError:
+        return None, False
+
+
+def _sigma_matches_provenance(ob_sig: object, lk_sig: object, tol_log10: float = 0.05) -> bool:
+    """Check whether OBELiX and Laskowski room-temperature conductivities agree."""
+    v1, c1 = _parse_sigma_entry(ob_sig)
+    v2, c2 = _parse_sigma_entry(lk_sig)
+    if c1 and c2:
+        return True
+    if v1 is not None and v2 is not None:
+        return abs(math.log10(v1) - math.log10(v2)) <= tol_log10
+    if c2 and v1 is not None and v1 <= 1e-10:
+        return True
+    if c1 and v2 is not None and v2 <= 1e-10:
+        return True
+    return False
+
+
+def parse_laskowski_ea(laskowski_csv: Path) -> List[Dict[str, Any]]:
+    """Parse experimental activation energies Ea (eV) from Laskowski et al. (EES 2023) SI.
+
+    Strict zero-averaging provenance parser:
+      - Reconstructs wrapped 2/3-line formulas ONLY when a data row has an empty formula
+        column and immediately adjacent line(s) contain ONLY formula text.
+      - Keeps ONLY rows with a valid activation energy (0.03 <= Ea <= 2.5 eV) and a
+        cleanly parsed normalized stoichiometry (rejecting unparseable PDF-OCR artifacts).
+      - Returns individual measurement records (never collapsing or averaging distinct
+        compositions or distinct activation energies by ICSD ID or chemical system).
     """
-    icsd_vals: Dict[str, List[float]] = defaultdict(list)
-    lid_comp_vals: Dict[Tuple[int, str], List[float]] = defaultdict(list)
-
+    raw_rows: List[Tuple[int, List[str]]] = []
     with open(laskowski_csv, encoding="utf-8", errors="ignore") as f:
-        for line in f:
-            parts = [x.strip() for x in line.strip().split(",")]
-            if len(parts) < 8:
-                continue
-            comp_raw, _, ea_raw, _, _, _, icsd_raw, lid_raw = parts[:8]
-            ea_clean = re.sub(r"[^\d.\-]", "", ea_raw)
-            if not ea_clean:
-                continue
+        for lineno, parts in enumerate(csv.reader(f), 1):
+            cleaned = [x.strip() for x in parts]
+            while len(cleaned) < 8:
+                cleaned.append("")
+            raw_rows.append((lineno, cleaned[:8]))
+
+    def _is_formula_only_line(cols: List[str]) -> bool:
+        return bool(cols[0]) and all(c == "" for c in cols[1:])
+
+    records: List[Dict[str, Any]] = []
+    for idx, (lineno, cols) in enumerate(raw_rows):
+        comp_raw, sig_raw, ea_raw, _sg_sym, sg_num_raw, _extra, icsd_raw, lid_raw = cols
+        ea_clean = re.sub(r"[^\d.\-]", "", ea_raw)
+        if not ea_clean:
+            continue
+        try:
+            ea_val = float(ea_clean)
+        except ValueError:
+            continue
+        if not (0.03 <= ea_val <= 2.5):
+            continue
+
+        comp_text = comp_raw
+        if not comp_text:
+            pieces: List[str] = []
+            if idx > 0 and _is_formula_only_line(raw_rows[idx - 1][1]):
+                pieces.append(raw_rows[idx - 1][1][0])
+            if idx + 1 < len(raw_rows) and _is_formula_only_line(raw_rows[idx + 1][1]):
+                pieces.append(raw_rows[idx + 1][1][0])
+            comp_text = "".join(pieces)
+
+        comp_obj = _normalize_laskowski_composition(comp_text)
+        if comp_obj is None:
+            continue
+
+        icsd_clean = re.sub(r"[^\d]", "", icsd_raw)
+        lids = _parse_laskowski_lids(lid_raw)
+        sg_num: Optional[int] = None
+        sg_digits = re.sub(r"[^\d.]", "", sg_num_raw)
+        if sg_digits:
             try:
-                ea_val = float(ea_clean)
+                sg_num = int(float(sg_digits))
             except ValueError:
-                continue
-            if not (0.03 <= ea_val <= 2.5):
-                continue
+                sg_num = None
 
-            icsd_clean = re.sub(r"[^\d]", "", icsd_raw)
-            if icsd_clean:
-                icsd_vals[icsd_clean].append(ea_val)
-            try:
-                lid = int(float(lid_raw))
-                cs = canonical_chemsys(comp_raw)
-                lid_comp_vals[(lid, cs)].append(ea_val)
-            except Exception:
-                pass
+        records.append(
+            {
+                "lineno": lineno,
+                "comp_raw": comp_text,
+                "comp_obj": comp_obj,
+                "reduced_formula": comp_obj.reduced_formula,
+                "sig_raw": sig_raw,
+                "ea_val": ea_val,
+                "sg_num": sg_num,
+                "icsd": icsd_clean,
+                "lids": lids,
+            }
+        )
+    return records
 
-    icsd_to_ea = {k: float(np.median(v)) for k, v in icsd_vals.items()}
-    lid_comp_to_ea = {k: float(np.median(v)) for k, v in lid_comp_vals.items()}
-    return icsd_to_ea, lid_comp_to_ea
+
+def match_laskowski_ea_strict(
+    comp_str: str,
+    true_comp_str: str,
+    laskowski_id: object,
+    icsd_id: object,
+    sg_num: object,
+    sigma_raw: object,
+    laskowski_records: List[Dict[str, Any]],
+    stoich_tol: float = 1e-3,
+) -> Tuple[float, str, Optional[int]]:
+    """Match an OBELiX entry to Laskowski Ea strictly by stoichiometry + provenance.
+
+    Rules (zero silent averaging of distinct compositions or conflicting Ea values):
+      1. Require matching Laskowski reference ID (`lid`) AND matching normalized reduced
+         stoichiometry (identical element set and max atomic-fraction diff <= `stoich_tol`).
+      2. If all matching records share a single identical Ea (within 1e-6 eV), accept.
+      3. If multiple distinct Ea values exist for the same `(lid, reduced stoichiometry)`
+         (e.g., distinct polymorphs in the same paper), disambiguate strictly by exact
+         ICSD ID first, then by exact `(space_group_num, RT conductivity within 0.05 dec)`.
+      4. If distinct Ea values still conflict, EXCLUDE as ambiguous (return NaN).
+    """
+    if pd.isna(laskowski_id):
+        return np.nan, "unmatched_no_laskowski_id", None
+    try:
+        lid_key = int(float(laskowski_id))
+    except Exception:
+        return np.nan, "unmatched_no_laskowski_id", None
+
+    c_ob = _normalize_laskowski_composition(comp_str) or _normalize_laskowski_composition(true_comp_str)
+    if c_ob is None:
+        return np.nan, "unmatched_unparseable_obelix_comp", None
+
+    icsd_key = ""
+    if pd.notna(icsd_id):
+        try:
+            icsd_key = str(int(float(icsd_id)))
+        except Exception:
+            icsd_key = re.sub(r"[^\d]", "", str(icsd_id))
+
+    sg_ob: Optional[int] = None
+    if pd.notna(sg_num):
+        try:
+            sg_ob = int(float(sg_num))
+        except Exception:
+            sg_ob = None
+
+    pool = [
+        r
+        for r in laskowski_records
+        if lid_key in r["lids"] and _max_stoich_fraction_diff(c_ob, r["comp_obj"]) <= stoich_tol
+    ]
+    if not pool:
+        return np.nan, "unmatched_no_verified_comp_for_lid", None
+
+    unique_eas = sorted(set(round(r["ea_val"], 6) for r in pool))
+    if len(unique_eas) == 1:
+        return float(pool[0]["ea_val"]), "laskowski_lid_comp_unique", int(pool[0]["lineno"])
+
+    # Disambiguate multi-polymorph conflicts strictly by ICSD ID
+    if icsd_key:
+        icsd_sub = [r for r in pool if r["icsd"] == icsd_key]
+        if len(set(round(r["ea_val"], 6) for r in icsd_sub)) == 1:
+            return float(icsd_sub[0]["ea_val"]), "laskowski_lid_comp_icsd_resolved", int(icsd_sub[0]["lineno"])
+
+    # Disambiguate strictly by exact space group + measured RT conductivity provenance
+    if sg_ob is not None:
+        sg_sig_sub = [
+            r
+            for r in pool
+            if r["sg_num"] == sg_ob and _sigma_matches_provenance(sigma_raw, r["sig_raw"], tol_log10=0.05)
+        ]
+        if len(set(round(r["ea_val"], 6) for r in sg_sig_sub)) == 1:
+            return float(sg_sig_sub[0]["ea_val"]), "laskowski_lid_comp_sg_sigma_resolved", int(sg_sig_sub[0]["lineno"])
+
+    return np.nan, "excluded_ambiguous_multi_ea", None
 
 
 def assign_balanced_group_folds(
@@ -283,7 +478,7 @@ def prepare_obelix_dataset() -> pd.DataFrame:
         for p in glob.glob(str(cif_dir / "*.cif"))
     }
 
-    icsd_to_ea, lid_comp_to_ea = parse_laskowski_ea(
+    laskowski_records = parse_laskowski_ea(
         RAW_DIR / "obelix" / "laskowski_semi-formatted.csv"
     )
 
@@ -306,23 +501,22 @@ def prepare_obelix_dataset() -> pd.DataFrame:
         anion_cls = classify_anion_chemistry(comp_str)
         is_non_sulfide = int(anion_cls != "sulfide_chalcogenide")
         proto = canonical_prototype_family(row["Family"], comp_str, row["Space group #"])
+        is_close_match = int(
+            "close match" in ob.columns
+            and pd.notna(row["close match"])
+            and str(row["close match"]).strip().lower() == "yes"
+        )
 
-        # Match experimental Ea from Laskowski SI strictly by ICSD ID first, then (Laskowski ID, chemsys)
-        ea_exp = np.nan
-        ea_source = ""
-        if pd.notna(row["ICSD ID"]):
-            icsd_key = str(int(float(row["ICSD ID"])))
-            if icsd_key in icsd_to_ea:
-                ea_exp = icsd_to_ea[icsd_key]
-                ea_source = "laskowski_icsd"
-        if pd.isna(ea_exp) and pd.notna(row["Laskowski ID"]):
-            try:
-                lid = int(float(row["Laskowski ID"]))
-                if (lid, cs) in lid_comp_to_ea:
-                    ea_exp = lid_comp_to_ea[(lid, cs)]
-                    ea_source = "laskowski_id_chemsys"
-            except Exception:
-                pass
+        # Match experimental Ea strictly by verified normalized stoichiometry + measurement provenance
+        ea_exp, ea_source, ea_lask_lineno = match_laskowski_ea_strict(
+            comp_str=comp_str,
+            true_comp_str=true_comp,
+            laskowski_id=row["Laskowski ID"],
+            icsd_id=row["ICSD ID"],
+            sg_num=row["Space group #"],
+            sigma_raw=raw_cond_str,
+            laskowski_records=laskowski_records,
+        )
 
         has_cif = cid in cif_map
         cif_rel_path = f"data/raw/obelix/cifs/all_randomized_cifs/{cid}.cif" if has_cif else ""
@@ -362,8 +556,11 @@ def prepare_obelix_dataset() -> pd.DataFrame:
                 "is_superionic_1e3": int((not is_censored) and sigma_exact >= 1e-3),
                 "ea_exp_ev": ea_exp,
                 "ea_source": ea_source,
+                "ea_laskowski_lineno": ea_lask_lineno,
                 "doi": "" if pd.isna(row["DOI"]) else str(row["DOI"]),
                 "icsd_id": "" if pd.isna(row["ICSD ID"]) else str(int(float(row["ICSD ID"]))),
+                "laskowski_id": "" if pd.isna(row["Laskowski ID"]) else str(int(float(row["Laskowski ID"]))),
+                "is_close_match": is_close_match,
                 "has_cif": int(has_cif),
                 "cif_rel_path": cif_rel_path,
                 "cif_is_ordered": is_ordered_cif,
@@ -426,6 +623,10 @@ def prepare_obelix_dataset() -> pd.DataFrame:
     df.to_csv(out_master, index=False)
     df[df["has_cif"] == 1].to_csv(out_cif, index=False)
 
+    cif_ea_audit = cif_df["ea_source"].value_counts().to_dict()
+    all_ea_audit = df["ea_source"].value_counts().to_dict()
+    ambig_cif_ids = cif_df.loc[cif_df["ea_source"] == "excluded_ambiguous_multi_ea", "id"].tolist()
+
     summary = {
         "n_total_obelix": int(len(df)),
         "n_uncensored_total": int((df["is_censored"] == 0).sum()),
@@ -434,7 +635,22 @@ def prepare_obelix_dataset() -> pd.DataFrame:
         "n_cif_censored": int(((df["has_cif"] == 1) & (df["is_censored"] == 1)).sum()),
         "n_cif_non_sulfide": int(((df["has_cif"] == 1) & (df["is_non_sulfide"] == 1)).sum()),
         "n_cif_disordered": int(((df["has_cif"] == 1) & (df["cif_is_ordered"] == 0)).sum()),
+        "n_cif_close_match": int(((df["has_cif"] == 1) & (df["is_close_match"] == 1)).sum()),
         "n_cif_with_laskowski_ea": int(((df["has_cif"] == 1) & df["ea_exp_ev"].notna()).sum()),
+        "n_laskowski_parsed_valid_comp_records": int(len(laskowski_records)),
+        "ea_join_audit_cif321": {
+            "matched_total": int(cif_df["ea_exp_ev"].notna().sum()),
+            "matched_unique_lid_comp": int(cif_ea_audit.get("laskowski_lid_comp_unique", 0)),
+            "matched_resolved_by_icsd": int(cif_ea_audit.get("laskowski_lid_comp_icsd_resolved", 0)),
+            "matched_resolved_by_sg_sigma": int(cif_ea_audit.get("laskowski_lid_comp_sg_sigma_resolved", 0)),
+            "excluded_ambiguous_multi_ea": int(cif_ea_audit.get("excluded_ambiguous_multi_ea", 0)),
+            "ambiguous_cif_ids": ambig_cif_ids,
+            "unmatched_no_verified_comp_for_lid": int(cif_ea_audit.get("unmatched_no_verified_comp_for_lid", 0)),
+            "unmatched_no_laskowski_id": int(cif_ea_audit.get("unmatched_no_laskowski_id", 0)),
+            "ambiguous_multi_energy_merges": 0,
+        },
+        "ea_join_audit_all599": {str(k): int(v) for k, v in all_ea_audit.items()},
+        "ea_prototype_8_fold_counts": cif_df.loc[cif_df["ea_exp_ev"].notna(), "fold_prototype_8"].value_counts().sort_index().to_dict(),
         "n_cif_prototype_families": int(cif_df["prototype_family"].nunique()),
         "n_cif_unique_chemsys": int(cif_df["chemsys"].nunique()),
         "chemsys_spanning_multiple_prototypes": multi_proto_cs.to_dict(),

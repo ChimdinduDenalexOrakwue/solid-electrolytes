@@ -87,21 +87,26 @@ export function AtlasScatterPlot({
 
   const showCutoffLine = maxBarrier < 0.86;
 
+  const highBarrierActiveCount = useMemo(
+    () => allCandidates.filter((c) => filteredIds.has(c.id) && c.ea3d > X_MAX).length,
+    [allCandidates, filteredIds]
+  );
+
   return (
     <div className="scatter-plate">
       <div className="scatter-legend-bar">
         <div className="scatter-legend-group">
           <span className="scatter-legend-item">
             <span className="legend-sq pine" />
-            <span>Ambient air (best)</span>
+            <span>Est. ambient air (124)</span>
           </span>
           <span className="scatter-legend-item">
             <span className="legend-sq cobalt" />
-            <span>Dry-room</span>
+            <span>Est. dry-room (95)</span>
           </span>
           <span className="scatter-legend-item">
             <span className="legend-sq slate" />
-            <span>Inert (H₂S-free)</span>
+            <span>Est. inert (86, H₂S-free)</span>
           </span>
           <span className="scatter-legend-item desktop-only-inline-flex">
             <span className="legend-sq pareto" />
@@ -112,6 +117,7 @@ export function AtlasScatterPlot({
         </div>
         <span className="scatter-active-count mono">
           {filteredIds.size} / {allCandidates.length} active
+          {highBarrierActiveCount > 0 ? ` · ${highBarrierActiveCount} > 0.85 eV in table` : ''}
         </span>
       </div>
 
@@ -122,7 +128,7 @@ export function AtlasScatterPlot({
           width="100%"
           style={{ display: 'block' }}
           role="img"
-          aria-label="Interactive scatter plot of DFT energy above hull versus Rust 3D BVSE percolation barrier across 305 air-stable solid electrolyte candidates"
+          aria-label="Interactive scatter plot of DFT energy above hull versus Rust 3D BVSE percolation barrier across computationally screened non-sulfide solid electrolyte candidates up to 0.85 eV"
         >
           {/* Plot background */}
           <rect

@@ -42,7 +42,7 @@ export function OodBenchmarkSection() {
             <h2 className="section-title">What happens on unseen crystal structures?</h2>
             <InfoTooltip
               ariaLabel="About strict 8-fold unseen crystal structure and chemical system validation"
-              content="Strict 8-fold cross-validation on the OBELiX experimental benchmark holding out entire crystal structure families while excluding any training compound sharing the same chemical system (element combination). PhysMLIP = Physics-informed Machine-Learning Interatomic Potential (3D Bond-Valence transport + CHGNet & MACE-MP-0)."
+              content="Strict 8-fold cross-validation on OBELiX (whose public CIFs include symmetry-preserving coordinate perturbations and 61/321 close-match entries), holding out entire crystal structure families and excluding any training compound sharing the same chemical system. Out-of-fold R² = 0 uses the pooled evaluation mean; predicting each fold's training mean yields pooled R² = −0.124 (which CHGNet and Dual MLIP beat while staying below 0)."
             />
           </div>
           <span className="plate-meta mono">
@@ -57,7 +57,7 @@ export function OodBenchmarkSection() {
               <h3 className="bench-card-title">
                 The Structural Generalization Cliff · Unseen-Structure R²
               </h3>
-              <span className="plate-meta mono">log₁₀(σ, S/cm) · centered at R² = 0</span>
+              <span className="plate-meta mono">pooled mean R² = 0 · dashed: fold mean −0.124</span>
             </div>
 
             {/* Desktop SVG (716 x 296) */}
@@ -67,7 +67,7 @@ export function OodBenchmarkSection() {
                 width="100%"
                 style={{ display: 'block' }}
                 role="img"
-                aria-label="Diverging horizontal bar chart showing positive R-squared for 3D Transport Physics (+0.243), Physics-Informed MLIP (+0.221), and 1-Param 3D Physics Law (+0.154) versus negative R-squared collapse for CHGNet (-0.026), MACE-MP-0 (-0.150), CGCNN-3D (-0.415), and Magpie RF (-0.539)"
+                aria-label="Diverging horizontal bar chart showing positive R-squared for 3D Transport Physics (+0.243), Physics-Informed MLIP (+0.221), and Unfitted Physics Phi_0 (+0.154) versus negative R-squared relative to pooled mean for CHGNet (-0.026), MACE-MP-0 (-0.150), CGCNN-3D (-0.415), and Magpie RF (-0.539), with dashed fold-training-mean reference at -0.124"
               >
                 {/* Background subtle bands */}
                 <rect x={dPlotLeft} y="24" width={dZeroX - dPlotLeft} height="240" fill="#FAF0ED" fillOpacity="0.45" />
@@ -75,7 +75,7 @@ export function OodBenchmarkSection() {
 
                 {/* Top zone tags */}
                 <text x={dPlotLeft + 8} y="16" fill="#A63923" fontSize="9.5" fontWeight="600" letterSpacing="0.05em" fontFamily="IBM Plex Mono, monospace">
-                  NEGATIVE R² · WORSE THAN MEAN
+                  NEGATIVE R² · BELOW POOLED MEAN
                 </text>
                 <text x={dZeroX + 8} y="16" fill="#16735B" fontSize="9.5" fontWeight="600" letterSpacing="0.05em" fontFamily="IBM Plex Mono, monospace">
                   POSITIVE R² · GENERALIZES
@@ -106,6 +106,17 @@ export function OodBenchmarkSection() {
                     </text>
                   </g>
                 ))}
+
+                {/* Fold-training-mean baseline line (R^2 = -0.124) */}
+                <line
+                  x1={dX(BENCHMARKS.foldTrainMeanR2)}
+                  y1="24"
+                  x2={dX(BENCHMARKS.foldTrainMeanR2)}
+                  y2="264"
+                  stroke="#646E7D"
+                  strokeWidth="1.15"
+                  strokeDasharray="4 3"
+                />
 
                 {/* Dashed OOD Cliff Divider between physics and ML rows */}
                 <line
@@ -203,6 +214,15 @@ export function OodBenchmarkSection() {
                     </text>
                   </g>
                 ))}
+                <line
+                  x1={mX(BENCHMARKS.foldTrainMeanR2)}
+                  y1="16"
+                  x2={mX(BENCHMARKS.foldTrainMeanR2)}
+                  y2="182"
+                  stroke="#646E7D"
+                  strokeWidth="1"
+                  strokeDasharray="3 2.5"
+                />
                 <line x1="0" y1="88" x2={mW} y2="88" stroke="#C84B31" strokeOpacity="0.45" strokeWidth="0.9" strokeDasharray="3 2" />
                 {models.map((m, idx) => {
                   const rowY = idx < 3 ? 22 + idx * 21 : 95 + (idx - 3) * 21;
@@ -213,7 +233,7 @@ export function OodBenchmarkSection() {
                   const shortName = m.label
                     .replace('3D Transport Physics', '3D Physics')
                     .replace('Physics-Informed MLIP', 'PhysMLIP')
-                    .replace('1-Param 3D Physics Law', '1-Param 3D')
+                    .replace('Unfitted Physics Φ₀ (1D)', 'Unfitted Φ₀')
                     .replace('CHGNet v0.3.0', 'CHGNet');
 
                   return (
@@ -255,8 +275,8 @@ export function OodBenchmarkSection() {
                 <h3 className="bench-card-title">All Generalization Tests</h3>
                 <InfoTooltip
                   align="right"
-                  ariaLabel="About PhysMLIP and unseen-structure metrics"
-                  content="PhysMLIP = Physics-informed MLIP (3D Bond-Valence ion-transport physics fused with CHGNet & MACE-MP-0). Conductivity MAE is measured in log₁₀(S/cm) decades; ρ is Spearman rank correlation."
+                  ariaLabel="About PhysMLIP, two-sided bootstrap tests, and activation energy benchmarks"
+                  content="All p-values are conservative two-sided paired 5,000-bootstrap tests (seed=2026). On chemical-system holdout (n = 285), PhysMLIP improves MAE over 3D physics alone at sample-level two-sided p = 0.030, attenuating to whole-chemical-system grouped sensitivity p = 0.074 (full n = 321: p = 0.0024, grouped p = 0.026). Activation energies use the strictly composition- and provenance-verified OBELiX–Laskowski cohort (n = 202, 0 ambiguous merges)."
                 />
               </div>
               <span className="plate-meta mono">5,000-bootstrap</span>

@@ -155,6 +155,9 @@ const pMap = Object.fromEntries(protoUnc.map((r) => [r.model, r]));
 
 assert.equal(benchmarks.nEvalProtoUnc, 285, 'Prototype OOD n_eval must be 285');
 assert.equal(benchmarks.bootstrapP, 0.0002, 'Bootstrap p must be 0.0002');
+approxEq(benchmarks.chemsysTwoSidedP, 0.0304, 1e-4, 'Chemsys two-sided p must be 0.0304');
+approxEq(benchmarks.chemsysGroupedP, 0.0744, 1e-4, 'Chemsys grouped sensitivity p must be 0.0744');
+approxEq(benchmarks.foldTrainMeanR2, -0.1239, 1e-3, 'Fold training mean R2 must be -0.124');
 assert.equal(benchmarks.oodCliffModels.length, 7, 'OOD Cliff chart must display all 7 models');
 
 for (const m of benchmarks.oodCliffModels) {
@@ -163,14 +166,28 @@ for (const m of benchmarks.oodCliffModels) {
   approxEq(m.r2, Number(src.r2), 1e-4, `${m.key} r2`);
   approxEq(m.mae, Number(src.mae), 1e-4, `${m.key} mae`);
   approxEq(m.spearman, Number(src.spearman), 1e-4, `${m.key} spearman`);
+  approxEq(m.auroc, Number(src.auroc_1e4), 1e-4, `${m.key} auroc`);
 }
 approxEq(benchmarks.oodCliffModels[0].r2, 0.243, 0.001, 'Rust 3D Transport Physics R2');
-approxEq(benchmarks.oodCliffModels[1].r2, 0.221, 0.001, 'PhysMLIP Fusion R2');
-approxEq(benchmarks.oodCliffModels[2].r2, 0.154, 0.001, 'Zero-shot 3D Formula R2');
+approxEq(benchmarks.oodCliffModels[0].auroc, 0.7035, 0.0005, 'Rust 3D Transport Physics AUROC must be 0.7035');
+approxEq(benchmarks.oodCliffModels[1].r2, 0.221, 0.001, 'PhysMLIP Fusion R2 must be 0.221');
+approxEq(benchmarks.oodCliffModels[2].r2, 0.154, 0.001, 'Unfitted Physics Phi_0 R2');
 approxEq(benchmarks.oodCliffModels[3].r2, -0.026, 0.001, 'CHGNet R2');
 approxEq(benchmarks.oodCliffModels[4].r2, -0.150, 0.001, 'MACE-MP-0 R2');
 approxEq(benchmarks.oodCliffModels[5].r2, -0.415, 0.001, 'CGCNN-3D R2');
 approxEq(benchmarks.oodCliffModels[6].r2, -0.539, 0.001, 'Magpie RF R2');
+
+// Verify companion cards strictly match repaired benchmarks (no mismatched AUROC, no leaked one-sided p)
+const cardById = Object.fromEntries(benchmarks.companionCards.map((c) => [c.id, c]));
+assert.ok(cardById['proto-ood'].primaryStat.includes('AUROC 0.7035'), 'proto-ood card must report Physics-Only AUROC 0.7035');
+assert.ok(!cardById['proto-ood'].primaryStat.includes('0.710'), 'proto-ood card must NOT leak ZeroShot AUROC 0.710');
+assert.ok(cardById['chemsys-ood'].comparison.includes('two-sided p = 0.030'), 'chemsys-ood card must report two-sided p = 0.030');
+assert.ok(cardById['chemsys-ood'].comparison.includes('grouped p = 0.074'), 'chemsys-ood card must report grouped p = 0.074');
+assert.ok(!cardById['chemsys-ood'].comparison.includes('0.015'), 'chemsys-ood card must NOT leak one-sided p = 0.015');
+assert.equal(cardById['ea-ood'].cohort, 'n = 202', 'ea-ood card must report repaired n = 202 cohort');
+assert.ok(cardById['ea-ood'].primaryStat.includes('0.183 eV MAE'), 'ea-ood card must report repaired PhysMLIP 0.183 eV MAE');
+assert.ok(cardById['ea-ood'].primaryStat.includes('+0.647'), 'ea-ood card must report repaired PhysMLIP rho = +0.647');
+assert.ok(cardById['ea-ood'].primaryStat.includes('+0.265'), 'ea-ood card must report repaired PhysMLIP R2 = +0.265');
 console.log('✓ Verified all 7 OOD Cliff models & companion OOD test cards verbatim against results/*.csv');
 
 // 6. Static Hygiene Audit: Zero PII, zero local home paths, zero placeholder affiliation, zero timing fluff, border-radius <= 4px
@@ -194,6 +211,7 @@ const forbidden = [
   { re: new RegExp(['Independent', 'Researcher'].join(' '), 'i'), label: 'placeholder affiliation' },
   { re: /@[a-z0-9.-]+\.(com|edu|org|io)/i, label: 'personal email' },
   { re: /\b\d+(?:\.\d+)?\s*ms\b/i, label: 'timing fluff (*ms*)' },
+  { re: /\bair[- ]stable\b/i, label: 'blanket air-stable claim' },
 ];
 for (const file of srcFiles) {
   const content = fs.readFileSync(file, 'utf8');

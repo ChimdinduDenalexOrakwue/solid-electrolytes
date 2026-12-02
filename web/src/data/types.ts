@@ -87,6 +87,9 @@ export interface CompanionOodCard {
 export interface BenchmarkData {
   nEvalProtoUnc: number;
   bootstrapP: number;
+  chemsysTwoSidedP: number;
+  chemsysGroupedP: number;
+  foldTrainMeanR2: number;
   oodCliffModels: OodModelMetric[];
   companionCards: CompanionOodCard[];
   classCounts: Record<string, number>;
@@ -125,9 +128,9 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
       'Density Functional Theory (DFT, PBE) electronic gap in eV. Solid electrolytes need a gap ≥ 2.0 eV so electrons are blocked and only Li⁺ ions cross between anode and cathode.',
   },
   {
-    term: 'Air Stability Classes',
+    term: 'Estimated Handling Tiers (Elemental Rules)',
     definition:
-      'Moisture-handling ranking across H₂S-free chemistries (best to most sensitive): Ambient air (highest stability — oxides, fluorides, oxyfluorides), Dry-room (hygroscopic chlorides and oxychlorides), and Inert (H₂S-free bromides, iodides, and borohydrides).',
+      'Elemental-rule moisture-handling screening estimates across H₂S-free chemistries (not measured physical stability): Est. ambient air (124 oxides, fluorides, oxyfluorides), Est. dry-room (95 hygroscopic chlorides and oxychlorides), and Est. inert (86 H₂S-free bromides, iodides, and borohydrides).',
   },
   {
     term: 'PhysMLIP (Physics-Informed MLIP)',
@@ -137,12 +140,12 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
     term: 'Unseen Crystal & Chemical System Splits',
     definition:
-      'Strict 8-fold cross-validation on the OBELiX experimental solid-electrolyte benchmark holding out entire crystal structure families while excluding any training crystal sharing the same element combination.',
+      'Strict 8-fold cross-validation on the OBELiX experimental solid-electrolyte benchmark (whose public CIFs include symmetry-preserving coordinate perturbations and 61/321 close-match entries) holding out entire crystal structure families while excluding any training crystal sharing the same element combination.',
   },
   {
-    term: 'Electrochemical Window (ECW)',
+    term: 'Estimated Electrochemical Window (ECW)',
     definition:
-      'Voltage range (vs. Li/Li⁺) over which the framework resists reduction at the anode (low voltage) and oxidation against high-voltage cathodes (≥ 4.2 V).',
+      'Element-calibrated thermodynamic voltage-window approximation (vs. Li/Li⁺, not full compound-specific grand-potential DFT phase diagrams or measured physical stability) estimating resistance to anode reduction and high-voltage cathode oxidation (≥ 4.2 V).',
   },
 ];
 
@@ -169,15 +172,15 @@ export function formatClassLabel(chemClass: ChemClass): string {
 }
 
 export function formatAirTierLabel(tier: 1 | 2 | 3): string {
-  if (tier === 3) return 'Ambient air';
-  if (tier === 2) return 'Dry-room';
-  return 'Inert (H₂S-free)';
+  if (tier === 3) return 'Est. ambient air';
+  if (tier === 2) return 'Est. dry-room';
+  return 'Est. inert (H₂S-free)';
 }
 
 export function formatAirTierShort(tier: 1 | 2 | 3): string {
-  if (tier === 3) return 'Ambient air';
-  if (tier === 2) return 'Dry-room';
-  return 'Inert (H₂S-free)';
+  if (tier === 3) return 'Est. ambient air';
+  if (tier === 2) return 'Est. dry-room';
+  return 'Est. inert (H₂S-free)';
 }
 
 export function formatBarrierVerdict(ea3d: number): { label: string; tone: 'pine' | 'cobalt' | 'terracotta' } {

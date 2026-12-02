@@ -1,4 +1,4 @@
-"""Comprehensive scientific, physical, and zero-leakage test suite for solid-state Li+ electrolytes."""
+"""Comprehensive scientific, physical, and zero-leakage test suite for Track #5."""
 
 from __future__ import annotations
 
@@ -133,6 +133,38 @@ def test_electrochemical_and_air_stability_screen() -> None:
     s_lic = audit_electrochemical_and_air_stability("Li3InCl6")
     assert s_lic["v_ox_vs_li"] >= 4.2
     assert s_lic["li_metal_compatible"] == 0  # In3+ reduces > 2.0 V vs Li/Li+
+
+
+def test_laskowski_ea_join_zero_ambiguous_merges() -> None:
+    import json
+
+    meta = pd.read_csv(PROC_DIR / "obelix_cif_321.csv").set_index("id")
+    audit = json.loads((PROC_DIR / "dataset_audit.json").read_text(encoding="utf-8"))
+    ea_audit = audit["ea_join_audit_cif321"]
+    assert ea_audit["matched_total"] == 202
+    assert ea_audit["excluded_ambiguous_multi_ea"] == 1
+    assert ea_audit["ambiguous_multi_energy_merges"] == 0
+    assert int(meta["ea_exp_ev"].notna().sum()) == 202
+
+    # Ensure legacy coarse join labels are completely removed
+    sources = set(meta["ea_source"].dropna().unique())
+    assert "laskowski_id_chemsys" not in sources
+    assert "laskowski_icsd" not in sources
+
+    # Verify previously corrupted multi-Ea records are cleanly resolved or excluded
+    assert abs(float(meta.loc["uox", "ea_exp_ev"]) - 0.91) < 1e-6
+    assert abs(float(meta.loc["tbu", "ea_exp_ev"]) - 1.02) < 1e-6
+    assert abs(float(meta.loc["0o6", "ea_exp_ev"]) - 0.25) < 1e-6
+    assert abs(float(meta.loc["ro9", "ea_exp_ev"]) - 0.62) < 1e-6
+    assert abs(float(meta.loc["mdp", "ea_exp_ev"]) - 0.124) < 1e-6
+    assert pd.isna(meta.loc["5bz", "ea_exp_ev"])
+
+    # Verify paired bootstrap table has exact two-sided & grouped sensitivity columns
+    pb = pd.read_csv(RESULTS_DIR / "paired_bootstrap_tests.csv")
+    assert {"p_mae_two_sided", "p_spearman_two_sided", "p_mae_grouped_two_sided"}.issubset(set(pb.columns))
+    row_cs = pb[(pb["regime"] == "Chemsys_OOD_Unc285") & (pb["vs_baseline"] == "Ablation_Physics_Only")].iloc[0]
+    assert abs(float(row_cs["p_mae_two_sided"]) - 0.0304) < 1e-4
+    assert abs(float(row_cs["p_mae_grouped_two_sided"]) - 0.0744) < 1e-4
 
 
 def test_benchmark_and_candidate_results_integrity() -> None:
