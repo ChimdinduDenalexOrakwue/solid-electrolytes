@@ -29,7 +29,7 @@ from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 
-from benchmark_ood import (
+from .benchmark_ood import (
     EXTENSIVE_OR_IDENTITY_COLS,
     INVARIANT_CHGNET_SCALARS,
     INVARIANT_MACE_SCALARS,
@@ -38,8 +38,8 @@ from benchmark_ood import (
     get_strict_prototype_ood_splits,
     load_all_features,
 )
-from mlip_features import extract_chgnet_features, extract_mace_features
-from transport_physics import extract_transport_physics_for_structures
+from .mlip_features import extract_chgnet_features, extract_mace_features
+from .transport_physics import extract_transport_physics_for_structures
 
 warnings.filterwarnings("ignore")
 
@@ -47,7 +47,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 PROC_DIR = BASE_DIR / "data" / "processed"
 RESULTS_DIR = BASE_DIR / "results"
 

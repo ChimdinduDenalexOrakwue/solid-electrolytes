@@ -31,15 +31,15 @@ import pandas as pd
 import requests
 from pymatgen.core import Composition, Lattice, Structure
 
-from data_prep import canonical_chemsys, classify_anion_chemistry
-from stability_screen import (
+from .data_prep import canonical_chemsys, classify_anion_chemistry
+from .stability_screen import (
     CHALCOGENS_H2S_HAZARD,
     PRECIOUS_ELEMENTS,
     RADIOACTIVE_OR_TOXIC,
     audit_electrochemical_and_air_stability,
 )
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 CAND_DIR = BASE_DIR / "data" / "raw" / "candidates"
 CIF_OUT_DIR = CAND_DIR / "cifs"
 

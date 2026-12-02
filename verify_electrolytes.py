@@ -28,9 +28,9 @@ from scipy.stats import spearmanr
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR / "src"))
 
-from benchmark_ood import compute_metrics, get_chemsys_ood_splits, get_strict_prototype_ood_splits
-from stability_screen import audit_electrochemical_and_air_stability
-from transport_physics import RUST_BIN, extract_transport_physics_for_structures
+from solid_electrolytes.benchmark_ood import compute_metrics, get_chemsys_ood_splits, get_strict_prototype_ood_splits
+from solid_electrolytes.stability_screen import audit_electrochemical_and_air_stability
+from solid_electrolytes.transport_physics import RUST_BIN, extract_transport_physics_for_structures
 
 PROC_DIR = BASE_DIR / "data" / "processed"
 RESULTS_DIR = BASE_DIR / "results"
@@ -175,7 +175,7 @@ def main() -> None:
     user_tok = "/" + "Users" + "/"
     home_tok = "/" + "home" + "/[a-zA-Z0-9_]+"
     pii_pattern = re.compile(f"{user_tok}|{home_tok}")
-    scan_files = [BASE_DIR / "README.md"] + list((BASE_DIR / "src").glob("*.py")) + list((BASE_DIR / "tests").glob("*.py")) + list(RESULTS_DIR.glob("*.csv")) + list(RESULTS_DIR.glob("*.json"))
+    scan_files = [BASE_DIR / "README.md", BASE_DIR / "pyproject.toml"] + list((BASE_DIR / "src").rglob("*.py")) + list((BASE_DIR / "tests").glob("*.py")) + list(RESULTS_DIR.glob("*.csv")) + list(RESULTS_DIR.glob("*.json"))
     pii_hits = []
     for p in scan_files:
         if not p.exists():

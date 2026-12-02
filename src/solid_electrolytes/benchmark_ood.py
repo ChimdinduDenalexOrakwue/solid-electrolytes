@@ -21,12 +21,10 @@ import os
 import time
 import warnings
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
-import torch
-from catboost import CatBoostRegressor
 from pymatgen.core import Structure
 from scipy.stats import pearsonr, rankdata, spearmanr
 from sklearn.decomposition import PCA
@@ -43,17 +41,18 @@ from sklearn.metrics import (
 from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.svm import SVR
 
-from cgcnn_baseline import CrystalGraph, fit_predict_cgcnn, structure_to_crystal_graph
-from mlip_features import make_collision_free_ordered_structure
+from .mlip_features import make_collision_free_ordered_structure
+
+if TYPE_CHECKING:
+    from .cgcnn_baseline import CrystalGraph
 
 warnings.filterwarnings("ignore")
 
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
-torch.set_num_threads(4)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 PROC_DIR = BASE_DIR / "data" / "processed"
 RESULTS_DIR = BASE_DIR / "results"
 
@@ -385,6 +384,8 @@ def _fit_regularized_physics_head(
     p_svr = svr.predict(Xte_s)
 
     # 2. Shallow heavily regularized CatBoost (depth=3, L2=15 captures nonlinear interactions without memorizing prototypes)
+    from catboost import CatBoostRegressor
+
     cb = CatBoostRegressor(
         iterations=320,
         learning_rate=0.03,
@@ -450,6 +451,8 @@ def fit_predict_model(
         ).fit(Xtr, y_tr).predict(Xte)
 
     if model_name == "Baseline_Magpie_CatBoost":
+        from catboost import CatBoostRegressor
+
         imp = SimpleImputer(strategy="median")
         Xtr = imp.fit_transform(X_mag[tr_idx])
         Xte = imp.transform(X_mag[te_idx])
@@ -459,6 +462,8 @@ def fit_predict_model(
         ).fit(Xtr, y_tr).predict(Xte)
 
     if model_name == "Baseline_CGCNN_3D":
+        from .cgcnn_baseline import fit_predict_cgcnn
+
         assert graphs is not None
         return fit_predict_cgcnn(
             [graphs[i] for i in tr_idx], y_tr, [graphs[i] for i in te_idx], seed=seed
@@ -571,6 +576,10 @@ def evaluate_suite_on_splits(
 
 
 def run_all_benchmarks() -> None:
+    import torch
+    from .cgcnn_baseline import structure_to_crystal_graph
+
+    torch.set_num_threads(4)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     data = load_all_features()
     meta: pd.DataFrame = data["meta"]

@@ -119,13 +119,17 @@ Screening **534** real DFT-relaxed non-sulfide crystals (`502` Alexandria PBE + 
 Build and test the pure-Rust 3D periodic BVSE engine, install Python dependencies (CPU PyTorch is sufficient), and run the full scientific test suite plus standalone zero-trust verifier:
 
 ```bash
+# Option A: Install Python library from PyPI (pure-Python physics, stability & softBV wrapper)
+uv add solid-electrolytes
+# or: pip install solid-electrolytes
+
+# Option B: Clone & run full Rust 3D BVSE + zero-trust verification suite
 # 1. Build and test the pure-Rust 3D periodic BVSE percolation engine
 cargo test --manifest-path rust_bvse/Cargo.toml
 cargo build --release --manifest-path rust_bvse/Cargo.toml
 
-# 2. Install Python dependencies (Python 3.10–3.12; CPU PyTorch is sufficient)
-pip install --extra-index-url https://download.pytorch.org/whl/cpu torch
-pip install -r requirements.txt
+# 2. Install Python package in editable mode (Python 3.10–3.13)
+pip install -e ".[dev]"
 
 # 3. Run the scientific test suite and standalone zero-trust verifier
 pytest -v tests/test_solid_electrolytes.py && python verify_electrolytes.py
@@ -140,7 +144,8 @@ solid-electrolytes/
 ├── rust_bvse/                  # Pure-Rust 3D periodic BVSE, Z^3 winding-vector percolation & Wolf Madelung crate
 │   ├── Cargo.toml
 │   └── src/main.rs             # Parallel Rayon engine + unit test suite
-├── src/
+├── src/solid_electrolytes/     # Installable Python package (`import solid_electrolytes`)
+│   ├── __init__.py             # Public API exports
 │   ├── transport_physics.py    # Python-Rust bridge + disorder thermodynamics + anion softness descriptors
 │   ├── mlip_features.py        # Collision-free ordering + CHGNet v0.3.0 / MACE-MP-0 / Magpie extractors
 │   ├── cgcnn_baseline.py       # 3D periodic Crystal Graph Convolutional Neural Network baseline

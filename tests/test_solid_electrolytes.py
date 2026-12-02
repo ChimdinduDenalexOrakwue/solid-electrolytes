@@ -15,13 +15,23 @@ from scipy.stats import spearmanr
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "src"))
 
-from benchmark_ood import get_chemsys_ood_splits, get_strict_prototype_ood_splits
-from mlip_features import make_collision_free_ordered_structure
-from stability_screen import audit_electrochemical_and_air_stability
-from transport_physics import RUST_BIN, SoftBVTables, extract_transport_physics_for_structures
+import solid_electrolytes
+from solid_electrolytes.benchmark_ood import get_chemsys_ood_splits, get_strict_prototype_ood_splits
+from solid_electrolytes.mlip_features import make_collision_free_ordered_structure
+from solid_electrolytes.stability_screen import audit_electrochemical_and_air_stability
+from solid_electrolytes.transport_physics import RUST_BIN, SoftBVTables, extract_transport_physics_for_structures
 
 PROC_DIR = BASE_DIR / "data" / "processed"
 RESULTS_DIR = BASE_DIR / "results"
+
+
+def test_package_public_api() -> None:
+    assert solid_electrolytes.__version__ == "0.1.0"
+    assert solid_electrolytes.canonical_chemsys("Li10GeP2S12") == "Ge-Li-P-S"
+    res = solid_electrolytes.audit_electrochemical_and_air_stability("Li3YCl6", e_hull_ev=0.0, band_gap_ev=5.0)
+    assert res["is_h2s_free"] == 1
+    assert res["cathode_stable_4p2v"] == 1
+    assert callable(solid_electrolytes.run_rust_bvse_batch)
 
 
 def test_zero_leakage_splits() -> None:

@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 from pymatgen.core import Composition, Structure
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 RAW_DIR = BASE_DIR / "data" / "raw"
 PROCESSED_DIR = BASE_DIR / "data" / "processed"
 

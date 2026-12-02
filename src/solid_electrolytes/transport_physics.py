@@ -20,6 +20,7 @@ import json
 import math
 import os
 import pickle
+import shutil
 import subprocess
 import tempfile
 import warnings
@@ -34,8 +35,21 @@ from pymatgen.core import Composition, Element, Structure
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 RUST_BIN = BASE_DIR / "rust_bvse" / "target" / "release" / "rust_bvse"
+
+
+def find_rust_bvse_bin() -> Optional[Path]:
+    """Locate the compiled rust_bvse binary via env override, checkout path, or PATH."""
+    env_override = os.environ.get("SOLID_ELECTROLYTES_RUST_BIN")
+    if env_override:
+        p = Path(env_override)
+        if p.exists():
+            return p
+    if RUST_BIN.exists():
+        return RUST_BIN
+    found = shutil.which("rust_bvse")
+    return Path(found) if found else None
 
 # Canonical anion ionic polarizabilities (A^3, Shannon / Tessman-Kahn-Shockley)
 ANION_POLARIZABILITY: Dict[str, float] = {
@@ -277,8 +291,13 @@ def run_rust_bvse_batch(
     max_threads: int = 4,
 ) -> Dict[str, Dict]:
     """Execute compiled Rust 3D BVSE engine on a batch of crystals (threads <= 4)."""
-    if not RUST_BIN.exists():
-        raise FileNotFoundError(f"Rust BVSE binary not found at {RUST_BIN}. Run cargo build --release.")
+    rust_bin = find_rust_bvse_bin()
+    if rust_bin is None:
+        raise FileNotFoundError(
+            f"Rust BVSE binary not found at {RUST_BIN} or on PATH. "
+            "Build locally with `cargo build --release --manifest-path rust_bvse/Cargo.toml` "
+            "or install via `cargo install --git https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes rust_bvse`."
+        )
     threads = max(1, min(4, int(max_threads)))
     with tempfile.TemporaryDirectory() as tmpdir:
         in_path = Path(tmpdir) / "bvse_in.json"
@@ -286,7 +305,7 @@ def run_rust_bvse_batch(
         with open(in_path, "w") as f:
             json.dump(payloads, f)
         subprocess.run(
-            [str(RUST_BIN), str(in_path), str(out_path), str(threads)],
+            [str(rust_bin), str(in_path), str(out_path), str(threads)],
             check=True,
         )
         with open(out_path, "r") as f:

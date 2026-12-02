@@ -23,18 +23,15 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
-import torch
 from pymatgen.core import Composition, Element, Structure
-from pymatgen.io.ase import AseAtomsAdaptor
 
 warnings.filterwarnings("ignore")
 
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
-torch.set_num_threads(4)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 ANION_SYMS = {"O", "S", "Se", "Te", "F", "Cl", "Br", "I", "N"}
 
 
@@ -156,8 +153,10 @@ def extract_chgnet_features(
     device: Optional[str] = None,
 ) -> Tuple[pd.DataFrame, Dict[str, np.ndarray]]:
     """Extract CHGNet v0.3.0 energy, Li/anion site energies, and 64-D crystal/Li/anion embeddings."""
+    import torch
     from chgnet.model import CHGNet
 
+    torch.set_num_threads(4)
     chg = CHGNet.load(verbose=False)
     if device is None:
         device = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -283,8 +282,11 @@ def extract_mace_features(
     device: str = "cpu",
 ) -> Tuple[pd.DataFrame, Dict[str, np.ndarray]]:
     """Extract MACE-MP-0 universal MLIP energies and 256-D equivariant-invariant descriptors."""
+    import torch
     from mace.calculators import mace_mp
+    from pymatgen.io.ase import AseAtomsAdaptor
 
+    torch.set_num_threads(4)
     calc = mace_mp(model=model_size, dispersion=False, default_dtype="float32", device=device)
     scalar_rows = []
     crys_descs = []

@@ -1,34 +1,87 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
 
 [project]
 name = "solid-electrolytes"
 version = "0.1.0"
-description = "Pure-Rust 3D periodic BVSE percolation engine and physics-MLIP fusion for unseen-prototype solid-state Li+ battery electrolytes"
+description = "Disorder-aware 3D periodic BVSE percolation engine and physics-MLIP fusion for unseen-prototype solid-state Li+ battery electrolytes."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [
   { name = "Chimdindu Denalex Orakwue" },
 ]
+keywords = [
+  "solid-electrolytes",
+  "battery-materials",
+  "bvse",
+  "percolation",
+  "materials-science",
+  "lithium-ion",
+  "physics",
+  "rust",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Chemistry",
+  "Topic :: Scientific/Engineering :: Physics",
+]
 dependencies = [
   "numpy>=1.26",
   "pandas>=2.1",
   "scipy>=1.11",
-  "pyarrow>=14.0",
   "pymatgen>=2024.5",
-  "ase>=3.22",
   "bvlain>=0.24",
   "scikit-learn>=1.4",
-  "catboost>=1.2",
-  "torch>=2.2",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
-mlip = ["chgnet>=0.3.0", "mace-torch>=0.3.6", "matminer>=0.9.0", "requests>=2.31"]
+dev = ["pytest>=8.0", "pyarrow>=14.0"]
+ml = [
+  "torch>=2.2",
+  "catboost>=1.2",
+  "ase>=3.22",
+  "pyarrow>=14.0",
+]
+mlip = [
+  "torch>=2.2",
+  "catboost>=1.2",
+  "ase>=3.22",
+  "pyarrow>=14.0",
+  "chgnet>=0.3.0",
+  "mace-torch>=0.3.6",
+  "matminer>=0.9.0",
+  "requests>=2.31",
+]
+
+[project.urls]
+Homepage = "https://solid-electrolytes.pages.dev"
+Repository = "https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes"
+Issues = "https://github.com/ChimdinduDenalexOrakwue/solid-electrolytes/issues"
+Preprint = "https://doi.org/10.5281/zenodo.24733472"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/solid_electrolytes"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src/solid_electrolytes",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-q"
