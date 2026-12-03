@@ -143,7 +143,7 @@ export function App() {
                     align="right"
                     ariaLabel="Why do solid-state batteries need non-sulfide crystals?"
                     triggerText="Why replace liquids and sulfides?"
-                    content="Solid crystals remove flammable battery liquids. Sulfide solids move lithium fast, but wet air turns them into toxic H₂S gas. These 305 computationally screened non-sulfide crystals avoid H₂S gas while keeping open 3D lithium paths. Moisture-handling rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
+                    content="Solid crystals remove flammable battery liquids. Sulfide solids move lithium fast, but wet air turns them into toxic H₂S gas. These 305 computationally screened non-sulfide crystals avoid H₂S gas while passing 3D lithium-path checks. Moisture-handling rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
                   />
                 </div>
 

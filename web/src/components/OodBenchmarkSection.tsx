@@ -16,16 +16,18 @@ const PLAIN_CARD_META: Record<string, PlainCardMeta> = {
   'proto-ood': {
     title: 'Brand-new crystal shapes',
     cohortShort: 'n = 285',
-    summary: '3D path physics holds positive R² (+0.243) while pure AI drops below zero.',
+    summary:
+      '3D physics stays positive on heuristic crystal-family folds (+0.243 R²) and stricter StructureMatcher holdouts (+0.203; Fusion +0.195). Pure AI drops below zero.',
     detailTip:
-      'Strict 8-fold holdout across 18 crystal families (0 shared shapes or element mixes; p = 0.0002, grouped p ≤ 0.0012). Stricter StructureMatcher analogue check (14 merged groups) confirms R² = +0.203 (Physics-Only) and +0.195 (PhysMLIP) vs. CHGNet −0.084, CGCNN −0.289, Magpie −0.536 to −0.643.',
+      'The +0.243 R² comes from 8-fold heuristic crystal-family folds (18 families, 0 shared element mixes; p = 0.0002, grouped p ≤ 0.0012), which still leave cross-fold structural analogues. Merging all analogues under StructureMatcher (14 groups, 0 cross-fold matches) gives R² = +0.203 for 3D physics and +0.195 for PhysMLIP Fusion. All pure AI models stay negative (CHGNet −0.084, CGCNN −0.289, Magpie −0.536 to −0.643).',
   },
   'chemsys-ood': {
     title: 'New element mixes (known shapes)',
     cohortShort: 'n = 285',
-    summary: 'Blending 3D physics with ML forces (PhysMLIP) reaches the best error.',
+    summary:
+      'On held-out chemical families, pairing 3D physics with MLIP features lowers error from 1.415 (physics alone) to 1.380 and beats CHGNet (1.455).',
     detailTip:
-      '5-fold holdout across 135 chemical-system groups (n = 285 uncensored). PhysMLIP (R² = +0.557, MAE 1.380) improves MAE over 3D physics alone (1.415) at two-sided p = 0.0304, attenuating to grouped sensitivity p_grp = 0.0744 (full n = 321, 161 groups: p = 0.0024, p_grp = 0.0256).',
+      '5-fold holdout across 135 chemical-system groups (n = 285 uncensored). Combining 3D physics with invariant MLIP features (PhysMLIP: R² = +0.557, MAE 1.380) lowers error below 3D physics alone (1.415; two-sided p = 0.0304, grouped p_grp = 0.0744; full n = 321: p = 0.0024, p_grp = 0.0256) and standalone CHGNet (1.455). Two composition-heavy ablations score lower MAE here (PhysMLIP + Magpie 1.347, Naive 960-D 1.349), with lower R² on unseen shapes.',
   },
   'ea-ood': {
     title: 'Lab hop-energy barrier (Eₐ)',
@@ -81,16 +83,16 @@ export function OodBenchmarkSection() {
           <div className="heading-with-tip">
             <h2 className="section-title">Why standard AI fails on unfamiliar crystal shapes</h2>
             <InfoTooltip
-              ariaLabel="About strict 8-fold unseen crystal structure and chemical system validation"
-              content="Official OBELiX splits share 100% of crystal families between train and test (14/14 in 599 rows; 12/12 in 321 CIFs). Our 8-fold holdout removes all shared crystal shapes AND shared element mixes (out-of-fold R² = 0 uses the pooled mean; fold training mean = −0.124). A stricter StructureMatcher check (14 merged groups) confirms the exact same result: R² = +0.203 / +0.195 for physics vs. −0.084 to −0.643 for pure AI."
+              ariaLabel="About 8-fold crystal-family and StructureMatcher unseen-shape validation"
+              content="Official OBELiX splits share 100% of crystal families between train and test (14/14 in 599 rows; 12/12 in 321 CIFs). Our primary 8-fold split holds out 18 heuristic crystal families and all shared element mixes (R² = +0.243; fold training mean = −0.124), though cross-fold structural analogues still remain. Merging all analogues with StructureMatcher (14 groups, 0 cross-fold matches) gives R² = +0.203 for 3D physics and +0.195 for PhysMLIP Fusion, while every pure AI baseline stays negative (−0.084 to −0.643)."
             />
           </div>
           <span className="plate-meta mono">
-            8-fold unseen shapes · n = {BENCHMARKS.nEvalProtoUnc} · p = {BENCHMARKS.bootstrapP.toFixed(4)}
+            8-fold crystal-family OOD · n = {BENCHMARKS.nEvalProtoUnc} · p = {BENCHMARKS.bootstrapP.toFixed(4)}
           </span>
         </div>
         <p className="section-intro">
-          Standard AI looks strong when test crystals share shapes seen in training. When we test on brand-new crystal shapes, pure AI drops below zero while 3D lithium-path physics stays positive.
+          Standard AI looks strong when test crystals share shapes seen in training. On held-out crystal families, pure AI drops below zero while 3D lithium-path physics stays positive, even under stricter structural-analogue holdouts.
         </p>
 
         <div className="ood-grid">
@@ -316,7 +318,7 @@ export function OodBenchmarkSection() {
             </div>
 
             <div className="chart-takeaway-bar">
-              <strong>Bottom line:</strong> Tracking 3D lithium paths works on crystal shapes never seen in training (R² = +0.243). Pure AI models memorize known families and drop below zero (p = 0.0002).
+              <strong>Bottom line:</strong> 3D lithium-path physics stays positive on heuristic crystal-family folds (R² = +0.243) and on the stricter StructureMatcher structural-analogue holdout (R² = +0.203; Fusion +0.195). Pure AI models drop below zero on both (p = 0.0002).
             </div>
           </div>
 
@@ -396,7 +398,7 @@ export function OodBenchmarkSection() {
                 <div>
                   <div className="glossary-term">OBELiX Audit &amp; StructureMatcher Check</div>
                   <div className="glossary-def">
-                    Public OBELiX CIFs apply symmetry-preserving coordinate perturbations and include 61/321 close-match entries; official splits share 14/14 prototypes (12/12 in 321 CIFs). Merging all raw and ordered pymatgen StructureMatcher(ltol=0.15, stol=0.20, angle_tol=4) analogues yields 14 indivisible groups (catching Li₃N ↔ Li₃P at RMS 0.0100), where Physics-Only (R² = +0.203, MAE 2.048) and PhysMLIP (R² = +0.195, MAE 2.065) stay positive while pure AI drops (−0.084 to −0.643).
+                    Public OBELiX CIFs apply symmetry-preserving coordinate perturbations and include 61/321 close-match entries; official splits share 14/14 prototypes (12/12 in 321 CIFs). Our 18-family heuristic split (R² = +0.243) still contains 1 raw and 21 ordered cross-fold structural-analogue pairs. Merging all raw and ordered pymatgen StructureMatcher(ltol=0.15, stol=0.20, angle_tol=4) analogues yields 14 indivisible groups (catching Li₃N ↔ Li₃P at RMS 0.0100), where Physics-Only (R² = +0.203, MAE 2.048) and PhysMLIP Fusion (R² = +0.195, MAE 2.065) stay positive while all pure AI baselines stay negative (−0.084 to −0.643).
                   </div>
                 </div>
                 <div>

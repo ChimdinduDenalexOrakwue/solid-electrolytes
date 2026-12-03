@@ -185,6 +185,16 @@ export function CrystalPercolationInspector({
   const vLeftPct = Math.max(0, Math.min(100, (selected.vRed / 5) * 100));
   const vRightPct = Math.max(vLeftPct + 2, Math.min(100, (selected.vOx / 5) * 100));
 
+  const isLowBarrier3d = selected.ea3d <= 0.5;
+  const pathRibbonColor = isLowBarrier3d ? '#CBE9DF' : '#F2DDD7';
+  const pathStrokeColor = isLowBarrier3d ? '#16735B' : '#C84B31';
+  const pathSummaryLabel = isLowBarrier3d
+    ? 'Low-barrier 3D path (≤ 0.50 eV)'
+    : `3D path schematic (barrier ${selected.ea3d.toFixed(3)} eV, above 0.50 eV target)`;
+  const sliceTooltipContent = isLowBarrier3d
+    ? `Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. Green bands trace a low-barrier 3D path (≤ 0.50 eV; ${selected.ea3d.toFixed(3)} eV for this crystal). Red diamonds S1 and S2 mark the tightest energy gates.`
+    : `Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. Orange-red bands show a 3D path schematic (barrier ${selected.ea3d.toFixed(3)} eV, above 0.50 eV target). Red diamonds S1 and S2 mark the tightest energy gates.`;
+
   return (
     <div className="inspector-shell">
       {/* Crystal Quick-Selector Strip */}
@@ -242,7 +252,7 @@ export function CrystalPercolationInspector({
               </h3>
               <InfoTooltip
                 ariaLabel="About the 3D lithium path slice"
-                content="Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. Green bands trace open 3D tunnels where Li⁺ ions move (≤ 0.5 eV). Red diamonds S1 and S2 mark the tightest energy gates."
+                content={sliceTooltipContent}
               />
             </div>
 
@@ -269,7 +279,7 @@ export function CrystalPercolationInspector({
           </div>
 
           <p className="plate-caption">
-            Green bands show open 3D tunnels where Li⁺ ions hop across repeating cells; red diamonds S1 and S2 mark the tightest energy gates.
+            {pathSummaryLabel} · {isLowBarrier3d ? 'Green' : 'Orange-red'} bands trace the schematic Li⁺ hop path across repeating cells; red diamonds S1 and S2 mark the tightest energy gates.
           </p>
 
           <div className="slice-svg-frame">
@@ -426,10 +436,10 @@ export function CrystalPercolationInspector({
                 </text>
               </g>
 
-              {/* Layer 2A: Translucent Pine Accessible BVSE Volume Ribbon */}
+              {/* Layer 2A: Translucent Accessible BVSE Volume Ribbon */}
               <path
                 d={projection.horizPath}
-                stroke="#CBE9DF"
+                stroke={pathRibbonColor}
                 strokeWidth="26"
                 strokeLinecap="butt"
                 strokeLinejoin="round"
@@ -438,7 +448,7 @@ export function CrystalPercolationInspector({
               />
               <path
                 d={projection.vertPath}
-                stroke="#CBE9DF"
+                stroke={pathRibbonColor}
                 strokeWidth="20"
                 strokeLinecap="butt"
                 strokeLinejoin="round"
@@ -471,17 +481,17 @@ export function CrystalPercolationInspector({
                 </g>
               ))}
 
-              {/* Layer 2B: Continuous Pine Z^3 Periodic Winding Paths */}
+              {/* Layer 2B: Continuous Z^3 Periodic Winding Paths */}
               <path
                 d={projection.vertPath}
-                stroke="#16735B"
+                stroke={pathStrokeColor}
                 strokeWidth="2.1"
                 strokeDasharray="5 3"
                 fill="none"
               />
               <path
                 d={projection.horizPath}
-                stroke="#16735B"
+                stroke={pathStrokeColor}
                 strokeWidth="2.75"
                 strokeLinecap="square"
                 strokeLinejoin="miter"
@@ -571,7 +581,9 @@ export function CrystalPercolationInspector({
 
                 <rect x="20" y="366" width="696" height="28" rx="2" fill="#FFFFFF" stroke="#DFDDD5" strokeWidth="1" />
                 <text x="368" y="384" textAnchor="middle" fill="#47505E" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                  Open Li⁺ tunnel volume (≤ 0.5 eV): {(selected.vAcc05 * 100).toFixed(1)}% · Host atoms: {frameworkPolyLabel} · Axes: a (1,0,0) &amp; {plane === 'ab' ? 'b (0,1,0)' : 'c (0,0,1)'}
+                  {isLowBarrier3d
+                    ? `Low-barrier 3D path (≤ 0.50 eV) · Accessible vol. (≤ 0.5 eV): ${(selected.vAcc05 * 100).toFixed(1)}% · Host: ${frameworkPolyLabel}`
+                    : `3D path schematic (${selected.ea3d.toFixed(3)} eV, > 0.50 eV target) · Local vol. (≤ 0.5 eV): ${(selected.vAcc05 * 100).toFixed(1)}% · Host: ${frameworkPolyLabel}`}
                 </text>
               </g>
             </svg>
@@ -593,7 +605,7 @@ export function CrystalPercolationInspector({
             </div>
             <div className="winding-cell">
               <span className="winding-axis mono">c-axis · 3D network</span>
-              <span className="winding-val mono pine-val">
+              <span className={`winding-val mono ${isLowBarrier3d ? 'pine-val' : 'risk-val'}`}>
                 {selected.ea3d.toFixed(3)} eV / {selected.rb3d.toFixed(3)} Å
               </span>
             </div>
@@ -688,7 +700,7 @@ export function CrystalPercolationInspector({
               />
               <text
                 x={hopCurve.s1Pt[0]}
-                y={hopCurve.s1Pt[1] - 10}
+                y={Math.max(12, hopCurve.s1Pt[1] - 10)}
                 textAnchor="middle"
                 fill="#A63923"
                 fontSize="9"
@@ -706,7 +718,7 @@ export function CrystalPercolationInspector({
               />
               <text
                 x={hopCurve.s2Pt[0]}
-                y={hopCurve.s2Pt[1] - 10}
+                y={Math.max(12, hopCurve.s2Pt[1] - 10)}
                 textAnchor="middle"
                 fill="#A63923"
                 fontSize="9"

@@ -196,8 +196,8 @@ export function formatAirTierShort(tier: 1 | 2 | 3): string {
 
 export function formatBarrierVerdict(ea3d: number): { label: string; tone: 'pine' | 'cobalt' | 'terracotta' } {
   if (ea3d <= 0.38) return { label: 'Fast 3D tunnel', tone: 'pine' };
-  if (ea3d <= 0.55) return { label: 'Open 3D path', tone: 'cobalt' };
-  return { label: 'High barrier', tone: 'terracotta' };
+  if (ea3d <= 0.5) return { label: 'Low-barrier 3D path', tone: 'cobalt' };
+  return { label: 'Above 0.50 eV target', tone: 'terracotta' };
 }
 
 export function formatGapVerdict(eg: number): { label: string; tone: 'cobalt' | 'pine' } {

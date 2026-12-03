@@ -23,13 +23,13 @@ Most battery AI tests split crystal data at random or by chemical formula. That 
 
 Because train and test share the same crystal shapes, standard AI models look strong by memorizing known families. They do not learn how lithium actually moves.
 
-We fixed this test with a strict 8-fold holdout. No crystal shape and no element mix can appear in both training and test folds. Under this fair test, **every pure AI model drops below zero $R^2$** (worse than guessing the average):
+We fixed this test with an 8-fold holdout across 18 heuristic crystal families (with zero shared element mixes across folds). Under this test, **every pure AI model drops below zero $R^2$** (worse than guessing the average):
 
 - Composition models (`Magpie RF` / `CatBoost`): $R^2 = -0.539$ to $-0.618$
 - 3D crystal graph network (`CGCNN-3D`): $R^2 = -0.415$, rank match $\rho = +0.071$
 - Pretrained atomic-force models (`MACE-MP-0`, `Dual MLIP`, `CHGNet`): $R^2 = -0.150$ to $-0.026$
 
-By contrast, our 3D lithium-path physics stays clearly positive (**$R^2 = +0.243$**, `MAE = 1.979`, $\rho = +0.467$, `AUROC = 0.7035`). Blending 3D physics with compact atomic-force signals (`PhysMLIP`) also stays positive (**$R^2 = +0.221$**, `MAE = 2.027`, $\rho = +0.459$, `AUROC = 0.7028`), beating every pure AI model at $p = 0.0002$.
+By contrast, our 3D lithium-path physics stays clearly positive (**$R^2 = +0.243$**, `MAE = 1.979`, $\rho = +0.467$, `AUROC = 0.7035`), and `PhysMLIP` stays positive too (**$R^2 = +0.221$**, `MAE = 2.027`, $\rho = +0.459$, `AUROC = 0.7028`, $p = 0.0002$ vs. every pure AI model). Because heuristic crystal-family folds still leave some cross-fold structural analogues, we also run a stricter `StructureMatcher` holdout that merges all analogues into 14 groups. On that stricter holdout, 3D physics still reaches **$R^2 = +0.203$** and `PhysMLIP` reaches **$R^2 = +0.195$**, while all pure AI baselines stay negative ($-0.084$ to $-0.643$).
 
 <p align="center">
   <img src="docs/figures/ood_prototype_cliff.svg" alt="Strict unseen-structure generalization cliff: pure ML, GNN, and MLIP models drop to negative R2 relative to pooled mean while 3D Bond-Valence transport physics and Physics-Informed MLIP fusion remain positive" width="100%" />
@@ -70,7 +70,7 @@ Even a single **unfitted physics score** ($\Phi_0$, using zero training labels) 
 
 - **Lab activation energy ($E_a$, `n = 167` conflict-free crystals):** On unseen crystal shapes, `PhysMLIP` leads every metric (**`MAE = 0.179 eV`**, `RMSE = 0.271 eV`, $\rho = +0.728$, $R^2 = +0.328$), beating every pure AI baseline ($p \le 0.0016$, grouped $p_{\text{grp}} \le 0.0100$). Standalone `Physics-Only` is right behind (`0.184 eV`, $\rho = +0.700$, $R^2 = +0.292$, $p \le 0.0084$, $p_{\text{grp}} \le 0.0272$).
 - **Sulfur-free unseen shapes (`n = 191`):** Pure `CHGNet` ($\rho = +0.060$), `CGCNN` ($\rho = +0.005$), and `Magpie` ($\rho = -0.238$) stall. `Physics-Only` (`MAE = 2.089`, $\rho = +0.418$) and `PhysMLIP` (`MAE = 2.179`, $\rho = +0.386$) still rank crystals cleanly.
-- **Unseen element mixes in known shapes (`n = 285`, `135` groups):** `PhysMLIP` reaches `MAE = 1.380` and $R^2 = +0.557$, improving on standalone physics (`1.415`, $p = 0.0304$, grouped $p_{\text{grp}} = 0.0744$; on full `n = 321`, $p = 0.0024$, $p_{\text{grp}} = 0.0256$).
+- **Unseen element mixes in known shapes (`n = 285`, `135` groups):** Pairing 3D physics with invariant MLIP features (`PhysMLIP`) lowers MAE from `1.415` (physics alone) to `1.380` ($R^2 = +0.557$; $p = 0.0304$, grouped $p_{\text{grp}} = 0.0744$; on full `n = 321`, $p = 0.0024$, $p_{\text{grp}} = 0.0256$) and beats standalone `CHGNet` (`1.455`). Two composition-heavy models reach lower MAE here (`PhysMLIP + Magpie` `1.347`, `Naive 960-D` `1.349`), though both have lower $R^2$ on unseen crystal shapes.
 
 <details>
 <summary><strong>Technical details: Rust BVSE parity, OBELiX audit, StructureMatcher &amp; exact bootstrap p-values</strong></summary>

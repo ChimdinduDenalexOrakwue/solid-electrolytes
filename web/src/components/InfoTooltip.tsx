@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { InfoIcon } from './Icons.tsx';
 
 interface InfoTooltipProps {
@@ -22,6 +23,7 @@ export function InfoTooltip({
   const [focused, setFocused] = useState(false);
   const [pinned, setPinned] = useState(false);
   const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLSpanElement | null>(null);
   const tipId = useId();
 
@@ -29,35 +31,60 @@ export function InfoTooltip({
 
   useLayoutEffect(() => {
     if (!open) return;
-    const clampToViewport = () => {
+
+    const positionPopover = () => {
+      const trigger = triggerRef.current ?? wrapRef.current;
       const el = popoverRef.current;
-      if (!el) return;
-      const baseTransform = align === 'center' ? 'translateX(-50%)' : 'translateX(0px)';
-      el.style.transform = baseTransform;
-      const rect = el.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const pad = 12;
-      let dx = 0;
-      if (rect.right > vw - pad) {
-        dx = vw - pad - rect.right;
+      if (!trigger || !el) return;
+
+      const triggerRect = trigger.getBoundingClientRect();
+      const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+      const vh = Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+      const pad = 8;
+      const gap = 8;
+
+      // Measure natural dimensions unconstrained by any prior horizontal edge offset
+      el.style.left = '0px';
+      el.style.top = '0px';
+      const popRect = el.getBoundingClientRect();
+      const popWidth = popRect.width;
+      const popHeight = popRect.height;
+
+      let left: number;
+      if (align === 'right') {
+        left = triggerRect.right - popWidth;
+      } else if (align === 'center') {
+        left = triggerRect.left + triggerRect.width / 2 - popWidth / 2;
+      } else {
+        left = triggerRect.left;
       }
-      if (rect.left + dx < pad) {
-        dx = pad - rect.left;
-      }
-      if (dx !== 0) {
-        el.style.transform =
-          align === 'center' ? `translateX(calc(-50% + ${dx}px))` : `translateX(${dx}px)`;
-      }
+      left = Math.max(pad, Math.min(left, vw - popWidth - pad));
+
+      // Prefer below trigger; automatically flip ABOVE when near the bottom viewport edge
+      const flipAbove = triggerRect.bottom + popHeight + 12 > vh;
+      let top = flipAbove ? triggerRect.top - popHeight - gap : triggerRect.bottom + gap;
+      top = Math.max(pad, Math.min(top, vh - popHeight - pad));
+
+      el.style.left = `${Math.round(left)}px`;
+      el.style.top = `${Math.round(top)}px`;
     };
-    clampToViewport();
-    window.addEventListener('resize', clampToViewport);
-    return () => window.removeEventListener('resize', clampToViewport);
-  }, [open, align]);
+
+    positionPopover();
+    window.addEventListener('resize', positionPopover);
+    window.addEventListener('scroll', positionPopover, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('resize', positionPopover);
+      window.removeEventListener('scroll', positionPopover, { capture: true });
+    };
+  }, [open, align, content, title]);
 
   useEffect(() => {
     if (!open) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+    const handleOutside = (e: Event) => {
+      const target = e.target as Node | null;
+      const inWrap = target ? (wrapRef.current?.contains(target) ?? false) : false;
+      const inPop = target ? (popoverRef.current?.contains(target) ?? false) : false;
+      if (!inWrap && !inPop) {
         setPinned(false);
         setHovered(false);
         setFocused(false);
@@ -71,9 +98,11 @@ export function InfoTooltip({
       }
     };
     document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside, { passive: true });
     document.addEventListener('keydown', handleKey);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
       document.removeEventListener('keydown', handleKey);
     };
   }, [open]);
@@ -86,20 +115,50 @@ export function InfoTooltip({
     .filter(Boolean)
     .join(' ');
 
+  const popoverNode =
+    open && typeof document !== 'undefined'
+      ? createPortal(
+          <span
+            ref={popoverRef}
+            id={tipId}
+            className="info-popover"
+            role="tooltip"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={(e) => {
+              const next = e.relatedTarget as Node | null;
+              if (!wrapRef.current?.contains(next)) {
+                setHovered(false);
+              }
+            }}
+          >
+            {title && <strong className="info-popover-title">{title}</strong>}
+            {content}
+          </span>,
+          document.body
+        )
+      : null;
+
   return (
     <span
       ref={wrapRef}
       className="info-popover-wrap"
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseLeave={(e) => {
+        const next = e.relatedTarget as Node | null;
+        if (!popoverRef.current?.contains(next)) {
+          setHovered(false);
+        }
+      }}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
-        if (!wrapRef.current?.contains(e.relatedTarget as Node | null)) {
+        const next = e.relatedTarget as Node | null;
+        if (!wrapRef.current?.contains(next) && !popoverRef.current?.contains(next)) {
           setFocused(false);
         }
       }}
     >
       <button
+        ref={triggerRef}
         type="button"
         className={triggerClass}
         aria-label={ariaLabel}
@@ -107,18 +166,19 @@ export function InfoTooltip({
         aria-describedby={open ? tipId : undefined}
         onClick={(e) => {
           e.stopPropagation();
-          setPinned((v) => !v);
+          if (pinned) {
+            setPinned(false);
+            setHovered(false);
+            setFocused(false);
+          } else {
+            setPinned(true);
+          }
         }}
       >
         {triggerText && <span>{triggerText}</span>}
         <InfoIcon />
       </button>
-      {open && (
-        <span ref={popoverRef} id={tipId} className={`info-popover ${align}`} role="tooltip">
-          {title && <strong className="info-popover-title">{title}</strong>}
-          {content}
-        </span>
-      )}
+      {popoverNode}
     </span>
   );
 }
