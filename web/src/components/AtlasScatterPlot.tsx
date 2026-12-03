@@ -111,7 +111,7 @@ export function AtlasScatterPlot({
           <span className="scatter-legend-item desktop-only-inline-flex">
             <span className="legend-sq pareto" />
             <span>
-              Target window (E<sub>a</sub> ≤ 0.45 eV, E<sub>hull</sub> ≤ 20 meV/atom)
+              Best zone (E<sub>a</sub> ≤ 0.45 eV, E<sub>hull</sub> ≤ 20 meV/atom)
             </span>
           </span>
         </div>
@@ -162,7 +162,7 @@ export function AtlasScatterPlot({
             letterSpacing="0.06em"
             fontFamily="IBM Plex Mono, monospace"
           >
-            TARGET ZONE
+            BEST ZONE (FAST + STABLE)
           </text>
 
           {/* Grid lines */}
@@ -257,7 +257,7 @@ export function AtlasScatterPlot({
             fontWeight="500"
             fontFamily="Instrument Sans, sans-serif"
           >
-            3D Bond-Valence Barrier Eₐ (eV) ← faster Li⁺ diffusion
+            3D Lithium Hop Barrier Eₐ (eV) ← easier for Li⁺ to move
           </text>
           <text
             x={16}
@@ -269,7 +269,7 @@ export function AtlasScatterPlot({
             fontFamily="Instrument Sans, sans-serif"
             transform={`rotate(-90 16 ${dPad.top + dPlotH / 2})`}
           >
-            DFT Hull Energy (meV/atom)
+            Stability Energy E_hull (meV/atom)
           </text>
 
           {/* Non-matching points first (dimmed, still clickable) */}

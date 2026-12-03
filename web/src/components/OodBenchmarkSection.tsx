@@ -1,16 +1,56 @@
+import { useState } from 'react';
 import rawBenchmarks from '../data/benchmarks.json';
 import type { BenchmarkData } from '../data/types.ts';
 import { InfoTooltip } from './InfoTooltip.tsx';
 
 const BENCHMARKS = rawBenchmarks as unknown as BenchmarkData;
 
+interface PlainCardMeta {
+  title: string;
+  cohortShort: string;
+  summary: string;
+  detailTip: string;
+}
+
+const PLAIN_CARD_META: Record<string, PlainCardMeta> = {
+  'proto-ood': {
+    title: 'Brand-new crystal shapes',
+    cohortShort: 'n = 285',
+    summary: '3D path physics holds positive R² (+0.243) while pure AI drops below zero.',
+    detailTip:
+      'Strict 8-fold holdout across 18 crystal families (0 shared shapes or element mixes; p = 0.0002, grouped p ≤ 0.0012). Stricter StructureMatcher analogue check (14 merged groups) confirms R² = +0.203 (Physics-Only) and +0.195 (PhysMLIP) vs. CHGNet −0.084, CGCNN −0.289, Magpie −0.536 to −0.643.',
+  },
+  'chemsys-ood': {
+    title: 'New element mixes (known shapes)',
+    cohortShort: 'n = 285',
+    summary: 'Blending 3D physics with ML forces (PhysMLIP) reaches the best error.',
+    detailTip:
+      '5-fold holdout across 135 chemical-system groups (n = 285 uncensored). PhysMLIP (R² = +0.557, MAE 1.380) improves MAE over 3D physics alone (1.415) at two-sided p = 0.0304, attenuating to grouped sensitivity p_grp = 0.0744 (full n = 321, 161 groups: p = 0.0024, p_grp = 0.0256).',
+  },
+  'ea-ood': {
+    title: 'Lab hop-energy barrier (Eₐ)',
+    cohortShort: 'n = 167',
+    summary: 'PhysMLIP predicts real lab energy barriers best on unseen shapes.',
+    detailTip:
+      'Strictly provenance-conflict-free OBELiX–Laskowski cohort (n = 167 across 101 chemical systems; 36 conflicting entries excluded). PhysMLIP leads (MAE 0.179 eV, ρ = +0.728, R² = +0.328; p ≤ 0.0016, p_grp ≤ 0.0100 vs. all pure ML/GNN/MLIP baselines); Physics-Only is close behind (0.184 eV, ρ = +0.700, R² = +0.292; p ≤ 0.0084, p_grp ≤ 0.0272). StructureMatcher OOD holds PhysMLIP at 0.179 eV, ρ = +0.711, R² = +0.318.',
+  },
+  'nonsulfide-ood': {
+    title: 'Sulfur-free unseen shapes',
+    cohortShort: 'n = 191',
+    summary: '3D physics still ranks sulfur-free crystals cleanly where CHGNet flattens.',
+    detailTip:
+      'Non-sulfide subset (n = 191 uncensored) under strict unseen-structure holdout: Physics-Only achieves ρ = +0.418, MAE 2.089 (PhysMLIP ρ = +0.386, MAE 2.179) vs. CHGNet ρ = +0.060, CGCNN ρ = +0.005, and Magpie ρ = −0.238.',
+  },
+};
+
 export function OodBenchmarkSection() {
+  const [techOpen, setTechOpen] = useState(false);
   const models = BENCHMARKS.oodCliffModels;
 
-  // Desktop diverging bar SVG geometry (716 x 296)
+  // Desktop diverging bar SVG geometry (716 x 288)
   // Range: R^2 from -0.60 to +0.35 centered on R^2 = 0.0
   const dW = 716;
-  const dH = 296;
+  const dH = 288;
   const dLabelW = 198;
   const dRightPad = 86;
   const dPlotLeft = dLabelW;
@@ -39,29 +79,37 @@ export function OodBenchmarkSection() {
       <div className="container">
         <div className="section-header-row">
           <div className="heading-with-tip">
-            <h2 className="section-title">What happens on unseen crystal structures?</h2>
+            <h2 className="section-title">Why standard AI fails on unfamiliar crystal shapes</h2>
             <InfoTooltip
               ariaLabel="About strict 8-fold unseen crystal structure and chemical system validation"
-              content="Primary 8-fold OOD splits on OBELiX (public CIFs with symmetry-preserving coordinate perturbations and 61/321 close-match entries) group structures by 18 heuristic crystal-family labels while excluding any shared chemical system (out-of-fold R² = 0 uses the pooled evaluation mean; fold training mean yields −0.124). A stricter 8-fold pymatgen StructureMatcher anonymous structural-analogue sensitivity (14 merged groups, zero cross-fold analogues incl. Li₃N ↔ Li₃P) confirms positive physics generalization (R² = +0.203 / +0.195 vs. CHGNet −0.084, CGCNN −0.289, Magpie −0.536 to −0.643)."
+              content="Official OBELiX splits share 100% of crystal families between train and test (14/14 in 599 rows; 12/12 in 321 CIFs). Our 8-fold holdout removes all shared crystal shapes AND shared element mixes (out-of-fold R² = 0 uses the pooled mean; fold training mean = −0.124). A stricter StructureMatcher check (14 merged groups) confirms the exact same result: R² = +0.203 / +0.195 for physics vs. −0.084 to −0.643 for pure AI."
             />
           </div>
           <span className="plate-meta mono">
-            8-fold Unseen Structures &amp; Chemical Systems · n = {BENCHMARKS.nEvalProtoUnc} · p = {BENCHMARKS.bootstrapP.toFixed(4)}
+            8-fold unseen shapes · n = {BENCHMARKS.nEvalProtoUnc} · p = {BENCHMARKS.bootstrapP.toFixed(4)}
           </span>
         </div>
+        <p className="section-intro">
+          Standard AI looks strong when test crystals share shapes seen in training. When we test on brand-new crystal shapes, pure AI drops below zero while 3D lithium-path physics stays positive.
+        </p>
 
         <div className="ood-grid">
           {/* Left Card: Horizontal Diverging Bar Chart centered at R^2 = 0.0 */}
           <div className="plate ood-chart-card">
             <div className="bench-card-header">
-              <h3 className="bench-card-title">
-                The Structural Generalization Cliff · Unseen-Structure R²
-              </h3>
-              <span className="plate-meta mono">pooled mean R² = 0 · dashed: fold mean −0.124</span>
+              <div>
+                <h3 className="bench-card-title">
+                  Predicting Lithium Flow on Brand-New Crystal Shapes (R²)
+                </h3>
+                <p className="bench-card-sub">
+                  Above 0 beats guessing the average. Below 0 is worse than guessing.{' '}
+                  <span className="plate-meta mono">(dashed: fold mean −0.124)</span>
+                </p>
+              </div>
             </div>
 
-            {/* Desktop SVG (716 x 296) */}
-            <div className="desktop-only-block">
+            {/* Desktop SVG (716 x 288) */}
+            <div className="desktop-only-block ood-svg-wrap">
               <svg
                 viewBox={`0 0 ${dW} ${dH}`}
                 width="100%"
@@ -70,15 +118,15 @@ export function OodBenchmarkSection() {
                 aria-label="Diverging horizontal bar chart showing positive R-squared for 3D Transport Physics (+0.243), Physics-Informed MLIP (+0.221), and Unfitted Physics Phi_0 (+0.154) versus negative R-squared relative to pooled mean for CHGNet (-0.026), MACE-MP-0 (-0.150), CGCNN-3D (-0.415), and Magpie RF (-0.539), with dashed fold-training-mean reference at -0.124"
               >
                 {/* Background subtle bands */}
-                <rect x={dPlotLeft} y="24" width={dZeroX - dPlotLeft} height="240" fill="#FAF0ED" fillOpacity="0.45" />
-                <rect x={dZeroX} y="24" width={dPlotLeft + dPlotW - dZeroX} height="240" fill="#EBF6F2" fillOpacity="0.45" />
+                <rect x={dPlotLeft} y="22" width={dZeroX - dPlotLeft} height="238" fill="#FAF0ED" fillOpacity="0.45" />
+                <rect x={dZeroX} y="22" width={dPlotLeft + dPlotW - dZeroX} height="238" fill="#EBF6F2" fillOpacity="0.45" />
 
                 {/* Top zone tags */}
-                <text x={dPlotLeft + 8} y="16" fill="#A63923" fontSize="9.5" fontWeight="600" letterSpacing="0.05em" fontFamily="IBM Plex Mono, monospace">
-                  NEGATIVE R² · BELOW POOLED MEAN
+                <text x={dPlotLeft + 8} y="15" fill="#A63923" fontSize="9.5" fontWeight="600" letterSpacing="0.05em" fontFamily="IBM Plex Mono, monospace">
+                  WORSE THAN AVERAGE (R² &lt; 0)
                 </text>
-                <text x={dZeroX + 8} y="16" fill="#16735B" fontSize="9.5" fontWeight="600" letterSpacing="0.05em" fontFamily="IBM Plex Mono, monospace">
-                  POSITIVE R² · GENERALIZES
+                <text x={dZeroX + 8} y="15" fill="#16735B" fontSize="9.5" fontWeight="600" letterSpacing="0.05em" fontFamily="IBM Plex Mono, monospace">
+                  WORKS ON NEW SHAPES (R² &gt; 0)
                 </text>
 
                 {/* Vertical ticks */}
@@ -86,16 +134,16 @@ export function OodBenchmarkSection() {
                   <g key={`dt-${t}`}>
                     <line
                       x1={dX(t)}
-                      y1="24"
+                      y1="22"
                       x2={dX(t)}
-                      y2="264"
+                      y2="260"
                       stroke={t === 0 ? '#14181F' : '#DFDDD5'}
                       strokeWidth={t === 0 ? '1.35' : '0.85'}
                       strokeDasharray={t === 0 ? undefined : '2.5 2.5'}
                     />
                     <text
                       x={dX(t)}
-                      y="282"
+                      y="278"
                       textAnchor="middle"
                       fill={t === 0 ? '#14181F' : '#646E7D'}
                       fontSize="10"
@@ -110,9 +158,9 @@ export function OodBenchmarkSection() {
                 {/* Fold-training-mean baseline line (R^2 = -0.124) */}
                 <line
                   x1={dX(BENCHMARKS.foldTrainMeanR2)}
-                  y1="24"
+                  y1="22"
                   x2={dX(BENCHMARKS.foldTrainMeanR2)}
-                  y2="264"
+                  y2="260"
                   stroke="#646E7D"
                   strokeWidth="1.15"
                   strokeDasharray="4 3"
@@ -121,9 +169,9 @@ export function OodBenchmarkSection() {
                 {/* Dashed OOD Cliff Divider between physics and ML rows */}
                 <line
                   x1="0"
-                  y1="130"
+                  y1="128"
                   x2={dW}
-                  y2="130"
+                  y2="128"
                   stroke="#C84B31"
                   strokeOpacity="0.45"
                   strokeWidth="1"
@@ -132,7 +180,7 @@ export function OodBenchmarkSection() {
 
                 {/* Bars */}
                 {models.map((m, idx) => {
-                  const rowY = idx < 3 ? 36 + idx * 31 : 142 + (idx - 3) * 31;
+                  const rowY = idx < 3 ? 34 + idx * 31 : 140 + (idx - 3) * 31;
                   const barH = 16;
                   const isPos = m.r2 >= 0;
                   const xStart = isPos ? dZeroX : dX(m.r2);
@@ -266,37 +314,106 @@ export function OodBenchmarkSection() {
                 })}
               </svg>
             </div>
+
+            <div className="chart-takeaway-bar">
+              <strong>Bottom line:</strong> Tracking 3D lithium paths works on crystal shapes never seen in training (R² = +0.243). Pure AI models memorize known families and drop below zero (p = 0.0002).
+            </div>
           </div>
 
-          {/* Right Companion Card: Across All Generalization Tests */}
+          {/* Right Companion Card: Four Strict Generalization Tests */}
           <div className="plate ood-summary-card">
             <div className="bench-card-header">
               <div className="plate-title-with-tip">
-                <h3 className="bench-card-title">All Generalization Tests</h3>
+                <h3 className="bench-card-title">Four Strict Generalization Tests</h3>
                 <InfoTooltip
                   align="right"
-                  ariaLabel="About PhysMLIP, two-sided bootstrap tests, and activation energy benchmarks"
-                  content="All p-values are conservative two-sided paired 5,000-bootstrap tests (seed=2026) across 135 unique chemical-system groups in uncensored n = 285 (161 in full n = 321). On chemical-system holdout (n = 285), PhysMLIP improves MAE over 3D physics alone at sample-level two-sided p = 0.030, attenuating to grouped sensitivity p = 0.074 (full n = 321: p = 0.0024, grouped p = 0.026). Activation energies use the strictly provenance-conflict-free OBELiX–Laskowski cohort (n = 167, zero space-group/ICSD/conductivity conflicts; StructureMatcher OOD sensitivity: 0.179 eV MAE, ρ = +0.711, R² = +0.318)."
+                  ariaLabel="About bootstrap tests and strict crystal holdouts"
+                  content="Every p-value uses two-sided paired 5,000-bootstrap resampling (seed = 2026) plus whole-chemical-system grouped checks across 135 chemical systems in n = 285 (161 in full n = 321). Open Technical details below for full tables and tolerances."
                 />
               </div>
-              <span className="plate-meta mono">5,000-bootstrap</span>
+              <span className="plate-meta mono">OBELiX + Laskowski</span>
             </div>
 
             <div className="ood-companion-list">
-              {BENCHMARKS.companionCards.map((card) => (
-                <div key={card.id} className={`ood-companion-item tone-${card.tone}`}>
-                  <div className="ood-companion-head">
-                    <span className="ood-companion-title">{card.title}</span>
-                    <span className="ood-companion-cohort mono">{card.cohort}</span>
+              {BENCHMARKS.companionCards.map((card) => {
+                const plain = PLAIN_CARD_META[card.id];
+                return (
+                  <div key={card.id} className={`ood-companion-item tone-${card.tone}`}>
+                    <div className="ood-companion-head">
+                      <span className="ood-companion-title-wrap">
+                        <span className="ood-companion-title">{plain ? plain.title : card.title}</span>
+                        <InfoTooltip
+                          align="right"
+                          ariaLabel={`Technical details for ${plain ? plain.title : card.title}`}
+                          content={plain ? plain.detailTip : card.comparison}
+                        />
+                      </span>
+                      <span className="ood-companion-cohort mono">
+                        {plain ? plain.cohortShort : card.cohort}
+                      </span>
+                    </div>
+                    <div className={`ood-companion-stat mono tone-${card.tone}`}>
+                      {card.primaryStat}
+                    </div>
+                    <div className="ood-companion-summary">
+                      {plain ? plain.summary : card.comparison}
+                    </div>
                   </div>
-                  <div className={`ood-companion-stat mono tone-${card.tone}`}>
-                    {card.primaryStat}
-                  </div>
-                  <div className="ood-companion-comp mono">{card.comparison}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
+        </div>
+
+        {/* Collapsible Technical Details & Statistical Caveats Drawer */}
+        <div className="tech-drawer-card">
+          <button
+            type="button"
+            className="drawer-trigger tech-drawer-trigger"
+            aria-expanded={techOpen}
+            onClick={() => setTechOpen((v) => !v)}
+          >
+            <span className="tech-drawer-label">
+              <span className="mono tech-drawer-kicker">TECHNICAL DETAILS</span>
+              <span className="tech-drawer-sub">
+                BVSE solver, OBELiX disorder stats, StructureMatcher tolerances &amp; exact p-values
+              </span>
+            </span>
+            <span className="drawer-icon" aria-hidden="true">
+              {techOpen ? '−' : '+'}
+            </span>
+          </button>
+
+          {techOpen && (
+            <div className="drawer-body">
+              <div className="tech-details-grid">
+                <div>
+                  <div className="glossary-term">Rust 3D BVSE &amp; Disorder Handling</div>
+                  <div className="glossary-def">
+                    Our pure-Rust engine computes Adams–Rao softBV energy grids weighted by partial site occupancies, then runs exact ℤ³ winding-vector Union-Find percolation. It solves all 321/321 OBELiX crystals (including 249/321 disordered CIFs where ordered tools fail) and all 534 DFT crystals with 0 NaNs (r = 0.9942, ρ = 0.9894, median |ΔEₐ| = 0.0278 eV vs. BVlain).
+                  </div>
+                </div>
+                <div>
+                  <div className="glossary-term">OBELiX Audit &amp; StructureMatcher Check</div>
+                  <div className="glossary-def">
+                    Public OBELiX CIFs apply symmetry-preserving coordinate perturbations and include 61/321 close-match entries; official splits share 14/14 prototypes (12/12 in 321 CIFs). Merging all raw and ordered pymatgen StructureMatcher(ltol=0.15, stol=0.20, angle_tol=4) analogues yields 14 indivisible groups (catching Li₃N ↔ Li₃P at RMS 0.0100), where Physics-Only (R² = +0.203, MAE 2.048) and PhysMLIP (R² = +0.195, MAE 2.065) stay positive while pure AI drops (−0.084 to −0.643).
+                  </div>
+                </div>
+                <div>
+                  <div className="glossary-term">Exact Paired &amp; Grouped Bootstrap p-Values</div>
+                  <div className="glossary-def">
+                    Two-sided 5,000-bootstrap tests (seed = 2026) on Prototype-OOD (n = 285, 135 chemsys groups) confirm PhysMLIP beats every pure ML/GNN/MLIP baseline at p = 0.0002 (grouped p_grp ≤ 0.0012). On Chemsys-OOD (n = 285), PhysMLIP beats Physics-Only at p = 0.0304 (p_grp = 0.0744; full n = 321, 161 groups: p = 0.0024, p_grp = 0.0256).
+                  </div>
+                </div>
+                <div>
+                  <div className="glossary-term">Conflict-Free Activation Energy (n = 167)</div>
+                  <div className="glossary-def">
+                    Strict provenance matching between OBELiX and Laskowski excludes 36 entries with space-group, ICSD, or conductivity mismatches, leaving 167 clean crystals across 101 chemical systems. On unseen shapes, PhysMLIP achieves MAE 0.179 eV, ρ = +0.728, R² = +0.328 (p ≤ 0.0016, p_grp ≤ 0.0100 vs. every pure ML baseline) and Physics-Only reaches 0.184 eV, ρ = +0.700, R² = +0.292 (p ≤ 0.0084, p_grp ≤ 0.0272).
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

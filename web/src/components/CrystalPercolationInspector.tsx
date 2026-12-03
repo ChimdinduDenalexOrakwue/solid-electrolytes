@@ -62,10 +62,10 @@ export function CrystalPercolationInspector({
       if (plane === 'ac') {
         return [x0 + (fx + cellShift) * cellW, y0 + (1 - fz) * cellH];
       }
-      // Isometric 3D Z^3 projection across 2x1 cells
+      // Isometric 3D Z^3 projection across 2x1 cells (kept above bottom callout tray)
       const u = fx + cellShift * 0.92;
       const sx = 128 + u * 238 + fy * 78;
-      const sy = 296 - fz * 194 - fy * 42 + fx * 12;
+      const sy = 276 - fz * 178 - fy * 36 + fx * 10;
       return [sx, sy];
     };
 
@@ -123,8 +123,8 @@ export function CrystalPercolationInspector({
       .map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
       .join(' ');
 
-    const vertTopY = plane === '3d' ? 68 : y0;
-    const vertBotY = plane === '3d' ? 326 : y0 + cellH;
+    const vertTopY = plane === '3d' ? 62 : y0;
+    const vertBotY = plane === '3d' ? 298 : y0 + cellH;
     const vertPath = `M${(pB[0] - 8).toFixed(1)} ${vertBotY} L${pB[0].toFixed(1)} ${pB[1].toFixed(1)} L${s2[0].toFixed(1)} ${s2[1].toFixed(1)} L${(s2[0] + 10).toFixed(1)} ${vertTopY}`;
 
     return { polyhedra, liNodes, horizPath, vertPath, s1, s2, x0, cellW, y0, cellH };
@@ -238,11 +238,11 @@ export function CrystalPercolationInspector({
           <div className="slice-plate-header">
             <div className="plate-title-with-tip">
               <h3 className="plate-title">
-                Periodic 3D Percolation Slice · <ChemFormula ascii={selected.formulaAscii} />
+                3D Lithium Path Slice · <ChemFormula ascii={selected.formulaAscii} />
               </h3>
               <InfoTooltip
-                ariaLabel="About periodic 3D crystal-lattice percolation"
-                content="Layer 1 renders the 2×1 periodic crystal framework; Layer 2 overlays the accessible Bond-Valence (BVSE) ion volume (≤ 0.5 eV) and continuous 3D crystal-lattice pathways passing through rate-limiting terracotta saddle bottlenecks."
+                ariaLabel="About the 3D lithium path slice"
+                content="Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. Green bands trace open 3D tunnels where Li⁺ ions move (≤ 0.5 eV). Red diamonds S1 and S2 mark the tightest energy gates."
               />
             </div>
 
@@ -268,16 +268,20 @@ export function CrystalPercolationInspector({
             </div>
           </div>
 
+          <p className="plate-caption">
+            Green bands show open 3D tunnels where Li⁺ ions hop across repeating cells; red diamonds S1 and S2 mark the tightest energy gates.
+          </p>
+
           <div className="slice-svg-frame">
             <svg
-              viewBox="0 0 736 384"
+              viewBox="0 0 736 412"
               width="100%"
               style={{ display: 'block' }}
               role="img"
               aria-label={`2-layer crystallographic periodic winding-vector percolation slice for ${selected.formula} in ${plane} plane`}
             >
               {/* Warm-paper crystal stage */}
-              <rect x="0.5" y="0.5" width="735" height="383" rx="2" fill="#FAF9F6" stroke="#EAE8E0" />
+              <rect x="0.5" y="0.5" width="735" height="411" rx="2" fill="#FAF9F6" stroke="#EAE8E0" />
 
               {plane !== '3d' ? (
                 <>
@@ -302,8 +306,8 @@ export function CrystalPercolationInspector({
                     strokeDasharray="4 3"
                   />
                   <text
-                    x={projection.x0 + 10}
-                    y={projection.y0 - 10}
+                    x={projection.x0 + 8}
+                    y={projection.y0 - 11}
                     fill="#14181F"
                     fontSize="10"
                     fontWeight="600"
@@ -313,20 +317,20 @@ export function CrystalPercolationInspector({
                     UNIT CELL (0, 0)
                   </text>
                   <text
-                    x={projection.x0 + projection.cellW + 10}
-                    y={projection.y0 - 10}
+                    x={projection.x0 + projection.cellW + 8}
+                    y={projection.y0 - 11}
                     fill="#646E7D"
                     fontSize="10"
                     fontWeight="500"
                     letterSpacing="0.06em"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    PERIODIC IMAGE (+1, 0)
+                    NEXT CELL (+1, 0)
                   </text>
                   {/* Axis dimension annotations */}
                   <text
                     x={projection.x0 + projection.cellW / 2}
-                    y={projection.y0 + projection.cellH + 20}
+                    y={projection.y0 + projection.cellH + 18}
                     textAnchor="middle"
                     fill="#646E7D"
                     fontSize="10"
@@ -336,13 +340,13 @@ export function CrystalPercolationInspector({
                   </text>
                   <text
                     x={projection.x0 + projection.cellW * 1.5}
-                    y={projection.y0 + projection.cellH + 20}
+                    y={projection.y0 + projection.cellH + 18}
                     textAnchor="middle"
                     fill="#646E7D"
                     fontSize="10"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    a (+1 image)
+                    a (+1 repeat)
                   </text>
                   <text
                     x={22}
@@ -362,53 +366,65 @@ export function CrystalPercolationInspector({
                 <>
                   {/* Isometric 3D Periodic Supercell Box */}
                   <polygon
-                    points="128,296 366,308 444,266 206,254"
+                    points="128,276 366,286 444,250 206,240"
                     fill="#FFFFFF"
                     stroke="#C7C4B8"
                     strokeWidth="1"
                   />
                   <polygon
-                    points="366,308 604,320 682,278 444,266"
+                    points="366,286 604,296 682,260 444,250"
                     fill="#F4F2EC"
                     stroke="#C7C4B8"
                     strokeWidth="1"
                     strokeDasharray="3 2.5"
                   />
                   <polygon
-                    points="128,102 366,114 366,308 128,296"
+                    points="128,98 366,108 366,286 128,276"
                     fill="#FFFFFF"
                     fillOpacity="0.45"
                     stroke="#14181F"
                     strokeWidth="1.2"
                   />
                   <polygon
-                    points="366,114 604,126 604,320 366,308"
+                    points="366,108 604,118 604,296 366,286"
                     fill="#FAF9F6"
                     fillOpacity="0.4"
                     stroke="#9AA3B0"
                     strokeWidth="1.1"
                     strokeDasharray="4 3"
                   />
-                  <line x1="206" y1="60" x2="206" y2="254" stroke="#C7C4B8" strokeWidth="0.9" strokeDasharray="3 3" />
-                  <line x1="444" y1="72" x2="444" y2="266" stroke="#C7C4B8" strokeWidth="0.9" strokeDasharray="3 3" />
+                  <line x1="206" y1="62" x2="206" y2="240" stroke="#C7C4B8" strokeWidth="0.9" strokeDasharray="3 3" />
+                  <line x1="444" y1="72" x2="444" y2="250" stroke="#C7C4B8" strokeWidth="0.9" strokeDasharray="3 3" />
                   <polygon
-                    points="128,102 366,114 444,72 206,60"
+                    points="128,98 366,108 444,72 206,62"
                     fill="none"
                     stroke="#14181F"
                     strokeWidth="1.1"
                   />
                   <polygon
-                    points="366,114 604,126 682,84 444,72"
+                    points="366,108 604,118 682,82 444,72"
                     fill="none"
                     stroke="#9AA3B0"
                     strokeWidth="1"
                     strokeDasharray="4 3"
                   />
-                  <text x="132" y="48" fill="#14181F" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                    3D PERIODIC CRYSTAL SUPERCELL (2×1×1)
+                  <text x="52" y="34" fill="#14181F" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                    3D REPEATING CRYSTAL BOX (2×1×1)
                   </text>
                 </>
               )}
+
+              {/* Compact Top-Right Legend */}
+              <g>
+                <rect x="528" y="24" width="8" height="8" fill="#16735B" />
+                <text x="541" y="31.5" fill="#47505E" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                  Li⁺ site
+                </text>
+                <polygon points="602,24 607,28.5 602,33 597,28.5" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.4" />
+                <text x="612" y="31.5" fill="#A63923" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                  Gate (S1/S2)
+                </text>
+              </g>
 
               {/* Layer 2A: Translucent Pine Accessible BVSE Volume Ribbon */}
               <path
@@ -486,69 +502,76 @@ export function CrystalPercolationInspector({
                 />
               ))}
 
-              {/* Directional Periodic Path Badges */}
-              <g>
-                <rect x="556" y="72" width="116" height="21" rx="2" fill="#EBF6F2" stroke="#16735B" strokeWidth="1" />
-                <text x="614" y="86" textAnchor="middle" fill="#16735B" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  a-axis (1,0,0)
-                </text>
-                <rect x="64" y="72" width="116" height="21" rx="2" fill="#EBF6F2" stroke="#16735B" strokeWidth="1" />
-                <text x="122" y="86" textAnchor="middle" fill="#16735B" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  {plane === 'ab' ? 'b-axis (0,1,0)' : 'c-axis (0,0,1)'}
-                </text>
-              </g>
-
-              {/* Accessible Volume Chip */}
-              <g>
-                <rect x="424" y="346" width="296" height="24" rx="2" fill="#FFFFFF" stroke="#DFDDD5" strokeWidth="1" />
-                <text x="572" y="361.5" textAnchor="middle" fill="#47505E" fontSize="9.4" fontFamily="IBM Plex Mono, monospace">
-                  Accessible vol. (≤0.5 eV): {(selected.vAcc05 * 100).toFixed(1)}% · {frameworkPolyLabel} host
-                </text>
-              </g>
-
-              {/* Terracotta Saddle Bottleneck Diamonds + Callouts S1 & S2 */}
+              {/* Terracotta Saddle Bottleneck Diamonds + Compact Inline S1 / S2 Tags */}
               <g>
                 <polygon
-                  points={`${projection.s1[0]},${projection.s1[1] - 8} ${projection.s1[0] + 8},${projection.s1[1]} ${projection.s1[0]},${projection.s1[1] + 8} ${projection.s1[0] - 8},${projection.s1[1]}`}
+                  points={`${projection.s1[0]},${projection.s1[1] - 8.5} ${projection.s1[0] + 8.5},${projection.s1[1]} ${projection.s1[0]},${projection.s1[1] + 8.5} ${projection.s1[0] - 8.5},${projection.s1[1]}`}
                   fill="#FAF0ED"
                   stroke="#C84B31"
                   strokeWidth="2"
                 />
+                <rect
+                  x={projection.s1[0] + 11}
+                  y={projection.s1[1] - 9}
+                  width="24"
+                  height="17"
+                  rx="2"
+                  fill="#C84B31"
+                />
+                <text
+                  x={projection.s1[0] + 23}
+                  y={projection.s1[1] + 3}
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontSize="9.2"
+                  fontWeight="700"
+                  fontFamily="IBM Plex Mono, monospace"
+                >
+                  S1
+                </text>
+
                 <polygon
-                  points={`${projection.s2[0]},${projection.s2[1] - 8} ${projection.s2[0] + 8},${projection.s2[1]} ${projection.s2[0]},${projection.s2[1] + 8} ${projection.s2[0] - 8},${projection.s2[1]}`}
+                  points={`${projection.s2[0]},${projection.s2[1] - 8.5} ${projection.s2[0] + 8.5},${projection.s2[1]} ${projection.s2[0]},${projection.s2[1] + 8.5} ${projection.s2[0] - 8.5},${projection.s2[1]}`}
                   fill="#FAF0ED"
                   stroke="#C84B31"
                   strokeWidth="2"
                 />
-
-                {/* S1 Callout Box */}
-                <line
-                  x1={projection.s1[0]}
-                  y1={projection.s1[1] + 10}
-                  x2={420}
-                  y2={272}
-                  stroke="#C84B31"
-                  strokeWidth="1"
-                  strokeDasharray="2.5 2"
+                <rect
+                  x={projection.s2[0] - 35}
+                  y={projection.s2[1] - 9}
+                  width="24"
+                  height="17"
+                  rx="2"
+                  fill="#C84B31"
                 />
-                <rect x="348" y="262" width="332" height="22" rx="2" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.05" />
-                <text x="514" y="276.5" textAnchor="middle" fill="#A63923" fontSize="9.3" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  Saddle S1 · {selected.ea1d.toFixed(3)} eV (1D bottleneck {selected.rb1d.toFixed(3)} Å)
+                <text
+                  x={projection.s2[0] - 23}
+                  y={projection.s2[1] + 3}
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontSize="9.2"
+                  fontWeight="700"
+                  fontFamily="IBM Plex Mono, monospace"
+                >
+                  S2
+                </text>
+              </g>
+
+              {/* Dedicated Collision-Free Bottom Summary Tray (y: 332..398) */}
+              <g>
+                <rect x="20" y="330" width="340" height="28" rx="2" fill="#FAF0ED" stroke="#E2B9AF" strokeWidth="1" />
+                <text x="190" y="348" textAnchor="middle" fill="#A63923" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                  Gate S1 · {selected.ea1d.toFixed(3)} eV (1D width {selected.rb1d.toFixed(3)} Å)
                 </text>
 
-                {/* S2 Callout Box */}
-                <line
-                  x1={projection.s2[0]}
-                  y1={projection.s2[1] - 10}
-                  x2={336}
-                  y2={106}
-                  stroke="#C84B31"
-                  strokeWidth="1"
-                  strokeDasharray="2.5 2"
-                />
-                <rect x="186" y="92" width="332" height="22" rx="2" fill="#FAF0ED" stroke="#C84B31" strokeWidth="1.05" />
-                <text x="352" y="106.5" textAnchor="middle" fill="#A63923" fontSize="9.3" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                  Saddle S2 · {selected.ea3d.toFixed(3)} eV (3D bottleneck {selected.rb3d.toFixed(3)} Å)
+                <rect x="376" y="330" width="340" height="28" rx="2" fill="#FAF0ED" stroke="#E2B9AF" strokeWidth="1" />
+                <text x="546" y="348" textAnchor="middle" fill="#A63923" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                  Gate S2 · {selected.ea3d.toFixed(3)} eV (3D width {selected.rb3d.toFixed(3)} Å)
+                </text>
+
+                <rect x="20" y="366" width="696" height="28" rx="2" fill="#FFFFFF" stroke="#DFDDD5" strokeWidth="1" />
+                <text x="368" y="384" textAnchor="middle" fill="#47505E" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                  Open Li⁺ tunnel volume (≤ 0.5 eV): {(selected.vAcc05 * 100).toFixed(1)}% · Host atoms: {frameworkPolyLabel} · Axes: a (1,0,0) &amp; {plane === 'ab' ? 'b (0,1,0)' : 'c (0,0,1)'}
                 </text>
               </g>
             </svg>
@@ -582,9 +605,12 @@ export function CrystalPercolationInspector({
           {/* Card 1: Li+ Hop Energy Landscape (388 x 190 SVG) */}
           <div className="plate hop-landscape-card">
             <div className="slice-plate-header compact-header">
-              <h3 className="plate-title">Li⁺ Hop Energy Landscape</h3>
-              <span className="plate-meta mono">Bond-Valence (eV)</span>
+              <h3 className="plate-title">Li⁺ Hop Energy Hills</h3>
+              <span className="plate-meta mono">Lower peak = faster Li⁺</span>
             </div>
+            <p className="plate-caption compact-caption">
+              Energy hills a Li⁺ ion climbs between crystal sites. Under 0.50 eV is fast.
+            </p>
 
             <svg
               viewBox={`0 0 ${hopCurve.w} ${hopCurve.h}`}
@@ -614,9 +640,9 @@ export function CrystalPercolationInspector({
                 strokeDasharray="4 3"
               />
               <text
-                x={hopCurve.w - hopCurve.pad.right - 4}
+                x={hopCurve.pad.left + 6}
                 y={hopCurve.targetY - 5}
-                textAnchor="end"
+                textAnchor="start"
                 fill="#A63923"
                 fontSize="8.8"
                 fontWeight="600"
@@ -712,8 +738,8 @@ export function CrystalPercolationInspector({
           {/* Card 2: Synthesis & Stability Readiness */}
           <div className="plate readiness-card">
             <div className="slice-plate-header compact-header">
-              <h3 className="plate-title">Synthesis &amp; Stability Audit</h3>
-              <span className="dft-badge mono">DFT-CALCULATED</span>
+              <h3 className="plate-title">Safety &amp; Stability Check</h3>
+              <span className="dft-badge mono">DFT-SCREENED</span>
             </div>
 
             <div className="audit-rows">
@@ -725,18 +751,18 @@ export function CrystalPercolationInspector({
               </div>
               <div className="audit-row">
                 <span className="audit-key">Toxic H₂S gas risk</span>
-                <span className="audit-val mono pine-val">None (sulfur/selenium-free)</span>
+                <span className="audit-val mono pine-val">None (no S or Se)</span>
               </div>
               <div className="audit-row">
-                <span className="audit-key">DFT hull energy</span>
+                <span className="audit-key">Crystal stability (E_hull)</span>
                 <span className="audit-val mono">
-                  {selected.eHullEv.toFixed(3)} eV/atom ({selected.eHullEv === 0 ? 'Ground state' : 'Near-hull'})
+                  {selected.eHullEv.toFixed(3)} eV/atom ({selected.eHullEv === 0 ? 'Ground state' : 'Near stable'})
                 </span>
               </div>
               <div className="audit-row">
                 <span className="audit-key">Elements</span>
                 <span className="audit-val mono">
-                  {selected.elements.join(' · ')} (Co/Ni-free)
+                  {selected.elements.join(' · ')} (no Co/Ni)
                 </span>
               </div>
             </div>

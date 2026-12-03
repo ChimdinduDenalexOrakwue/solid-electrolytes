@@ -82,65 +82,81 @@ export function SdkTerminalSection() {
       <div className="container">
         <div className="sdk-heading-row">
           <div className="heading-with-tip">
-            <h2 className="section-title">Use in Rust or Python</h2>
+            <h2 className="section-title">Run the physics engine in Rust or Python</h2>
             <InfoTooltip
               ariaLabel="About the Rust Bond-Valence crate and Python API"
-              content="Standalone Rust 3D Bond-Valence (BVSE) engine (rust_bvse, supporting disordered partial-occupancy crystal structures) wrapped by a clean Python API (solid_electrolytes)."
+              content="Standalone Rust 3D Bond-Valence engine (rust_bvse, handles partially filled lithium sites without crashes) wrapped by a clean Python package (solid-electrolytes)."
             />
           </div>
+          <p className="section-intro sdk-intro">
+            Score your own crystal structure files in seconds. The Rust engine maps 3D lithium paths even when lithium sites are only partly filled.
+          </p>
         </div>
 
         <div className="sdk-grid">
-          {/* Dark #161A21 Single-Row Terminal Switcher [ uv | cargo | pip ] */}
-          <div className="terminal-box">
-            <div className="terminal-chrome">
-              <div className="terminal-chrome-left">
-                <span className="terminal-dots" aria-hidden="true">
-                  <span className="terminal-dot" />
-                  <span className="terminal-dot" />
-                  <span className="terminal-dot" />
-                </span>
-                <span className="terminal-title mono">terminal</span>
-                <InfoTooltip
-                  darkSurface
-                  ariaLabel="About package manager installation options"
-                  content="Use uv or pip for the Python transport-physics wrapper, or cargo to build the standalone zero-dependency rust_bvse 3D crystal-lattice percolation engine."
-                />
+          <div className="sdk-left-col">
+            {/* Dark #161A21 Single-Row Terminal Switcher [ uv | cargo | pip ] */}
+            <div className="terminal-box">
+              <div className="terminal-chrome">
+                <div className="terminal-chrome-left">
+                  <span className="terminal-dots" aria-hidden="true">
+                    <span className="terminal-dot" />
+                    <span className="terminal-dot" />
+                    <span className="terminal-dot" />
+                  </span>
+                  <span className="terminal-title mono">terminal</span>
+                  <InfoTooltip
+                    darkSurface
+                    ariaLabel="About package manager installation options"
+                    content="Use uv or pip for the Python physics wrapper, or cargo to build the standalone Rust 3D path solver."
+                  />
+                </div>
+
+                <div className="terminal-switcher" role="tablist" aria-label="Package manager">
+                  {TERMINAL_COMMANDS.map((item) => {
+                    const isActive = pkgManager === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`terminal-switch-tab mono${isActive ? ' active' : ''}`}
+                        onClick={() => setPkgManager(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="terminal-switcher" role="tablist" aria-label="Package manager">
-                {TERMINAL_COMMANDS.map((item) => {
-                  const isActive = pkgManager === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      className={`terminal-switch-tab mono${isActive ? ' active' : ''}`}
-                      onClick={() => setPkgManager(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
+              <div className="terminal-row" role="tabpanel" aria-label={`${activeTerminal.label} install command`}>
+                <code className="terminal-cmd mono">
+                  <span className="tok-kw">$ </span>
+                  {activeTerminal.renderCmd()}
+                </code>
+                <button
+                  type="button"
+                  className="term-copy-btn"
+                  aria-label="Copy install command"
+                  title={copiedId === activeTerminal.id ? 'Copied' : 'Copy'}
+                  onClick={() => copyText(activeTerminal.cmd, activeTerminal.id)}
+                >
+                  {copiedId === activeTerminal.id ? <CheckIcon /> : <ClipboardIcon />}
+                </button>
               </div>
             </div>
 
-            <div className="terminal-row" role="tabpanel" aria-label={`${activeTerminal.label} install command`}>
-              <code className="terminal-cmd mono">
-                <span className="tok-kw">$ </span>
-                {activeTerminal.renderCmd()}
-              </code>
-              <button
-                type="button"
-                className="term-copy-btn"
-                aria-label="Copy install command"
-                title={copiedId === activeTerminal.id ? 'Copied' : 'Copy'}
-                onClick={() => copyText(activeTerminal.cmd, activeTerminal.id)}
-              >
-                {copiedId === activeTerminal.id ? <CheckIcon /> : <ClipboardIcon />}
-              </button>
+            <div className="plate sdk-note-card">
+              <div className="sdk-note-row">
+                <span className="mono sdk-note-key">INPUT</span>
+                <span className="sdk-note-val">Standard crystal files (.cif), including disordered Li sites</span>
+              </div>
+              <div className="sdk-note-row">
+                <span className="mono sdk-note-key">OUTPUT</span>
+                <span className="sdk-note-val">1D/2D/3D hop barriers (eV) and tightest tunnel widths (Å)</span>
+              </div>
             </div>
           </div>
 
@@ -230,7 +246,7 @@ export function SdkTerminalSection() {
                   {'\n'}
                   ./rust_bvse <span className="tok-str">in.json</span> <span className="tok-str">out.json</span> 4
                   {'\n'}
-                  <span className="tok-com"># 3D crystal-lattice percolation solver</span>
+                  <span className="tok-com"># 3D lithium path solver</span>
                 </code>
               )}
             </pre>

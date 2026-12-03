@@ -126,10 +126,10 @@ export function ElectrolyteWorkbench() {
       <div className="container">
         <div className="workbench-top-row">
           <div className="heading-with-tip">
-            <h2 className="section-title">Explore 305 computationally screened non-sulfide candidates</h2>
+            <h2 className="section-title">Explore 305 non-sulfide candidates</h2>
             <InfoTooltip
               ariaLabel="About the 305 computationally screened non-sulfide candidate dataset"
-              content="305 unique H₂S-free Density Functional Theory (DFT) crystals from Alexandria PBE & Materials Project (excluding all crystals in the OBELiX experimental benchmark) passing thermodynamic stability (hull energy ≤ 0.05 eV/atom), insulation (band gap ≥ 2.0 eV), and 3D Bond-Valence (BVSE) percolation. Partitioned by elemental-rule moisture-handling estimates (not measured physical stability): 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert-handling."
+              content="305 unique computationally screened, H₂S-free DFT crystals from Alexandria PBE and Materials Project (all absent from the OBELiX lab benchmark). Every crystal passes stability (E_hull ≤ 0.05 eV/atom), electron blocking (band gap ≥ 2.0 eV), and 3D Bond-Valence path checks. Elemental-rule moisture-handling estimates (not measured lab stability) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
             />
           </div>
 
@@ -150,10 +150,13 @@ export function ElectrolyteWorkbench() {
               className={`mode-tab${mode === 'inspector' ? ' active' : ''}`}
               onClick={() => setMode('inspector')}
             >
-              Crystal Percolation Inspector
+              3D Path Inspector
             </button>
           </div>
         </div>
+        <p className="section-intro">
+          Each dot is a computationally screened, H₂S-free crystal not in the OBELiX lab set. Click any crystal to check its 3D lithium path, insulation, and estimated handling tier.
+        </p>
 
         {mode === 'atlas' ? (
           <>
@@ -249,7 +252,7 @@ export function ElectrolyteWorkbench() {
                 <InfoTooltip
                   align="right"
                   ariaLabel="About Earth-Abundant Only filter"
-                  content="Filters out toxic heavy metals and supply-constrained elements (Co, Ni, Pb, Cd, Hg, Tl, As, Se, Te, lanthanides, In, Ga, Ge)."
+                  content="Hides toxic heavy metals and scarce supply-chain elements (Co, Ni, Pb, Cd, Hg, Tl, As, Se, Te, rare earths, In, Ga, Ge)."
                 />
               </div>
 
@@ -287,7 +290,7 @@ export function ElectrolyteWorkbench() {
                     <span className="mono scorecard-kicker">SELECTED CRYSTAL</span>
                     <InfoTooltip
                       ariaLabel="About the selected crystal"
-                      content="Click any dot in the scatter plot or any row in the table below to inspect its 3D transport barriers, electronic insulation, and CIF lattice constants."
+                      content="Click any dot in the chart or any row in the table to check its 3D lithium path, insulation, and crystal file."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -303,13 +306,13 @@ export function ElectrolyteWorkbench() {
                   </div>
                 </div>
 
-                {/* Col 2: 3D Barrier Ea */}
+                {/* Col 2: 3D Hop Barrier Ea */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span className="mono scorecard-kicker">3D BARRIER Eₐ</span>
+                    <span className="mono scorecard-kicker">3D HOP BARRIER Eₐ</span>
                     <InfoTooltip
-                      ariaLabel="About 3D Barrier Ea"
-                      content="Lowest energy hill a Li⁺ ion must climb to travel continuously across all three periodic crystal lattice axes, computed with our exact 3D periodic Bond-Valence (BVSE) percolation solver."
+                      ariaLabel="About 3D Hop Barrier Ea"
+                      content="The lowest energy hill a Li⁺ ion must climb to travel through all three sides of the crystal, computed with our 3D Bond-Valence (BVSE) solver."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -321,6 +324,7 @@ export function ElectrolyteWorkbench() {
                   <div className="score-bar-track">
                     <div className={`score-bar-fill tone-${barrierInfo.tone}`} style={{ width: `${barrierBarPct}%` }} />
                   </div>
+                  <div className="scorecard-sub scorecard-hint">Lower energy = faster Li⁺ hops</div>
                 </div>
 
                 {/* Col 3: Band Gap Eg */}
@@ -331,7 +335,7 @@ export function ElectrolyteWorkbench() {
                     </span>
                     <InfoTooltip
                       ariaLabel="About Band Gap Eg"
-                      content="Electronic energy gap from Density Functional Theory (DFT, PBE functional). Values ≥ 2.0 eV block electrons so the solid electrolyte does not short-circuit the battery cell."
+                      content="Electronic energy gap from DFT physics (PBE). Values ≥ 2.0 eV block electrons so the solid crystal does not short out the battery."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -343,6 +347,7 @@ export function ElectrolyteWorkbench() {
                   <div className="score-bar-track">
                     <div className={`score-bar-fill tone-${gapInfo.tone}`} style={{ width: `${gapBarPct}%` }} />
                   </div>
+                  <div className="scorecard-sub scorecard-hint">≥ 2.0 eV stops battery shorts</div>
                 </div>
 
                 {/* Col 4: Estimated Handling Tier */}
@@ -352,7 +357,7 @@ export function ElectrolyteWorkbench() {
                     <InfoTooltip
                       align="right"
                       ariaLabel="About estimated moisture-handling tiers"
-                      content="Elemental-rule moisture-handling estimates (not measured physical stability; all 305 are H₂S-free): Est. ambient air (124 oxides, fluorides, oxyfluorides), Est. dry-room (95 hygroscopic chlorides & oxychlorides), Est. inert (86 moisture-sensitive bromides, iodides & borohydrides)."
+                      content="Rule-based moisture estimates across the 305 H₂S-free crystals (not lab stability tests): 124 est. ambient air (oxides, fluorides, oxyfluorides), 95 est. dry-room (chlorides, oxychlorides), and 86 est. inert (bromides, iodides, borohydrides)."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -394,7 +399,12 @@ export function ElectrolyteWorkbench() {
               <div className="atlas-table-toolbar">
                 <div className="atlas-table-count-group">
                   <span className="atlas-table-count mono">
-                    Showing {visibleRows.length} of {sortedCandidates.length} matching ({ALL_CANDIDATES.length} total)
+                    <span className="desktop-only-inline">
+                      Showing {visibleRows.length} of {sortedCandidates.length} matching ({ALL_CANDIDATES.length} total)
+                    </span>
+                    <span className="mobile-only-inline">
+                      {visibleRows.length} of {sortedCandidates.length} shown ({ALL_CANDIDATES.length} total)
+                    </span>
                   </span>
                   {isNarrowed && (
                     <button type="button" className="reset-filter-btn mono" onClick={resetAllFilters}>

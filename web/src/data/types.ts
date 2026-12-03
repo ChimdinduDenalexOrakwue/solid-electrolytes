@@ -119,49 +119,44 @@ export interface GlossaryItem {
 
 export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
-    term: 'BVSE (Bond-Valence Pathway / Site Energy)',
+    term: '3D Lithium Path Map (BVSE)',
     definition:
-      'A first-principles 3D energy map showing how tightly a crystal lattice holds a lithium ion at every grid point. Low valleys are preferred Li⁺ sites; ridge heights between valleys set the migration barrier.',
+      'A 3D energy map showing where lithium ions (Li⁺) fit comfortably inside a solid crystal. Deep valleys are resting spots; hills between valleys show how hard it is to hop.',
   },
   {
-    term: '3D Percolation Barrier (Eₐ)',
+    term: '3D Hop Barrier (Eₐ)',
     definition:
-      'The lowest energy hill a Li⁺ ion must climb to travel continuously across all three periodic crystal lattice axes, solved exactly using our 3D periodic path-percolation solver.',
+      'The lowest energy hill a Li⁺ ion must climb to travel across all three sides of a crystal. Lower barriers mean faster lithium flow and faster battery charging.',
   },
   {
-    term: 'Bottleneck Radius (3D Channel Width)',
+    term: 'Tunnel Width (Bottleneck Radius)',
     definition:
-      'The narrowest open hard-sphere channel radius along the continuous 3D lithium path, measured in Ångströms. Wider bottlenecks reduce steric crowding for moving Li⁺ ions.',
+      'The narrowest pinch point along the 3D lithium tunnel, measured in Ångströms (1 Å = 0.1 nm). Wider pinch points give lithium ions more room to squeeze past nearby atoms.',
   },
   {
-    term: 'Energy Above Hull (DFT Hull Energy)',
+    term: 'Crystal Stability (E_hull)',
     definition:
-      'Density Functional Theory (DFT, PBE functional) thermodynamic decomposition energy in eV/atom (or meV/atom). Values of 0.000 eV/atom mark ground-state crystals; ≤ 0.05 eV/atom indicates realistic synthesizability.',
+      'How strongly a crystal resists breaking into other compounds, computed with DFT physics. Zero (0.000 eV/atom) is the most stable ground state; ≤ 0.05 eV/atom is usually makeable in a lab.',
   },
   {
-    term: 'Electronic Band Gap (DFT)',
+    term: 'Electronic Band Gap (E_g)',
     definition:
-      'Density Functional Theory (DFT, PBE) electronic gap in eV. Solid electrolytes need a gap ≥ 2.0 eV so electrons are blocked and only Li⁺ ions cross between anode and cathode.',
+      'How well a solid crystal blocks electrons from leaking through it. A battery electrolyte needs E_g ≥ 2.0 eV so Li⁺ ions cross while electrons stay blocked.',
   },
   {
-    term: 'Estimated Handling Tiers (Elemental Rules)',
+    term: 'Estimated Handling Tiers',
     definition:
-      'Elemental-rule moisture-handling screening estimates across H₂S-free chemistries (not measured physical stability): Est. ambient air (124 oxides, fluorides, oxyfluorides), Est. dry-room (95 hygroscopic chlorides and oxychlorides), and Est. inert (86 H₂S-free bromides, iodides, and borohydrides).',
+      'Rule-based moisture estimates across the 305 H₂S-free crystals—not lab stability tests: 124 estimated ambient-air (oxides, fluorides), 95 estimated dry-room (chlorides), and 86 estimated inert (bromides, iodides, borohydrides).',
   },
   {
-    term: 'PhysMLIP (Physics-Informed MLIP)',
+    term: 'PhysMLIP',
     definition:
-      'Our fusion of 3D Bond-Valence ion-transport physics with disorder-invariant features from Machine-Learning Interatomic Potentials (CHGNet and MACE-MP-0).',
+      'Our combined model that pairs 3D lithium-path physics with compact atomic-force signals from pretrained AI models (CHGNet and MACE-MP-0).',
   },
   {
-    term: 'Unseen Crystal & Chemical System Splits',
+    term: 'Estimated Voltage Window',
     definition:
-      'Primary 8-fold cross-validation on OBELiX (whose public CIFs include symmetry-preserving coordinate perturbations and 61/321 close-match entries) groups structures using 18 heuristic canonical crystal-family labels while excluding any shared chemical system. An additional 8-fold pymatgen StructureMatcher anonymous structural-analogue holdout sensitivity (14 merged groups; catching Li₃N ↔ Li₃P at RMS 0.0100) confirms the same positive physics generalization (R² = +0.203 / +0.195 vs. all pure ML baselines −0.084 to −0.643).',
-  },
-  {
-    term: 'Estimated Electrochemical Window (ECW)',
-    definition:
-      'Element-calibrated thermodynamic voltage-window approximation (vs. Li/Li⁺, not full compound-specific grand-potential DFT phase diagrams or measured physical stability) estimating resistance to anode reduction and high-voltage cathode oxidation (≥ 4.2 V).',
+      'A rule-based check of what battery voltages a crystal can handle (vs. Li/Li⁺) without breaking down at the anode or high-voltage cathode. It is a fast screen, not a lab test.',
   },
 ];
 

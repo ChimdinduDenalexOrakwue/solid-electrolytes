@@ -140,10 +140,10 @@ export function HeroCrystalSvgDesktop() {
       {/* Panel 01: Sulfide Electrolytes */}
       <rect x="0.5" y="0.5" width="308" height="243" rx="3" fill="#FAF0ED" stroke="#E9CFC7" />
       <text x="16" y="23" fill="#C84B31" fontSize="9.5" fontWeight="600" letterSpacing="0.06em" fontFamily="IBM Plex Mono, monospace">
-        01 · SULFIDE ELECTROLYTES
+        01 · SULFIDE CRYSTALS
       </text>
       <text x="16" y="41" fill="#14181F" fontSize="13" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        Reacts with humid air
+        Reacts with wet air
       </text>
 
       {/* Incoming H2O moisture arrows */}
@@ -219,7 +219,7 @@ export function HeroCrystalSvgDesktop() {
         02 · H₂S-FREE NON-SULFIDES
       </text>
       <text x="336" y="41" fill="#14181F" fontSize="13" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        Open 3D ion channel, zero H₂S
+        Open 3D lithium path, no H₂S
       </text>
 
       {/* Zero H2S badge */}
@@ -295,18 +295,18 @@ export function HeroCrystalSvgDesktop() {
       {/* Crisp callout badge inside Panel 02 */}
       <rect x="438" y="70" width="174" height="22" rx="2" fill="#FFFFFF" stroke="#16735B" strokeWidth="1.1" />
       <text x="525" y="84.5" textAnchor="middle" fill="#16735B" fontSize="9.1" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        3D crystal lattice · 0.31 eV
+        3D hop barrier · 0.31 eV
       </text>
       <line x1="525" y1="92" x2="524" y2="140" stroke="#16735B" strokeWidth="0.95" strokeDasharray="2 2" />
 
       <text x="334" y="226" fill="#16735B" fontSize="9.4" fontFamily="IBM Plex Mono, monospace">
-        H₂S-free · 3D BVSE percolation path verified
+        No H₂S gas · open 3D lithium path
       </text>
 
       {/* Center Squared Bond-Valence Pathway -> Transition Badge */}
       <rect x="275" y="109" width="78" height="24" rx="2" fill="#FFFFFF" stroke="#C7C4B8" strokeWidth="1.15" />
       <text x="314" y="124.5" textAnchor="middle" fill="#14181F" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        3D Pathway →
+        3D Path →
       </text>
     </svg>
   );
@@ -376,13 +376,13 @@ export function HeroCrystalSvgMobile() {
         3D Li⁺ path · 0.31 eV
       </text>
       <text x="186" y="128" fill="#16735B" fontSize="7.2" fontFamily="IBM Plex Mono, monospace">
-        H₂S-free · 3D BVSE path verified
+        No H₂S · open 3D lithium path
       </text>
 
       {/* Center squared pathway badge */}
       <rect x="148" y="64" width="54" height="19" rx="2" fill="#FFFFFF" stroke="#C7C4B8" strokeWidth="1" />
       <text x="175" y="76.5" textAnchor="middle" fill="#14181F" fontSize="7.6" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-        Pathway →
+        3D Path →
       </text>
     </svg>
   );

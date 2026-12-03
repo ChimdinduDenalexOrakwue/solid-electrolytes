@@ -79,7 +79,7 @@ export function App() {
               className="mobile-nav-link"
               onClick={() => setActiveNav('ood-benchmark')}
             >
-              Generalization
+              Benchmarks
             </a>
             <a
               href={GITHUB_URL}
@@ -100,15 +100,17 @@ export function App() {
           <div className="container">
             <div className="hero-grid">
               <div className="hero-copy-col">
-                <p className="hero-eyebrow mono">OPEN-SOURCE SOLID ELECTROLYTE PHYSICS</p>
-                <h1 className="hero-title">Screen non-sulfide solid battery crystals before synthesis</h1>
+                <p className="hero-eyebrow mono">OPEN-SOURCE SOLID BATTERY PHYSICS</p>
+                <h1 className="hero-title">Find safer solid battery crystals before lab work</h1>
                 <p className="hero-subtitle">
                   <span className="desktop-only-inline">
-                    Sulfide electrolytes move lithium fast but release toxic H₂S gas in humid air. We trace
-                    3D ion tunnels from first principles to screen 305 H₂S-free non-sulfide candidates.
+                    Today&apos;s lithium batteries use flammable liquids. The fastest solid backups contain
+                    sulfur, which makes toxic H₂S gas in wet air. We trace 3D lithium paths inside crystals
+                    to screen 305 H₂S-free non-sulfide candidates.
                   </span>
                   <span className="mobile-only-inline">
-                    Trace 3D lithium tunnels from first principles to screen 305 H₂S-free non-sulfide crystals.
+                    We trace 3D lithium paths inside crystals to screen 305 H₂S-free non-sulfide battery
+                    candidates.
                   </span>
                 </p>
 
@@ -140,8 +142,8 @@ export function App() {
                   <InfoTooltip
                     align="right"
                     ariaLabel="Why do solid-state batteries need non-sulfide crystals?"
-                    triggerText="Why do solid-state batteries need non-sulfide crystals?"
-                    content="Sulfides conduct lithium fast, but react with humid air to form toxic H₂S gas. These 305 computationally screened non-sulfide candidates eliminate H₂S evolution while maintaining 3D Bond-Valence (BVSE) channels; elemental-rule moisture-handling estimates (not measured physical stability) partition them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert-handling structures."
+                    triggerText="Why replace liquids and sulfides?"
+                    content="Solid crystals remove flammable battery liquids. Sulfide solids move lithium fast, but wet air turns them into toxic H₂S gas. These 305 computationally screened non-sulfide crystals avoid H₂S gas while keeping open 3D lithium paths. Moisture-handling rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
                   />
                 </div>
 
