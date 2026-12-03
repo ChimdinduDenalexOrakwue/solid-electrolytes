@@ -129,7 +129,7 @@ export function ElectrolyteWorkbench() {
             <h2 className="section-title">Explore 305 non-sulfide candidates</h2>
             <InfoTooltip
               ariaLabel="About the 305 computationally screened non-sulfide candidate dataset"
-              content="305 unique computationally screened, H₂S-free DFT crystals (all 305 retained from Alexandria PBE out of 534 screened across 502 Alexandria PBE and 32 Materials Project crystals; all absent from the OBELiX lab benchmark). Each crystal is stable (E_hull ≤ 0.05 eV/atom). Each blocks electrons (band gap ≥ 2.0 eV). All 305 have low-barrier 3D or 1D lithium paths: 231 are 3D-connected (Eₐ,3D ≤ 0.85 eV), and 74 use 1D channels (Eₐ,1D ≤ 0.60 eV, Eₐ,3D > 0.85 eV). Moisture rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
+              content="305 unique computationally screened, H₂S-free DFT crystals (all 305 retained from Alexandria PBE out of 534 screened across 502 Alexandria PBE and 32 Materials Project crystals; all absent from the OBELiX lab benchmark). Each passes DFT screening cutoffs: calculated hull energy E_hull ≤ 0.05 eV/atom (51 on the hull, 254 metastable) and calculated band gap ≥ 2.0 eV (model screens, not lab proof of stability or electron blocking). All 305 have low-barrier 3D or 1D lithium paths: 231 are 3D-connected (Eₐ,3D ≤ 0.85 eV), and 74 use 1D channels (Eₐ,1D ≤ 0.60 eV, Eₐ,3D > 0.85 eV). Moisture rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
             />
           </div>
 
@@ -155,7 +155,7 @@ export function ElectrolyteWorkbench() {
           </div>
         </div>
         <p className="section-intro">
-          All 305 H₂S-free non-sulfide candidates have low-barrier 3D or 1D lithium paths (231 3D-connected on this plot + 74 1D-channel in the table). Click any crystal to check its barriers, insulation, and estimated handling tier.
+          All 305 H₂S-free non-sulfide candidates have low-barrier 3D or 1D lithium paths (231 3D-connected on this plot + 74 1D-channel in the table). Click any crystal to check its barriers, DFT band gap, and estimated handling tier.
         </p>
 
         {mode === 'atlas' ? (
@@ -290,7 +290,7 @@ export function ElectrolyteWorkbench() {
                     <span className="mono scorecard-kicker">SELECTED CRYSTAL</span>
                     <InfoTooltip
                       ariaLabel="About the selected crystal"
-                      content="Click any dot in the chart or any row in the table to check its 1D/2D/3D lithium paths, insulation, and crystal file."
+                      content="Click any dot in the chart or any row in the table to check its 1D/2D/3D lithium paths, DFT band gap, and crystal file."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -335,7 +335,7 @@ export function ElectrolyteWorkbench() {
                     </span>
                     <InfoTooltip
                       ariaLabel="About Band Gap Eg"
-                      content="Electronic energy gap from DFT physics (PBE). Values ≥ 2.0 eV block electrons so the solid crystal does not short out the battery."
+                      content="Calculated electronic band gap from DFT (PBE). Our screen keeps crystals with E_g ≥ 2.0 eV to favor wide-gap hosts, not as lab proof of electron blocking."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -347,7 +347,7 @@ export function ElectrolyteWorkbench() {
                   <div className="score-bar-track">
                     <div className={`score-bar-fill tone-${gapInfo.tone}`} style={{ width: `${gapBarPct}%` }} />
                   </div>
-                  <div className="scorecard-sub scorecard-hint">≥ 2.0 eV stops battery shorts</div>
+                  <div className="scorecard-sub scorecard-hint">DFT wide-gap screen (≥ 2.0 eV)</div>
                 </div>
 
                 {/* Col 4: Estimated Handling Tier */}

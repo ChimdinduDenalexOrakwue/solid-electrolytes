@@ -162,7 +162,7 @@ export function AtlasScatterPlot({
             letterSpacing="0.06em"
             fontFamily="IBM Plex Mono, monospace"
           >
-            BEST ZONE (FAST + STABLE)
+            BEST ZONE (LOW Eₐ + LOW E_hull)
           </text>
 
           {/* Grid lines */}
@@ -269,7 +269,7 @@ export function AtlasScatterPlot({
             fontFamily="Instrument Sans, sans-serif"
             transform={`rotate(-90 16 ${dPad.top + dPlotH / 2})`}
           >
-            Stability Energy E_hull (meV/atom)
+            DFT Hull Energy E_hull (meV/atom)
           </text>
 
           {/* Non-matching points first (dimmed, still clickable) */}

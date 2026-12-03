@@ -93,7 +93,25 @@ assert.equal(n1dChannelOnly, 74, 'Exactly 74 candidates must qualify solely via 
 assert.equal(n3dConnected + n1dChannelOnly, 305, '3D-connected + 1D-channel candidates must total 305');
 const nAlexandria = candidates.filter((c) => c.sourceDb === 'Alexandria_PBE').length;
 assert.equal(nAlexandria, 305, 'All 305/305 retained candidates in candidates305.json must have sourceDb === Alexandria_PBE');
-console.log('✓ Verified exact 305-candidate count, Alexandria_PBE sourceDb (305/305), class breakdown (224/50/29/2), and path split (231 3D-connected + 74 1D-channel)');
+const nHullZeroJson = candidates.filter((c) => c.eHullEv === 0).length;
+const nHullPosJson = candidates.filter((c) => c.eHullEv > 0).length;
+assert.equal(nHullZeroJson, 51, 'Exactly 51 candidates in candidates305.json must have eHullEv === 0 (on the hull)');
+assert.equal(nHullPosJson, 254, 'Exactly 254 candidates in candidates305.json must have eHullEv > 0 (DFT metastable)');
+assert.equal(nHullZeroJson + nHullPosJson, 305, 'eHullEv === 0 (51) + eHullEv > 0 (254) must total 305');
+const nHullZeroPool = expectedPool.filter((r) => Number(r.e_hull_ev_atom) === 0).length;
+const nHullPosPool = expectedPool.filter((r) => Number(r.e_hull_ev_atom) > 0).length;
+assert.equal(nHullZeroPool, 51, 'Exactly 51 candidates in source CSV pool must have e_hull_ev_atom === 0');
+assert.equal(nHullPosPool, 254, 'Exactly 254 candidates in source CSV pool must have e_hull_ev_atom > 0');
+const csv305Path = path.join(SRC_RESULTS, 'novel_nonsulfide_candidates_305.csv');
+if (fs.existsSync(csv305Path)) {
+  const csv305 = parseCsv(fs.readFileSync(csv305Path, 'utf8'));
+  assert.equal(csv305.length, 305, 'novel_nonsulfide_candidates_305.csv must contain 305 rows');
+  const nHullZeroCsv305 = csv305.filter((r) => Number(r.e_hull_ev_atom) === 0).length;
+  const nHullPosCsv305 = csv305.filter((r) => Number(r.e_hull_ev_atom) > 0).length;
+  assert.equal(nHullZeroCsv305, 51, 'novel_nonsulfide_candidates_305.csv must have exactly 51 rows with e_hull_ev_atom === 0');
+  assert.equal(nHullPosCsv305, 254, 'novel_nonsulfide_candidates_305.csv must have exactly 254 rows with e_hull_ev_atom > 0');
+}
+console.log('✓ Verified exact 305-candidate count, Alexandria_PBE sourceDb (305/305), hull split (51 on hull + 254 metastable), class breakdown (224/50/29/2), and path split (231 3D-connected + 74 1D-channel)');
 
 // 3. Verify 1-to-1 numeric parity for EVERY ONE of the 305 candidates + authentic public/cifs/<id>.cif
 const expectedById = new Map(expectedPool.map((r) => [r.id, r]));
@@ -231,6 +249,14 @@ const forbidden = [
   { re: /\bbrand[- ]new crystal shapes\b/i, label: 'overbroad Brand-New Crystal Shapes label' },
   { re: /305[^.\n]{0,100}from Alexandria PBE (?:and|&) Materials Project/i, label: 'inaccurate 305-candidate Materials Project source attribution' },
   { re: /\bfrom Alexandria PBE (?:and|&) Materials Project\b/i, label: 'inaccurate retained-candidate Materials Project attribution' },
+  { re: /\bEach crystal is stable\b/i, label: 'computational cutoff overclaim (Each crystal is stable)' },
+  { re: /\bEach blocks electrons\b/i, label: 'computational cutoff overclaim (Each blocks electrons)' },
+  { re: /\b(?:is|are) stable\b/i, label: 'blanket stability claim (is/are stable)' },
+  { re: /\bblocks electrons\b/i, label: 'blanket electron-blocking claim (blocks electrons)' },
+  { re: /\bstable enough\b/i, label: 'blanket synthesis-stability claim (stable enough)' },
+  { re: /\bstops battery shorts\b/i, label: 'blanket band-gap claim (stops battery shorts)' },
+  { re: /\bElectron blocker\b/i, label: 'blanket band-gap verdict (Electron blocker)' },
+  { re: /\bNear stable\b/i, label: 'imprecise E_hull label (Near stable -> DFT metastable)' },
   { re: new RegExp(['24733', '472'].join('')), label: 'pinned v1 Zenodo DOI (must use Concept DOI 24733471)' },
 ];
 for (const file of srcFiles) {
@@ -238,6 +264,18 @@ for (const file of srcFiles) {
   for (const { re, label } of forbidden) {
     assert.ok(!re.test(content), `Forbidden ${label} found in ${path.relative(WEB_DIR, file)}`);
   }
+}
+const workbenchSrc = fs.readFileSync(path.join(WEB_DIR, 'src/components/ElectrolyteWorkbench.tsx'), 'utf8');
+assert.ok(
+  workbenchSrc.includes('Each passes DFT screening cutoffs: calculated hull energy E_hull ≤ 0.05 eV/atom (51 on the hull, 254 metastable) and calculated band gap ≥ 2.0 eV (model screens, not lab proof of stability or electron blocking).'),
+  'ElectrolyteWorkbench.tsx must state the exact DFT screening cutoffs and 51/254 hull split'
+);
+const readmePath = path.join(SRC_ROOT, 'README.md');
+if (fs.existsSync(readmePath)) {
+  const readmeText = fs.readFileSync(readmePath, 'utf8');
+  assert.ok(!/\bStable enough to synthesize\b/i.test(readmeText), 'README.md must not claim "Stable enough to synthesize"');
+  assert.ok(!/\bBlocks electrons\b/i.test(readmeText), 'README.md must not claim "Blocks electrons"');
+  assert.ok(readmeText.includes('`51` on the hull, `254` metastable'), 'README.md must report exact 51 on hull / 254 metastable split');
 }
 const footerSrc = fs.readFileSync(path.join(WEB_DIR, 'src/components/ReferenceDrawersAndFooter.tsx'), 'utf8');
 assert.ok(

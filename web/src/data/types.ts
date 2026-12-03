@@ -134,14 +134,14 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
       'The narrowest pinch point along the 3D lithium tunnel, measured in Ångströms (1 Å = 0.1 nm). Wider pinch points give lithium ions more room to squeeze past nearby atoms.',
   },
   {
-    term: 'Crystal Stability (E_hull)',
+    term: 'DFT Hull Energy (E_hull)',
     definition:
-      'How strongly a crystal resists breaking into other compounds, computed with DFT physics. Zero (0.000 eV/atom) is the most stable ground state; ≤ 0.05 eV/atom is usually makeable in a lab.',
+      'A 0 K DFT screening score showing how close a crystal sits to the lowest-energy phase. Our cutoff is E_hull ≤ 0.05 eV/atom (51 on the hull, 254 metastable)—a model screen, not lab proof of stability.',
   },
   {
-    term: 'Electronic Band Gap (E_g)',
+    term: 'DFT Band Gap (E_g)',
     definition:
-      'How well a solid crystal blocks electrons from leaking through it. A battery electrolyte needs E_g ≥ 2.0 eV so Li⁺ ions cross while electrons stay blocked.',
+      'A calculated electronic energy gap from DFT (PBE). Our screen keeps crystals with E_g ≥ 2.0 eV to favor wide-gap hosts—a model cutoff, not lab proof of electron blocking.',
   },
   {
     term: 'Estimated Handling Tiers',
@@ -202,8 +202,8 @@ export function formatBarrierVerdict(ea3d: number): { label: string; tone: 'pine
 }
 
 export function formatGapVerdict(eg: number): { label: string; tone: 'cobalt' | 'pine' } {
-  if (eg >= 3.5) return { label: 'Electron blocker', tone: 'cobalt' };
-  return { label: 'Insulating', tone: 'pine' };
+  if (eg >= 3.5) return { label: 'Wide DFT gap', tone: 'cobalt' };
+  return { label: 'DFT gap ≥ 2 eV', tone: 'pine' };
 }
 
 export function buildFilteredCsv(rows: ReadonlyArray<Candidate>): string {

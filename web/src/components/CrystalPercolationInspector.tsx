@@ -757,7 +757,7 @@ export function CrystalPercolationInspector({
           {/* Card 2: Synthesis & Stability Readiness */}
           <div className="plate readiness-card">
             <div className="slice-plate-header compact-header">
-              <h3 className="plate-title">Safety &amp; Stability Check</h3>
+              <h3 className="plate-title">Safety &amp; DFT Screen</h3>
               <span className="dft-badge mono">DFT-SCREENED</span>
             </div>
 
@@ -773,9 +773,9 @@ export function CrystalPercolationInspector({
                 <span className="audit-val mono pine-val">None (no S or Se)</span>
               </div>
               <div className="audit-row">
-                <span className="audit-key">Crystal stability (E_hull)</span>
+                <span className="audit-key">DFT hull energy (E_hull)</span>
                 <span className="audit-val mono">
-                  {selected.eHullEv.toFixed(3)} eV/atom ({selected.eHullEv === 0 ? 'Ground state' : 'Near stable'})
+                  {selected.eHullEv.toFixed(3)} eV/atom ({selected.eHullEv === 0 ? 'DFT ground state' : 'DFT metastable'})
                 </span>
               </div>
               <div className="audit-row">

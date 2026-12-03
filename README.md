@@ -96,8 +96,8 @@ We screened `534` public DFT crystals (`502` from Alexandria PBE and `32` from M
 Every candidate in the catalog meets five strict rules:
 - **New to the benchmark:** Absent from OBELiX (`in_obelix_train = 0`).
 - **No toxic `H₂S` risk:** Contains zero sulfur, selenium, or tellurium.
-- **Stable enough to synthesize:** DFT hull energy $E_{\text{hull}} \le 0.05\text{ eV/atom}$.
-- **Blocks electrons:** DFT band gap $E_g \ge 2.0\text{ eV}$ so the battery does not short out.
+- **Low DFT hull-energy cutoff:** Calculated DFT energy above hull $E_{\text{hull}} \le 0.05\text{ eV/atom}$ (`51` on the hull, `254` metastable; computational screen, not lab stability proof).
+- **Wide DFT band-gap cutoff:** Calculated DFT band gap $E_g \ge 2.0\text{ eV}$ (computational screen, not measured electron blocking).
 - **Low-barrier 3D or 1D lithium paths:** Passes the BVSE path screen ($E_{a,\text{3D}} \le 0.85\text{ eV}$ or $E_{a,\text{1D}} \le 0.60\text{ eV}$, with bottleneck $r_{b,\text{1D}} \ge 0.22\text{ Å}$).
 
 **Breakdown across the 305 candidates:**
