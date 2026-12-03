@@ -126,7 +126,7 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
     term: '3D Hop Barrier (Eₐ)',
     definition:
-      'The lowest energy hill a Li⁺ ion must climb to travel across all three sides of a crystal. Lower barriers mean faster lithium flow and faster battery charging.',
+      'The lowest energy hill a Li⁺ ion must climb to travel across all three sides of a crystal. Lower barriers mean faster lithium flow. In our 305-crystal screen, 231 pass the 3D cutoff (≤ 0.85 eV) and 74 qualify via 1D channels (Eₐ,1D ≤ 0.60 eV).',
   },
   {
     term: 'Tunnel Width (Bottleneck Radius)',
@@ -197,7 +197,8 @@ export function formatAirTierShort(tier: 1 | 2 | 3): string {
 export function formatBarrierVerdict(ea3d: number): { label: string; tone: 'pine' | 'cobalt' | 'terracotta' } {
   if (ea3d <= 0.38) return { label: 'Fast 3D tunnel', tone: 'pine' };
   if (ea3d <= 0.5) return { label: 'Low-barrier 3D path', tone: 'cobalt' };
-  return { label: 'Above 0.50 eV target', tone: 'terracotta' };
+  if (ea3d <= 0.85) return { label: 'Above 0.50 eV target', tone: 'terracotta' };
+  return { label: '1D-channel route', tone: 'terracotta' };
 }
 
 export function formatGapVerdict(eg: number): { label: string; tone: 'cobalt' | 'pine' } {

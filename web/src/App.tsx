@@ -105,12 +105,12 @@ export function App() {
                 <p className="hero-subtitle">
                   <span className="desktop-only-inline">
                     Today&apos;s lithium batteries use flammable liquids. The fastest solid backups contain
-                    sulfur, which makes toxic H₂S gas in wet air. We trace 3D lithium paths inside crystals
-                    to screen 305 H₂S-free non-sulfide candidates.
+                    sulfur, which makes toxic H₂S gas in wet air. We screen 305 H₂S-free non-sulfide
+                    candidates with low-barrier 3D or 1D lithium paths (231 3D-connected + 74 1D-channel).
                   </span>
                   <span className="mobile-only-inline">
-                    We trace 3D lithium paths inside crystals to screen 305 H₂S-free non-sulfide battery
-                    candidates.
+                    We screen 305 H₂S-free non-sulfide candidates with low-barrier 3D or 1D lithium paths
+                    (231 3D-connected + 74 1D-channel).
                   </span>
                 </p>
 
@@ -143,7 +143,7 @@ export function App() {
                     align="right"
                     ariaLabel="Why do solid-state batteries need non-sulfide crystals?"
                     triggerText="Why replace liquids and sulfides?"
-                    content="Solid crystals remove flammable battery liquids. Sulfide solids move lithium fast, but wet air turns them into toxic H₂S gas. These 305 computationally screened non-sulfide crystals avoid H₂S gas while passing 3D lithium-path checks. Moisture-handling rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
+                    content="Solid crystals remove flammable battery liquids. Sulfide solids move lithium fast, but wet air turns them into toxic H₂S gas. These 305 computationally screened non-sulfide crystals avoid H₂S gas and have low-barrier 3D or 1D lithium paths (231 3D-connected + 74 1D-channel candidates). Moisture-handling rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
                   />
                 </div>
 

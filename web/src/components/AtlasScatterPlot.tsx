@@ -117,7 +117,7 @@ export function AtlasScatterPlot({
         </div>
         <span className="scatter-active-count mono">
           {filteredIds.size} / {allCandidates.length} active
-          {highBarrierActiveCount > 0 ? ` · ${highBarrierActiveCount} > 0.85 eV in table` : ''}
+          {highBarrierActiveCount > 0 ? ` · ${highBarrierActiveCount} 1D-channel (> 0.85 eV 3D) in table` : ''}
         </span>
       </div>
 

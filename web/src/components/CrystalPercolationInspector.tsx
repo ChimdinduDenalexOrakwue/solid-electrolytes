@@ -186,14 +186,19 @@ export function CrystalPercolationInspector({
   const vRightPct = Math.max(vLeftPct + 2, Math.min(100, (selected.vOx / 5) * 100));
 
   const isLowBarrier3d = selected.ea3d <= 0.5;
+  const is1dChannelOnly = selected.ea3d > 0.85;
   const pathRibbonColor = isLowBarrier3d ? '#CBE9DF' : '#F2DDD7';
   const pathStrokeColor = isLowBarrier3d ? '#16735B' : '#C84B31';
   const pathSummaryLabel = isLowBarrier3d
     ? 'Low-barrier 3D path (≤ 0.50 eV)'
-    : `3D path schematic (barrier ${selected.ea3d.toFixed(3)} eV, above 0.50 eV target)`;
+    : is1dChannelOnly
+      ? `1D-channel candidate (1D barrier ${selected.ea1d.toFixed(3)} eV; 3D barrier ${selected.ea3d.toFixed(3)} eV)`
+      : `3D path schematic (barrier ${selected.ea3d.toFixed(3)} eV, above 0.50 eV target)`;
   const sliceTooltipContent = isLowBarrier3d
     ? `Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. Green bands trace a low-barrier 3D path (≤ 0.50 eV; ${selected.ea3d.toFixed(3)} eV for this crystal). Red diamonds S1 and S2 mark the tightest energy gates.`
-    : `Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. Orange-red bands show a 3D path schematic (barrier ${selected.ea3d.toFixed(3)} eV, above 0.50 eV target). Red diamonds S1 and S2 mark the tightest energy gates.`;
+    : is1dChannelOnly
+      ? `Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. This crystal qualifies via its 1D channel (S1 = ${selected.ea1d.toFixed(3)} eV ≤ 0.60 eV), while its 3D barrier is ${selected.ea3d.toFixed(3)} eV (> 0.85 eV). Red diamonds S1 and S2 mark the 1D and 3D gates.`
+      : `Shows two repeating crystal cells side by side. Blue diamonds are host framework atoms. Orange-red bands show a 3D path schematic (barrier ${selected.ea3d.toFixed(3)} eV, above 0.50 eV target). Red diamonds S1 and S2 mark the tightest energy gates.`;
 
   return (
     <div className="inspector-shell">
@@ -583,7 +588,9 @@ export function CrystalPercolationInspector({
                 <text x="368" y="384" textAnchor="middle" fill="#47505E" fontSize="10" fontFamily="IBM Plex Mono, monospace">
                   {isLowBarrier3d
                     ? `Low-barrier 3D path (≤ 0.50 eV) · Accessible vol. (≤ 0.5 eV): ${(selected.vAcc05 * 100).toFixed(1)}% · Host: ${frameworkPolyLabel}`
-                    : `3D path schematic (${selected.ea3d.toFixed(3)} eV, > 0.50 eV target) · Local vol. (≤ 0.5 eV): ${(selected.vAcc05 * 100).toFixed(1)}% · Host: ${frameworkPolyLabel}`}
+                    : is1dChannelOnly
+                      ? `1D-channel route (1D ${selected.ea1d.toFixed(3)} eV, 3D ${selected.ea3d.toFixed(3)} eV) · Local vol. (≤ 0.5 eV): ${(selected.vAcc05 * 100).toFixed(1)}% · Host: ${frameworkPolyLabel}`
+                      : `3D path schematic (${selected.ea3d.toFixed(3)} eV, > 0.50 eV target) · Local vol. (≤ 0.5 eV): ${(selected.vAcc05 * 100).toFixed(1)}% · Host: ${frameworkPolyLabel}`}
                 </text>
               </g>
             </svg>

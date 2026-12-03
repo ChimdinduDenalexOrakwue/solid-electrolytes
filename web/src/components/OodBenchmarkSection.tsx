@@ -14,7 +14,7 @@ interface PlainCardMeta {
 
 const PLAIN_CARD_META: Record<string, PlainCardMeta> = {
   'proto-ood': {
-    title: 'Brand-new crystal shapes',
+    title: 'Held-out crystal families',
     cohortShort: 'n = 285',
     summary:
       '3D physics stays positive on heuristic crystal-family folds (+0.243 R²) and stricter StructureMatcher holdouts (+0.203; Fusion +0.195). Pure AI drops below zero.',
@@ -27,21 +27,21 @@ const PLAIN_CARD_META: Record<string, PlainCardMeta> = {
     summary:
       'On held-out chemical families, pairing 3D physics with MLIP features lowers error from 1.415 (physics alone) to 1.380 and beats CHGNet (1.455).',
     detailTip:
-      '5-fold holdout across 135 chemical-system groups (n = 285 uncensored). Combining 3D physics with invariant MLIP features (PhysMLIP: R² = +0.557, MAE 1.380) lowers error below 3D physics alone (1.415; two-sided p = 0.0304, grouped p_grp = 0.0744; full n = 321: p = 0.0024, p_grp = 0.0256) and standalone CHGNet (1.455). Two composition-heavy ablations score lower MAE here (PhysMLIP + Magpie 1.347, Naive 960-D 1.349), with lower R² on unseen shapes.',
+      '5-fold holdout across 135 chemical-system groups (n = 285 uncensored). Combining 3D physics with invariant MLIP features (PhysMLIP: R² = +0.557, MAE 1.380) lowers error below 3D physics alone (1.415; two-sided p = 0.0304, grouped p_grp = 0.0744; full n = 321: p = 0.0024, p_grp = 0.0256) and standalone CHGNet (1.455). Two composition-heavy ablations score lower MAE here (PhysMLIP + Magpie 1.347, Naive 960-D 1.349), with lower R² on held-out crystal families.',
   },
   'ea-ood': {
     title: 'Lab hop-energy barrier (Eₐ)',
     cohortShort: 'n = 167',
-    summary: 'PhysMLIP predicts real lab energy barriers best on unseen shapes.',
+    summary: 'PhysMLIP predicts real lab energy barriers best on held-out crystal families.',
     detailTip:
       'Strictly provenance-conflict-free OBELiX–Laskowski cohort (n = 167 across 101 chemical systems; 36 conflicting entries excluded). PhysMLIP leads (MAE 0.179 eV, ρ = +0.728, R² = +0.328; p ≤ 0.0016, p_grp ≤ 0.0100 vs. all pure ML/GNN/MLIP baselines); Physics-Only is close behind (0.184 eV, ρ = +0.700, R² = +0.292; p ≤ 0.0084, p_grp ≤ 0.0272). StructureMatcher OOD holds PhysMLIP at 0.179 eV, ρ = +0.711, R² = +0.318.',
   },
   'nonsulfide-ood': {
-    title: 'Sulfur-free unseen shapes',
+    title: 'Sulfur-free held-out families',
     cohortShort: 'n = 191',
     summary: '3D physics still ranks sulfur-free crystals cleanly where CHGNet flattens.',
     detailTip:
-      'Non-sulfide subset (n = 191 uncensored) under strict unseen-structure holdout: Physics-Only achieves ρ = +0.418, MAE 2.089 (PhysMLIP ρ = +0.386, MAE 2.179) vs. CHGNet ρ = +0.060, CGCNN ρ = +0.005, and Magpie ρ = −0.238.',
+      'Non-sulfide subset (n = 191 uncensored) under 8-fold crystal-family holdout: Physics-Only achieves ρ = +0.418, MAE 2.089 (PhysMLIP ρ = +0.386, MAE 2.179) vs. CHGNet ρ = +0.060, CGCNN ρ = +0.005, and Magpie ρ = −0.238.',
   },
 };
 
@@ -101,10 +101,10 @@ export function OodBenchmarkSection() {
             <div className="bench-card-header">
               <div>
                 <h3 className="bench-card-title">
-                  Predicting Lithium Flow on Brand-New Crystal Shapes (R²)
+                  Held-Out Crystal Families (8-Fold OOD)
                 </h3>
                 <p className="bench-card-sub">
-                  Above 0 beats guessing the average. Below 0 is worse than guessing.{' '}
+                  R² across 18 crystal families: above 0 beats the average. Below 0 is worse.{' '}
                   <span className="plate-meta mono">(dashed: fold mean −0.124)</span>
                 </p>
               </div>
@@ -128,7 +128,7 @@ export function OodBenchmarkSection() {
                   WORSE THAN AVERAGE (R² &lt; 0)
                 </text>
                 <text x={dZeroX + 8} y="15" fill="#16735B" fontSize="9.5" fontWeight="600" letterSpacing="0.05em" fontFamily="IBM Plex Mono, monospace">
-                  WORKS ON NEW SHAPES (R² &gt; 0)
+                  BETTER THAN AVERAGE (R² &gt; 0)
                 </text>
 
                 {/* Vertical ticks */}

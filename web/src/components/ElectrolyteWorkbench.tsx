@@ -129,7 +129,7 @@ export function ElectrolyteWorkbench() {
             <h2 className="section-title">Explore 305 non-sulfide candidates</h2>
             <InfoTooltip
               ariaLabel="About the 305 computationally screened non-sulfide candidate dataset"
-              content="305 unique computationally screened, H₂S-free DFT crystals from Alexandria PBE and Materials Project (all absent from the OBELiX lab benchmark). Every crystal passes stability (E_hull ≤ 0.05 eV/atom), electron blocking (band gap ≥ 2.0 eV), and 3D Bond-Valence path checks. Elemental-rule moisture-handling estimates (not measured lab stability) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
+              content="305 unique computationally screened, H₂S-free DFT crystals from Alexandria PBE and Materials Project (all absent from the OBELiX lab benchmark). Every crystal passes stability (E_hull ≤ 0.05 eV/atom), electron blocking (band gap ≥ 2.0 eV), and low-barrier 3D or 1D lithium-path checks: 231 3D-connected (Eₐ,3D ≤ 0.85 eV) + 74 1D-channel candidates (Eₐ,1D ≤ 0.60 eV, Eₐ,3D > 0.85 eV). Moisture-handling rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
             />
           </div>
 
@@ -155,7 +155,7 @@ export function ElectrolyteWorkbench() {
           </div>
         </div>
         <p className="section-intro">
-          Each dot is a computationally screened, H₂S-free crystal not in the OBELiX lab set. Click any crystal to check its 3D lithium path, insulation, and estimated handling tier.
+          All 305 H₂S-free non-sulfide candidates have low-barrier 3D or 1D lithium paths (231 3D-connected on this plot + 74 1D-channel in the table). Click any crystal to check its barriers, insulation, and estimated handling tier.
         </p>
 
         {mode === 'atlas' ? (
@@ -290,7 +290,7 @@ export function ElectrolyteWorkbench() {
                     <span className="mono scorecard-kicker">SELECTED CRYSTAL</span>
                     <InfoTooltip
                       ariaLabel="About the selected crystal"
-                      content="Click any dot in the chart or any row in the table to check its 3D lithium path, insulation, and crystal file."
+                      content="Click any dot in the chart or any row in the table to check its 1D/2D/3D lithium paths, insulation, and crystal file."
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -312,7 +312,7 @@ export function ElectrolyteWorkbench() {
                     <span className="mono scorecard-kicker">3D HOP BARRIER Eₐ</span>
                     <InfoTooltip
                       ariaLabel="About 3D Hop Barrier Ea"
-                      content="The lowest energy hill a Li⁺ ion must climb to travel through all three sides of the crystal, computed with our 3D Bond-Valence (BVSE) solver."
+                      content="The lowest energy hill a Li⁺ ion must climb to travel through all three sides of the crystal, computed with our 3D Bond-Valence (BVSE) solver. Of the 305 candidates, 231 pass the 3D cutoff (≤ 0.85 eV) and 74 qualify via 1D channels (Eₐ,1D ≤ 0.60 eV)."
                     />
                   </div>
                   <div className="scorecard-value-row">

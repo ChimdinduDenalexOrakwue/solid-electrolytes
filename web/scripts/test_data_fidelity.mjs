@@ -86,7 +86,12 @@ assert.deepEqual(
   { halide: 224, oxide: 50, oxyhalide: 29, borohydride: 2 },
   'Exact chemistry breakdown must be 224 halides, 50 oxides, 29 oxyhalides, 2 borohydrides'
 );
-console.log('✓ Verified exact 305-candidate count and class breakdown (224 Halides, 50 Oxides, 29 Oxyhalides, 2 Borohydrides)');
+const n3dConnected = candidates.filter((c) => c.ea3d <= 0.85).length;
+const n1dChannelOnly = candidates.filter((c) => c.ea3d > 0.85 && c.ea1d <= 0.60).length;
+assert.equal(n3dConnected, 231, 'Exactly 231 candidates must pass the 3D criterion (ea3d <= 0.85 eV)');
+assert.equal(n1dChannelOnly, 74, 'Exactly 74 candidates must qualify solely via the 1D channel route (ea3d > 0.85, ea1d <= 0.60)');
+assert.equal(n3dConnected + n1dChannelOnly, 305, '3D-connected + 1D-channel candidates must total 305');
+console.log('✓ Verified exact 305-candidate count, class breakdown (224/50/29/2), and path split (231 3D-connected + 74 1D-channel)');
 
 // 3. Verify 1-to-1 numeric parity for EVERY ONE of the 305 candidates + authentic public/cifs/<id>.cif
 const expectedById = new Map(expectedPool.map((r) => [r.id, r]));
@@ -219,6 +224,7 @@ const forbidden = [
   { re: /@[a-z0-9.-]+\.(com|edu|org|io)/i, label: 'personal email' },
   { re: /\b\d+(?:\.\d+)?\s*ms\b/i, label: 'timing fluff (*ms*)' },
   { re: /\bair[- ]stable\b/i, label: 'blanket air-stable claim' },
+  { re: /\bbrand[- ]new crystal shapes\b/i, label: 'overbroad Brand-New Crystal Shapes label' },
   { re: new RegExp(['24733', '472'].join('')), label: 'pinned v1 Zenodo DOI (must use Concept DOI 24733471)' },
 ];
 for (const file of srcFiles) {

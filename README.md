@@ -29,7 +29,7 @@ We fixed this test with an 8-fold holdout across 18 heuristic crystal families (
 - 3D crystal graph network (`CGCNN-3D`): $R^2 = -0.415$, rank match $\rho = +0.071$
 - Pretrained atomic-force models (`MACE-MP-0`, `Dual MLIP`, `CHGNet`): $R^2 = -0.150$ to $-0.026$
 
-By contrast, our 3D lithium-path physics stays clearly positive (**$R^2 = +0.243$**, `MAE = 1.979`, $\rho = +0.467$, `AUROC = 0.7035`), and `PhysMLIP` stays positive too (**$R^2 = +0.221$**, `MAE = 2.027`, $\rho = +0.459$, `AUROC = 0.7028`, $p = 0.0002$ vs. every pure AI model). Because heuristic crystal-family folds still leave some cross-fold structural analogues, we also run a stricter `StructureMatcher` holdout that merges all analogues into 14 groups. On that stricter holdout, 3D physics still reaches **$R^2 = +0.203$** and `PhysMLIP` reaches **$R^2 = +0.195$**, while all pure AI baselines stay negative ($-0.084$ to $-0.643$).
+By contrast, 3D lithium-path physics stays clearly positive (**$R^2 = +0.243$**, `MAE = 1.979`, $\rho = +0.467$, `AUROC = 0.7035`). `PhysMLIP` stays positive too (**$R^2 = +0.221$**, `MAE = 2.027`, $\rho = +0.459$, `AUROC = 0.7028`, $p = 0.0002$ vs. every pure AI model). Heuristic crystal-family folds still leave some cross-fold structural analogues. So we also run a stricter `StructureMatcher` holdout that merges all analogues into 14 groups. On that stricter test, 3D physics reaches **$R^2 = +0.203$** and `PhysMLIP` reaches **$R^2 = +0.195$**. Every pure AI baseline stays negative ($-0.084$ to $-0.643$).
 
 <p align="center">
   <img src="docs/figures/ood_prototype_cliff.svg" alt="Strict unseen-structure generalization cliff: pure ML, GNN, and MLIP models drop to negative R2 relative to pooled mean while 3D Bond-Valence transport physics and Physics-Informed MLIP fusion remain positive" width="100%" />
@@ -46,15 +46,15 @@ Picture shrinking down to the size of a single lithium ion inside a solid crysta
 
 Our pure-Rust engine (`rust_bvse/`) maps 3D Bond-Valence Site Energy (BVSE) tunnels while handling partly filled sites directly. It solves all `321 / 321` OBELiX crystals in `19.2 s` with zero errors (`r = 0.9942`, $\rho = 0.9894$ against `BVlain` on ordered crystals).
 
-Even a single **unfitted physics score** ($\Phi_0$, using zero training labels) ranks real crystals well across all `285` uncensored OBELiX crystals ($\rho = +0.538$, `AUROC = 0.755`). After simple 1D scaling, it reaches `MAE = 1.920` and $R^2 = +0.154$ on unseen crystal shapes, beating every pure AI baseline.
+Even a single **unfitted physics score** ($\Phi_0$, using zero training labels) ranks real crystals well across all `285` uncensored OBELiX crystals ($\rho = +0.538$, `AUROC = 0.755`). After simple 1D scaling, it reaches `MAE = 1.920` and $R^2 = +0.154$ on held-out crystal families, beating every pure AI baseline.
 
 ---
 
 ## Key Verified Benchmarks
 
-### 1. Unseen Crystal Shapes & Chemical Systems (`OBELiX` & Conflict-Free `Laskowski` $E_a$)
+### 1. Held-Out Crystal Families & Chemical Systems (`OBELiX` & Conflict-Free `Laskowski` $E_a$)
 
-| Model | Unseen Shapes (`n=285`) MAE `[95% CI]` | Unseen Shapes $R^2$ / $\rho$ | StructureMatcher (`n=285`) MAE / $R^2$ | Unseen Mixes (`n=285`) MAE / $R^2$ | Lab Barrier $E_a$ (`n=167`) MAE (eV) / $R^2$ |
+| Model | Held-Out Families (`n=285`) MAE `[95% CI]` | Held-Out Families $R^2$ / $\rho$ | StructureMatcher (`n=285`) MAE / $R^2$ | Unseen Mixes (`n=285`) MAE / $R^2$ | Lab Barrier $E_a$ (`n=167`) MAE (eV) / $R^2$ |
 |---|---:|---:|---:|---:|---:|
 | **3D Transport Physics (Physics-Only)** | 1.979 `[1.817, 2.152]` | **+0.243 / +0.467** | 2.048 / **+0.203** | 1.415 / +0.532 | 0.184 / +0.292 |
 | **Physics + ML Forces (`PhysMLIP`)** | 2.027 `[1.866, 2.195]` | +0.221 / +0.459 | 2.065 / +0.195 | 1.380 / +0.557 | **0.179 / +0.328** |
@@ -68,9 +68,9 @@ Even a single **unfitted physics score** ($\Phi_0$, using zero training labels) 
 | Magpie RF | 3.014 `[2.815, 3.220]` | −0.539 / +0.073 | 3.029 / −0.536 | 1.513 / +0.465 | 0.284 / −0.360 |
 | Magpie CatBoost | 3.001 `[2.782, 3.230]` | −0.618 / +0.074 | 3.036 / −0.643 | 1.535 / +0.466 | 0.292 / −0.468 |
 
-- **Lab activation energy ($E_a$, `n = 167` conflict-free crystals):** On unseen crystal shapes, `PhysMLIP` leads every metric (**`MAE = 0.179 eV`**, `RMSE = 0.271 eV`, $\rho = +0.728$, $R^2 = +0.328$), beating every pure AI baseline ($p \le 0.0016$, grouped $p_{\text{grp}} \le 0.0100$). Standalone `Physics-Only` is right behind (`0.184 eV`, $\rho = +0.700$, $R^2 = +0.292$, $p \le 0.0084$, $p_{\text{grp}} \le 0.0272$).
-- **Sulfur-free unseen shapes (`n = 191`):** Pure `CHGNet` ($\rho = +0.060$), `CGCNN` ($\rho = +0.005$), and `Magpie` ($\rho = -0.238$) stall. `Physics-Only` (`MAE = 2.089`, $\rho = +0.418$) and `PhysMLIP` (`MAE = 2.179`, $\rho = +0.386$) still rank crystals cleanly.
-- **Unseen element mixes in known shapes (`n = 285`, `135` groups):** Pairing 3D physics with invariant MLIP features (`PhysMLIP`) lowers MAE from `1.415` (physics alone) to `1.380` ($R^2 = +0.557$; $p = 0.0304$, grouped $p_{\text{grp}} = 0.0744$; on full `n = 321`, $p = 0.0024$, $p_{\text{grp}} = 0.0256$) and beats standalone `CHGNet` (`1.455`). Two composition-heavy models reach lower MAE here (`PhysMLIP + Magpie` `1.347`, `Naive 960-D` `1.349`), though both have lower $R^2$ on unseen crystal shapes.
+- **Lab activation energy ($E_a$, `n = 167` conflict-free crystals):** On held-out crystal families, `PhysMLIP` leads every metric (**`MAE = 0.179 eV`**, `RMSE = 0.271 eV`, $\rho = +0.728$, $R^2 = +0.328$). It beats every pure AI baseline ($p \le 0.0016$, grouped $p_{\text{grp}} \le 0.0100$). Standalone `Physics-Only` is right behind (`0.184 eV`, $\rho = +0.700$, $R^2 = +0.292$, $p \le 0.0084$, $p_{\text{grp}} \le 0.0272$).
+- **Sulfur-free held-out families (`n = 191`):** Pure `CHGNet` ($\rho = +0.060$), `CGCNN` ($\rho = +0.005$), and `Magpie` ($\rho = -0.238$) stall. `Physics-Only` (`MAE = 2.089`, $\rho = +0.418$) and `PhysMLIP` (`MAE = 2.179`, $\rho = +0.386$) still rank crystals cleanly.
+- **Unseen element mixes in known shapes (`n = 285`, `135` groups):** Pairing 3D physics with invariant MLIP features (`PhysMLIP`) cuts MAE from `1.415` (physics alone) to `1.380` ($R^2 = +0.557$; $p = 0.0304$, grouped $p_{\text{grp}} = 0.0744$). On full `n = 321`, $p = 0.0024$ and $p_{\text{grp}} = 0.0256$. `PhysMLIP` also beats standalone `CHGNet` (`1.455`). Two composition-heavy models reach lower MAE here (`PhysMLIP + Magpie` `1.347`, `Naive 960-D` `1.349`), though both score lower $R^2$ on held-out crystal families.
 
 <details>
 <summary><strong>Technical details: Rust BVSE parity, OBELiX audit, StructureMatcher &amp; exact bootstrap p-values</strong></summary>
@@ -87,7 +87,7 @@ Even a single **unfitted physics score** ($\Phi_0$, using zero training labels) 
 
 ## 305 Computationally Screened Non-Sulfide Candidates
 
-We screened `534` real public DFT-relaxed crystals (`502` from Alexandria PBE and `32` from Materials Project) using an 8-fold host-framework `PhysMLIP` ensemble. This produced **305 computationally screened non-sulfide candidates** ready for deeper testing and lab work.
+We screened `534` public DFT crystals (`502` from Alexandria PBE and `32` from Materials Project) with an 8-fold `PhysMLIP` ensemble. That produced **305 non-sulfide candidates with low-barrier 3D or 1D lithium paths**. Of those 305, `231` are 3D-connected and `74` qualify via 1D channels.
 
 <p align="center">
   <img src="docs/figures/candidate_atlas_space.svg" alt="Atlas of 305 computationally screened non-sulfide Li+ conductors across halides, oxides, oxyhalides, and borohydrides showing all 305 structures across a split barrier axis and element-calibrated stability windows" width="100%" />
@@ -98,13 +98,14 @@ Every candidate in the catalog meets five strict rules:
 - **No toxic `H₂S` risk:** Contains zero sulfur, selenium, or tellurium.
 - **Stable enough to synthesize:** DFT hull energy $E_{\text{hull}} \le 0.05\text{ eV/atom}$.
 - **Blocks electrons:** DFT band gap $E_g \ge 2.0\text{ eV}$ so the battery does not short out.
-- **Open lithium tunnels:** Passes 3D BVSE path percolation.
+- **Low-barrier 3D or 1D lithium paths:** Passes the BVSE path screen ($E_{a,\text{3D}} \le 0.85\text{ eV}$ or $E_{a,\text{1D}} \le 0.60\text{ eV}$, with bottleneck $r_{b,\text{1D}} \ge 0.22\text{ Å}$).
 
 **Breakdown across the 305 candidates:**
+- **By lithium path route:** `231` 3D-connected candidates ($E_{a,\text{3D}} \le 0.85\text{ eV}$) and `74` 1D-channel candidates ($E_{a,\text{1D}} \le 0.60\text{ eV}$ with $E_{a,\text{3D}} > 0.85\text{ eV}$).
 - **By chemistry:** `224` halides (`108` chlorides, `62` fluorides, `54` bromides/mixed), `50` oxides, `29` oxyhalides (`15` oxyfluorides, `14` oxychlorides), and `2` borohydrides.
-- **By estimated handling tier (elemental rules, not measured lab stability):** `124` estimated ambient-air (oxides, fluorides, oxyfluorides), `95` estimated dry-room (chlorides and oxychlorides), and `86` estimated inert-handling (bromides, mixed iodides, and borohydrides).
+- **By estimated handling tier (elemental rules, not lab tests):** `124` est. ambient-air (oxides, fluorides, oxyfluorides). `95` est. dry-room (chlorides and oxychlorides). `86` est. inert (bromides, mixed iodides, and borohydrides).
 
-Our blind screen also surfaced known real-world non-sulfide conductors (`Li3ScCl6`, `Li2HfCl6`, `Li3ErBr6`, `Li2ZrBr6`, `Li6MgCl8`, `Li2(OH)Cl`) alongside strong new hits like `Li2Ta2O3F6` ($E_{\text{hull}} = 0.000$, $E_{a,\text{3D}} = 0.312\text{ eV}$) and `KLi6TaO6` ($E_{\text{hull}} = 0.000$, $E_{a,\text{3D}} = 0.264\text{ eV}$).
+Our blind screen surfaced known non-sulfide conductors (`Li3ScCl6`, `Li2HfCl6`, `Li3ErBr6`, `Li2ZrBr6`, `Li6MgCl8`, `Li2(OH)Cl`). It also found strong new hits like `Li2Ta2O3F6` ($E_{\text{hull}} = 0.000$, $E_{a,\text{3D}} = 0.312\text{ eV}$) and `KLi6TaO6` ($E_{\text{hull}} = 0.000$, $E_{a,\text{3D}} = 0.264\text{ eV}$).
 
 ### Representative Candidates
 
