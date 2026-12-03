@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="943.810187pt" height="378.276766pt" viewBox="0 0 943.810187 378.276766" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="943.810187pt" height="393.276766pt" viewBox="0 0 943.810187 393.276766" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -21,8 +21,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 378.276766 
-L 943.810187 378.276766 
+   <path d="M 0 393.276766 
+L 943.810187 393.276766 
 L 943.810187 0 
 L 0 0 
 z
@@ -180,7 +180,10 @@ L 521.151923 62.604
      </g>
     </g>
     <g id="text_9">
-     <text style="font-weight: 700; font-size: 9.8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #14181f" x="355.124473" y="368.722469" transform="rotate(-0 355.124473 368.722469)">Strict Prototype+Chemsys OOD R² (95% Bootstrap CI)</text>
+     <text style="font-weight: 700; font-size: 9.8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #14181f" x="355.124473" y="368.722469" transform="rotate(-0 355.124473 368.722469)">Held-Out Crystal-Family OOD R² (95% Bootstrap CI)</text>
+    </g>
+    <g id="text_67">
+     <text style="font-size: 7.7px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #47505e" x="355.124473" y="383.2" transform="rotate(-0 355.124473 383.2)">Heuristic folds; stricter StructureMatcher holdout: +0.203 (Physics) / +0.195 (PhysMLIP)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -360,7 +363,7 @@ L 356.256479 62.604
     <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #c84b31" transform="translate(164.570241 89.579118)">Dashed: fold train mean (-0.124)</text>
    </g>
    <g id="text_22">
-    <text style="font-weight: 700; font-size: 10.6px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #14181f" x="153.250188" y="55.604" transform="rotate(-0 153.250188 55.604)">A. Unseen Structural Prototypes (8-Fold OOD)</text>
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #14181f" x="153.250188" y="55.604" transform="rotate(-0 153.250188 55.604)">A. Held-Out Crystal Families (8-Fold Heuristic OOD)</text>
    </g>
    <g id="patch_7">
     <path d="M 379.651256 328.990909 
@@ -933,7 +936,7 @@ z
 " style="fill: #2457c5"/>
     </g>
     <g id="text_62">
-     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start" x="671.788759" y="310.62307" transform="rotate(-0 671.788759 310.62307)">Chemsys-OOD (known prototypes)</text>
+     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start" x="671.788759" y="310.62307" transform="rotate(-0 671.788759 310.62307)">Chemsys-OOD (known families)</text>
     </g>
     <g id="patch_36">
      <path d="M 650.788759 321.873656 
@@ -944,7 +947,7 @@ z
 " style="fill: #16735b"/>
     </g>
     <g id="text_63">
-     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start" x="671.788759" y="321.873656" transform="rotate(-0 671.788759 321.873656)">Prototype-OOD (R² &gt; 0)</text>
+     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start" x="671.788759" y="321.873656" transform="rotate(-0 671.788759 321.873656)">Family-OOD (R² &gt; 0)</text>
     </g>
     <g id="patch_37">
      <path d="M 650.788759 333.124242 
@@ -955,15 +958,15 @@ z
 " style="fill: #c84b31"/>
     </g>
     <g id="text_64">
-     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start" x="671.788759" y="333.124242" transform="rotate(-0 671.788759 333.124242)">Prototype-OOD (R² &lt; 0 collapse)</text>
+     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start" x="671.788759" y="333.124242" transform="rotate(-0 671.788759 333.124242)">Family-OOD (R² &lt; 0 collapse)</text>
     </g>
    </g>
   </g>
   <g id="text_65">
-   <text style="font-weight: 700; font-size: 12.1px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #14181f" x="25.954188" y="16.394109" transform="rotate(-0 25.954188 16.394109)">The Unseen-Prototype Cliff: Pure ML, GNNs &amp; Universal MLIPs Collapse While 3D Transport Physics Generalizes</text>
+   <text style="font-weight: 700; font-size: 12.1px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #14181f" x="25.954188" y="16.394109" transform="rotate(-0 25.954188 16.394109)">The Held-Out Crystal-Family Cliff: Pure ML, GNNs &amp; Universal MLIPs Collapse While 3D Transport Physics Generalizes</text>
   </g>
   <g id="text_66">
-   <text style="font-size: 8.9px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #5f6b7a" x="25.954188" y="33.0552" transform="rotate(-0 25.954188 33.0552)">Strict 8-fold Prototype+Chemsys OOD CV on OBELiX (n=285 uncensored real crystals, zero prototype &amp; zero chemsys overlap, 5,000-bootstrap 95% CIs)</text>
+   <text style="font-size: 8.9px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #5f6b7a" x="25.954188" y="33.0552" transform="rotate(-0 25.954188 33.0552)">8-fold heuristic crystal-family OOD CV on OBELiX (n=285 uncensored real crystals, 18 families, 0 chemsys overlap, 5,000-bootstrap 95% CIs)</text>
   </g>
  </g>
  <defs>

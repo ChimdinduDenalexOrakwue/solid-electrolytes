@@ -91,7 +91,9 @@ const n1dChannelOnly = candidates.filter((c) => c.ea3d > 0.85 && c.ea1d <= 0.60)
 assert.equal(n3dConnected, 231, 'Exactly 231 candidates must pass the 3D criterion (ea3d <= 0.85 eV)');
 assert.equal(n1dChannelOnly, 74, 'Exactly 74 candidates must qualify solely via the 1D channel route (ea3d > 0.85, ea1d <= 0.60)');
 assert.equal(n3dConnected + n1dChannelOnly, 305, '3D-connected + 1D-channel candidates must total 305');
-console.log('✓ Verified exact 305-candidate count, class breakdown (224/50/29/2), and path split (231 3D-connected + 74 1D-channel)');
+const nAlexandria = candidates.filter((c) => c.sourceDb === 'Alexandria_PBE').length;
+assert.equal(nAlexandria, 305, 'All 305/305 retained candidates in candidates305.json must have sourceDb === Alexandria_PBE');
+console.log('✓ Verified exact 305-candidate count, Alexandria_PBE sourceDb (305/305), class breakdown (224/50/29/2), and path split (231 3D-connected + 74 1D-channel)');
 
 // 3. Verify 1-to-1 numeric parity for EVERY ONE of the 305 candidates + authentic public/cifs/<id>.cif
 const expectedById = new Map(expectedPool.map((r) => [r.id, r]));
@@ -108,6 +110,8 @@ for (const c of candidates) {
   approxEq(c.vRed, Number(src.v_red_vs_li), 1e-2, `${c.id} vRed`);
   approxEq(c.vOx, Number(src.v_ox_vs_li), 1e-2, `${c.id} vOx`);
   assert.equal(c.airTier, Number(src.air_stability_tier), `${c.id} airTier`);
+  assert.equal(c.sourceDb, 'Alexandria_PBE', `${c.id} sourceDb must be Alexandria_PBE`);
+  assert.equal(src.source_db, 'Alexandria_PBE', `${c.id} CSV source_db must be Alexandria_PBE`);
   assert.ok(c.eHullEv <= 0.05 + 1e-9, `${c.id} E_hull <= 0.05`);
   assert.ok(c.bandGapEv >= 2.0 - 1e-9, `${c.id} E_g >= 2.0`);
   assert.ok(!c.elements.some((el) => ['S', 'Se', 'Te'].includes(el)), `${c.id} strictly H2S-free`);
@@ -225,6 +229,8 @@ const forbidden = [
   { re: /\b\d+(?:\.\d+)?\s*ms\b/i, label: 'timing fluff (*ms*)' },
   { re: /\bair[- ]stable\b/i, label: 'blanket air-stable claim' },
   { re: /\bbrand[- ]new crystal shapes\b/i, label: 'overbroad Brand-New Crystal Shapes label' },
+  { re: /305[^.\n]{0,100}from Alexandria PBE (?:and|&) Materials Project/i, label: 'inaccurate 305-candidate Materials Project source attribution' },
+  { re: /\bfrom Alexandria PBE (?:and|&) Materials Project\b/i, label: 'inaccurate retained-candidate Materials Project attribution' },
   { re: new RegExp(['24733', '472'].join('')), label: 'pinned v1 Zenodo DOI (must use Concept DOI 24733471)' },
 ];
 for (const file of srcFiles) {

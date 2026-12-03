@@ -32,7 +32,7 @@ We fixed this test with an 8-fold holdout across 18 heuristic crystal families (
 By contrast, 3D lithium-path physics stays clearly positive (**$R^2 = +0.243$**, `MAE = 1.979`, $\rho = +0.467$, `AUROC = 0.7035`). `PhysMLIP` stays positive too (**$R^2 = +0.221$**, `MAE = 2.027`, $\rho = +0.459$, `AUROC = 0.7028`, $p = 0.0002$ vs. every pure AI model). Heuristic crystal-family folds still leave some cross-fold structural analogues. So we also run a stricter `StructureMatcher` holdout that merges all analogues into 14 groups. On that stricter test, 3D physics reaches **$R^2 = +0.203$** and `PhysMLIP` reaches **$R^2 = +0.195$**. Every pure AI baseline stays negative ($-0.084$ to $-0.643$).
 
 <p align="center">
-  <img src="docs/figures/ood_prototype_cliff.svg" alt="Strict unseen-structure generalization cliff: pure ML, GNN, and MLIP models drop to negative R2 relative to pooled mean while 3D Bond-Valence transport physics and Physics-Informed MLIP fusion remain positive" width="100%" />
+  <img src="docs/figures/ood_prototype_cliff.svg" alt="Held-out crystal family generalization cliff (8-fold heuristic OOD; StructureMatcher holdout +0.203 / +0.195): pure ML, GNN, and MLIP models drop to negative R2 while 3D Bond-Valence transport physics and PhysMLIP remain positive" width="100%" />
 </p>
 
 ---
@@ -87,7 +87,7 @@ Even a single **unfitted physics score** ($\Phi_0$, using zero training labels) 
 
 ## 305 Computationally Screened Non-Sulfide Candidates
 
-We screened `534` public DFT crystals (`502` from Alexandria PBE and `32` from Materials Project) with an 8-fold `PhysMLIP` ensemble. That produced **305 non-sulfide candidates with low-barrier 3D or 1D lithium paths**. Of those 305, `231` are 3D-connected and `74` qualify via 1D channels.
+We screened `534` public DFT crystals (`502` from Alexandria PBE and `32` from Materials Project) with an 8-fold `PhysMLIP` ensemble. That produced **305 non-sulfide candidates with low-barrier 3D or 1D lithium paths**. All 305 retained candidates come from Alexandria PBE. Of those 305, `231` are 3D-connected and `74` qualify via 1D channels.
 
 <p align="center">
   <img src="docs/figures/candidate_atlas_space.svg" alt="Atlas of 305 computationally screened non-sulfide Li+ conductors across halides, oxides, oxyhalides, and borohydrides showing all 305 structures across a split barrier axis and element-calibrated stability windows" width="100%" />

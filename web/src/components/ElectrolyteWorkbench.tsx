@@ -129,7 +129,7 @@ export function ElectrolyteWorkbench() {
             <h2 className="section-title">Explore 305 non-sulfide candidates</h2>
             <InfoTooltip
               ariaLabel="About the 305 computationally screened non-sulfide candidate dataset"
-              content="305 unique computationally screened, H₂S-free DFT crystals from Alexandria PBE and Materials Project (all absent from the OBELiX lab benchmark). Every crystal passes stability (E_hull ≤ 0.05 eV/atom), electron blocking (band gap ≥ 2.0 eV), and low-barrier 3D or 1D lithium-path checks: 231 3D-connected (Eₐ,3D ≤ 0.85 eV) + 74 1D-channel candidates (Eₐ,1D ≤ 0.60 eV, Eₐ,3D > 0.85 eV). Moisture-handling rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
+              content="305 unique computationally screened, H₂S-free DFT crystals (all 305 retained from Alexandria PBE out of 534 screened across 502 Alexandria PBE and 32 Materials Project crystals; all absent from the OBELiX lab benchmark). Each crystal is stable (E_hull ≤ 0.05 eV/atom). Each blocks electrons (band gap ≥ 2.0 eV). All 305 have low-barrier 3D or 1D lithium paths: 231 are 3D-connected (Eₐ,3D ≤ 0.85 eV), and 74 use 1D channels (Eₐ,1D ≤ 0.60 eV, Eₐ,3D > 0.85 eV). Moisture rules (estimates, not lab tests) group them into 124 estimated ambient-air, 95 estimated dry-room, and 86 estimated inert crystals."
             />
           </div>
 
