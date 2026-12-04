@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://solid-electrolytes.pages.dev/sitemap.xml
