@@ -8,6 +8,7 @@ import {
   formatBarrierVerdict,
   formatClassLabel,
   formatGapVerdict,
+  formatHullEv,
   triggerDownload,
   type Candidate,
   type ChemFilter,
@@ -366,7 +367,7 @@ export function ElectrolyteWorkbench() {
                     </span>
                   </div>
                   <div className="scorecard-sub mono">
-                    H₂S-free · E<sub>hull</sub> {selected.eHullEv.toFixed(3)} eV/atom
+                    H₂S-free · E<sub>hull</sub> {formatHullEv(selected.eHullEv)} eV/atom
                   </div>
                 </div>
               </div>
@@ -520,7 +521,7 @@ export function ElectrolyteWorkbench() {
                             <td className="num mono bold-ink">{c.ea3d.toFixed(3)} eV</td>
                             <td className="num mono hide-mobile-col">{c.rb3d.toFixed(3)} Å</td>
                             <td className={`num mono${c.eHullEv === 0 ? ' bold-ink' : ''}`}>
-                              {c.eHullEv.toFixed(3)} eV
+                              {formatHullEv(c.eHullEv)} eV
                             </td>
                             <td className="num mono">{c.bandGapEv.toFixed(2)} eV</td>
                             <td className={`hide-mobile-col mono tier-${c.airTier}`}>

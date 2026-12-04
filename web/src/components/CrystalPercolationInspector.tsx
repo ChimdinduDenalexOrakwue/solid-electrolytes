@@ -5,6 +5,7 @@ import {
   downloadCandidateJson,
   formatAirTierLabel,
   formatAirTierShort,
+  formatHullEv,
   QUICK_INSPECTOR_IDS,
   type Candidate,
 } from '../data/types.ts';
@@ -775,7 +776,7 @@ export function CrystalPercolationInspector({
               <div className="audit-row">
                 <span className="audit-key">DFT hull energy (E_hull)</span>
                 <span className="audit-val mono">
-                  {selected.eHullEv.toFixed(3)} eV/atom ({selected.eHullEv === 0 ? 'DFT ground state' : 'DFT metastable'})
+                  {formatHullEv(selected.eHullEv)} eV/atom ({selected.eHullEv === 0 ? 'DFT ground state' : 'DFT metastable'})
                 </span>
               </div>
               <div className="audit-row">

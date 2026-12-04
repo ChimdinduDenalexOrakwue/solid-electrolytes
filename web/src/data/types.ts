@@ -206,6 +206,18 @@ export function formatGapVerdict(eg: number): { label: string; tone: 'cobalt' | 
   return { label: 'DFT gap ≥ 2 eV', tone: 'pine' };
 }
 
+export function formatHullEv(ev: number): string {
+  if (ev === 0) return '0.000';
+  if (ev < 0.0005) return ev.toFixed(5);
+  return ev.toFixed(3);
+}
+
+export function formatHullMev(mev: number): string {
+  if (mev === 0) return '0';
+  if (mev < 0.5) return mev.toFixed(1);
+  return mev.toFixed(0);
+}
+
 export function buildFilteredCsv(rows: ReadonlyArray<Candidate>): string {
   const headers = [
     'id',

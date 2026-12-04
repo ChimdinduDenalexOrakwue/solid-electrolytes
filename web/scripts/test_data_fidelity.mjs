@@ -113,6 +113,67 @@ if (fs.existsSync(csv305Path)) {
 }
 console.log('✓ Verified exact 305-candidate count, Alexandria_PBE sourceDb (305/305), hull split (51 on hull + 254 metastable), class breakdown (224/50/29/2), and path split (231 3D-connected + 74 1D-channel)');
 
+// 2b. Verify E_hull display precision formatting helpers across all 305 candidates (0 positive entries ever render '0.000' or '0')
+const typesSrc = fs.readFileSync(path.join(WEB_DIR, 'src/data/types.ts'), 'utf8');
+const hullEvMatch = typesSrc.match(/export function formatHullEv\([^)]*\):\s*string\s*\{[\s\S]*?\n\}/);
+const hullMevMatch = typesSrc.match(/export function formatHullMev\([^)]*\):\s*string\s*\{[\s\S]*?\n\}/);
+assert.ok(hullEvMatch, 'src/data/types.ts must export formatHullEv(ev: number): string');
+assert.ok(hullMevMatch, 'src/data/types.ts must export formatHullMev(mev: number): string');
+const formatHullEv = new Function(
+  'ev',
+  hullEvMatch[0].replace(/^export function formatHullEv\([^)]*\):\s*string\s*\{/, '').replace(/\}$/, '')
+);
+const formatHullMev = new Function(
+  'mev',
+  hullMevMatch[0].replace(/^export function formatHullMev\([^)]*\):\s*string\s*\{/, '').replace(/\}$/, '')
+);
+let nFmtZero = 0;
+let nFmtPos = 0;
+for (const c of candidates) {
+  const evStr = formatHullEv(c.eHullEv);
+  const mevStr = formatHullMev(c.eHullMev);
+  if (c.eHullEv === 0) {
+    assert.equal(evStr, '0.000', `${c.id} (eHullEv === 0) must format to '0.000'`);
+    assert.equal(mevStr, '0', `${c.id} (eHullMev === 0) must format to '0'`);
+    nFmtZero++;
+  } else {
+    assert.ok(c.eHullEv > 0 && c.eHullMev > 0, `${c.id} positive hull must have eHullEv > 0 and eHullMev > 0`);
+    assert.notEqual(evStr, '0.000', `${c.id} (eHullEv=${c.eHullEv}) must NEVER format to '0.000'`);
+    assert.ok(Number(evStr) > 0, `${c.id} formatted eHullEv '${evStr}' must be numerically > 0`);
+    assert.notEqual(mevStr, '0', `${c.id} (eHullMev=${c.eHullMev}) must NEVER format to '0'`);
+    assert.ok(Number(mevStr) > 0, `${c.id} formatted eHullMev '${mevStr}' must be numerically > 0`);
+    nFmtPos++;
+  }
+}
+assert.equal(nFmtZero, 51, 'Exactly 51 on-hull entries must format to 0.000 / 0');
+assert.equal(nFmtPos, 254, 'All 254 metastable entries must format to non-zero strings');
+const smallHullExpected = [
+  ['alex_agm002284242', '0.00007', '0.1'],
+  ['alex_agm002284267', '0.00025', '0.2'],
+  ['alex_agm002284239', '0.00027', '0.3'],
+  ['alex_agm003216804', '0.00028', '0.3'],
+];
+for (const [id, wantEv, wantMev] of smallHullExpected) {
+  const row = candidates.find((c) => c.id === id);
+  assert.ok(row, `Small-hull candidate ${id} must exist in candidates305.json`);
+  assert.equal(formatHullEv(row.eHullEv), wantEv, `${id} formatHullEv`);
+  assert.equal(formatHullMev(row.eHullMev), wantMev, `${id} formatHullMev`);
+}
+const inspectorSrc = fs.readFileSync(path.join(WEB_DIR, 'src/components/CrystalPercolationInspector.tsx'), 'utf8');
+const scatterSrc = fs.readFileSync(path.join(WEB_DIR, 'src/components/AtlasScatterPlot.tsx'), 'utf8');
+const wbSrcCheck = fs.readFileSync(path.join(WEB_DIR, 'src/components/ElectrolyteWorkbench.tsx'), 'utf8');
+assert.ok(inspectorSrc.includes('formatHullEv(selected.eHullEv)'), 'CrystalPercolationInspector.tsx must format eHullEv via formatHullEv');
+assert.ok(wbSrcCheck.includes('formatHullEv(selected.eHullEv)'), 'ElectrolyteWorkbench.tsx scorecard must format eHullEv via formatHullEv');
+assert.ok(wbSrcCheck.includes('formatHullEv(c.eHullEv)'), 'ElectrolyteWorkbench.tsx table must format eHullEv via formatHullEv');
+assert.ok(scatterSrc.includes('formatHullMev(hovered.eHullMev)'), 'AtlasScatterPlot.tsx must format eHullMev via formatHullMev');
+for (const compFile of fs.readdirSync(path.join(WEB_DIR, 'src/components'))) {
+  if (!compFile.endsWith('.tsx')) continue;
+  const compSrc = fs.readFileSync(path.join(WEB_DIR, 'src/components', compFile), 'utf8');
+  assert.ok(!/eHullEv\.toFixed\s*\(/.test(compSrc), `${compFile} must not call eHullEv.toFixed() directly (use formatHullEv)`);
+  assert.ok(!/eHullMev\.toFixed\s*\(/.test(compSrc), `${compFile} must not call eHullMev.toFixed() directly (use formatHullMev)`);
+}
+console.log('✓ Verified E_hull display precision across all 305 candidates (51 on-hull -> 0.000/0; 254 metastable -> strictly non-zero, incl. 4 sub-0.5 meV crystals)');
+
 // 3. Verify 1-to-1 numeric parity for EVERY ONE of the 305 candidates + authentic public/cifs/<id>.cif
 const expectedById = new Map(expectedPool.map((r) => [r.id, r]));
 let cifChecked = 0;

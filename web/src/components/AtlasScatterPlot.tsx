@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { Candidate } from '../data/types.ts';
+import { formatHullMev, type Candidate } from '../data/types.ts';
 
 interface AtlasScatterPlotProps {
   allCandidates: ReadonlyArray<Candidate>;
@@ -361,7 +361,7 @@ export function AtlasScatterPlot({
           {hovered && hovered.id !== selected.id && (() => {
             const hx = dX(hovered.ea3d);
             const hy = dY(hovered.eHullMev);
-            const txt = `${hovered.formula} · ${hovered.ea3d.toFixed(3)} eV · ${hovered.eHullMev.toFixed(0)} meV`;
+            const txt = `${hovered.formula} · ${hovered.ea3d.toFixed(3)} eV · ${formatHullMev(hovered.eHullMev)} meV`;
             const w = Math.max(150, txt.length * 6.3 + 16);
             const bx = clamp(hx + 12 + w > dW - dPad.right ? hx - w - 12 : hx + 12, dPad.left + 4, dW - dPad.right - w - 4);
             const by = clamp(hy - 26, dPad.top + 4, dPad.top + dPlotH - 26);
