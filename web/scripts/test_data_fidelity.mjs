@@ -351,5 +351,25 @@ for (const r of radii) {
   const px = parseFloat(r);
   assert.ok(!r.includes('%') && Number.isFinite(px) && px <= 4, `CSS border-radius exceeds 4px: ${r}`);
 }
-console.log(`✓ Static hygiene audit passed across ${srcFiles.length} source files (0 PII, 0 timing fluff, max radius <= 4px)`);
+const indexHtml = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
+const ldMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+assert.ok(ldMatch, 'index.html must contain an application/ld+json block');
+const ldJson = JSON.parse(ldMatch[1]);
+const ldGraph = Array.isArray(ldJson['@graph']) ? ldJson['@graph'] : [ldJson];
+const scholarlyNode = ldGraph.find((n) => n['@type'] === 'ScholarlyArticle' || (Array.isArray(n['@type']) && n['@type'].includes('ScholarlyArticle')));
+const appNode = ldGraph.find((n) => n['@type'] === 'WebApplication' || (Array.isArray(n['@type']) && n['@type'].includes('WebApplication')));
+assert.ok(scholarlyNode, 'index.html JSON-LD must include a ScholarlyArticle node');
+assert.equal(
+  scholarlyNode.license,
+  'https://creativecommons.org/licenses/by/4.0/',
+  'ScholarlyArticle.license must be CC BY 4.0 (matching live Zenodo record)'
+);
+assert.ok(appNode, 'index.html JSON-LD must include a WebApplication node');
+assert.equal(
+  appNode.license,
+  'https://opensource.org/licenses/MIT',
+  'WebApplication.license must remain MIT'
+);
+
+console.log(`✓ Static hygiene & JSON-LD audit passed across ${srcFiles.length} source files (ScholarlyArticle CC BY 4.0 / WebApplication MIT, 0 PII, 0 timing fluff, max radius <= 4px)`);
 console.log('=== ALL DATA FIDELITY & HYGIENE CHECKS PASSED ===');
